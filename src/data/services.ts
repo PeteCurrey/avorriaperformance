@@ -180,7 +180,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/services/brake-bleeding",
-    imageAssetId: "service-performance",
+    imageAssetId: "service-brakes",
   },
   {
     slug: "drivetrain",
@@ -244,7 +244,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/services/wheel-and-bearing",
-    imageAssetId: "service-complete",
+    imageAssetId: "service-wheelbuilding",
   },
   {
     slug: "bike-assembly",
@@ -375,7 +375,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/performance/custom-builds",
-    imageAssetId: "service-performance",
+    imageAssetId: "hero-workshop",
   },
   {
     slug: "e-bike",
@@ -405,7 +405,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/performance/e-bike",
-    imageAssetId: "service-complete",
+    imageAssetId: "service-ebike",
   },
 ];
 

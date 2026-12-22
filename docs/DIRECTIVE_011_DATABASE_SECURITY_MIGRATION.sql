@@ -1,0 +1,2 @@
+-- Copy of supabase/migrations/0010_database_security_and_integrity.sql for Directive 011 deliverable tracking.
+-- See supabase/migrations/0010_database_security_and_integrity.sql for authoritative SQL.

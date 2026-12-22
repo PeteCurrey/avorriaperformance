@@ -2,8 +2,8 @@ import { AssetRecord } from "@/types/domain";
 
 /**
  * Avorria Asset Register.
- * Includes the master-reference Mercedes-Benz Sprinter L3H2 mobile workshop concept
- * alongside provisional editorial engineering photography.
+ * Includes the master-reference Mercedes-Benz Sprinter L3H2 mobile workshop photography
+ * alongside cohesive dark-toned editorial engineering photography.
  */
 export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "sprinter-van": {
@@ -14,6 +14,24 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",
     notes: "Master physical vehicle identity: Mercedes-Benz Sprinter L3H2 long-wheelbase high-roof in matte graphite (#292C2D) and muted sage (#89917A).",
+  },
+  "workshop-sunrise": {
+    id: "workshop-sunrise",
+    src: "/images/avorria-workshop-sunrise.jpg",
+    alt: "AVORRIA Mercedes-Benz Sprinter L3H2 mobile cycle workshop at sunrise with illuminated interior tool bay and mountain bike mounted on precision workstand",
+    category: "workshop",
+    status: "commissioned",
+    license: "Avorria Master Brand Reference Asset",
+    notes: "Hero & mobile workshop feature asset showing open L3H2 engineering bay.",
+  },
+  "van-mountains": {
+    id: "van-mountains",
+    src: "/images/avorria-van-mountains.jpg",
+    alt: "AVORRIA Performance Engineering Sprinter L3H2 mobile workshop stationed on an upland gritstone track",
+    category: "workshop",
+    status: "commissioned",
+    license: "Avorria Master Brand Reference Asset",
+    notes: "Atmospheric field coverage and conversion banner asset.",
   },
   "hero-workshop": {
     id: "hero-workshop",
@@ -60,6 +78,42 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
     license: "Avorria Provisional Editorial Asset (Generated)",
     notes: "Provisional suspension service photography.",
   },
+  "service-brakes": {
+    id: "service-brakes",
+    src: "/images/service-brakes.jpg",
+    alt: "Technician bleeding a flat-mount hydraulic disc brake calliper inside the mobile workshop",
+    category: "service",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Hydraulic brake bleeding and calliper servicing.",
+  },
+  "service-wheelbuilding": {
+    id: "service-wheelbuilding",
+    src: "/images/service-wheelbuilding.jpg",
+    alt: "Carbon bicycle wheel mounted in a precision truing stand with spoke tension meter",
+    category: "service",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Wheel truing, spoke tensioning and bearing care.",
+  },
+  "service-ebike": {
+    id: "service-ebike",
+    src: "/images/service-ebike.jpg",
+    alt: "Matte charcoal e-bike mounted on heavy-duty stand inside mobile workshop van",
+    category: "performance",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "E-bike mechanical servicing and torque verification.",
+  },
+  "events-community": {
+    id: "events-community",
+    src: "/images/events-community.jpg",
+    alt: "Road and gravel cyclists gathered at dawn beside support van on a misty Peak District moorland road",
+    category: "events",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Cycling club, sportive and community event support.",
+  },
   "workshop-van": {
     id: "workshop-van",
     src: "/images/avorria-sprinter-van.jpg",
@@ -72,5 +126,5 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
 };
 
 export function getAsset(id: string): AssetRecord {
-  return ASSET_REGISTER[id] ?? ASSET_REGISTER["sprinter-van"];
+  return ASSET_REGISTER[id] ?? ASSET_REGISTER["workshop-sunrise"];
 }

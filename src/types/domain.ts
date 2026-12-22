@@ -166,7 +166,7 @@ export interface AssetRecord {
   id: string;
   src: string;
   alt: string;
-  category: "hero" | "service" | "workshop" | "performance" | "commercial";
+  category: "hero" | "service" | "workshop" | "performance" | "commercial" | "events";
   status: "provisional-generated" | "commissioned";
   license: string;
   notes: string;
