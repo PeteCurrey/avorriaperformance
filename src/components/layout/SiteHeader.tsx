@@ -7,13 +7,6 @@ import { ArrowRight } from "lucide-react";
 import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
 import { ExploreNavigation } from "@/components/layout/ExploreNavigation";
 
-const NAV_LINKS = [
-  { href: "/services", label: "Services" },
-  { href: "/performance", label: "Performance" },
-  { href: "/mobile-workshop", label: "Mobile Workshop" },
-  { href: "/memberships", label: "Avorria Care" },
-];
-
 export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -33,10 +26,10 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out ${
           scrolled
-            ? "border-[#3A3E40] bg-[#161819]/95 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
-            : "border-[#3A3E40]/60 bg-[#202324]/90 backdrop-blur-sm"
+            ? "border-b border-[#3A3E40] bg-[#161819]/92 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
+            : "border-b border-transparent bg-transparent"
         }`}
       >
         <div
@@ -52,29 +45,6 @@ export function SiteHeader() {
             <AvorriaWordmark size="sm" />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8">
-            {NAV_LINKS.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`group relative inline-flex items-center py-1.5 text-[11.5px] tracking-[0.14em] uppercase transition-colors ${
-                    active ? "text-[#F4F4F0] font-medium" : "text-[#A7AAA5] hover:text-[#F4F4F0]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className={`absolute bottom-0 left-0 h-[1.5px] w-full bg-[#89917A] origin-left transition-transform duration-300 ease-out ${
-                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
-
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
@@ -82,7 +52,7 @@ export function SiteHeader() {
               aria-expanded={exploreOpen}
               aria-controls="avorria-mega-menu"
               aria-label="Open full-screen navigation menu"
-              className="explore-btn inline-flex h-10 items-center gap-2.5 border border-[#3A3E40] bg-[#161819]/80 px-3.5 sm:px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0] transition-colors hover:border-[#89917A] hover:bg-[#292C2D]"
+              className="explore-btn inline-flex h-10 items-center gap-2.5 border border-[#F4F4F0]/25 bg-[#161819]/40 backdrop-blur-sm px-3.5 sm:px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0] transition-colors hover:border-[#89917A] hover:bg-[#161819]/80"
             >
               <span>Explore</span>
               <span className="flex w-3.5 flex-col gap-[3.5px]" aria-hidden="true">
@@ -94,10 +64,10 @@ export function SiteHeader() {
 
             <Link
               href="/account"
-              className={`hidden sm:inline-flex h-10 items-center border border-[#3A3E40] bg-[#161819]/60 px-3.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-[#89917A] ${
+              className={`hidden sm:inline-flex h-10 items-center border border-[#F4F4F0]/20 bg-[#161819]/40 backdrop-blur-sm px-3.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-[#89917A] hover:bg-[#161819]/80 ${
                 pathname.startsWith("/account")
                   ? "text-[#89917A]"
-                  : "text-[#A7AAA5] hover:text-[#F4F4F0]"
+                  : "text-[#F4F4F0]/85 hover:text-[#F4F4F0]"
               }`}
             >
               Account

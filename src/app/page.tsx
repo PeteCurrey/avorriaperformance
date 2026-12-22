@@ -53,7 +53,7 @@ const PERFORMANCE_LAB_HIGHLIGHTS = [
 ];
 
 export default function HomePage() {
-  const heroAsset = getAsset("hero-cycling-performance");
+  const heroAsset = getAsset("sprinter-van");
   const trailRiderAsset = getAsset("rider-trail-action");
   const workshopSunriseAsset = getAsset("workshop-sunrise");
   const workshopInteriorAsset = getAsset("workshop-interior");
