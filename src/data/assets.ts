@@ -150,6 +150,33 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
     license: "Avorria Provisional Editorial Asset (Generated)",
     notes: "Peak District trail riding atmosphere.",
   },
+  "hero-cycling-performance": {
+    id: "hero-cycling-performance",
+    src: "/images/hero-cycling-performance.jpg",
+    alt: "Road cyclist in matte charcoal kit riding a carbon performance bike along a misty Peak District gritstone ridge at dawn",
+    category: "hero",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Primary cycling-led hero visual.",
+  },
+  "service-safety-check": {
+    id: "service-safety-check",
+    src: "/images/service-safety-check.jpg",
+    alt: "Technician inspecting flat-mount disc brake calliper torque and rotor alignment on a matte carbon fork",
+    category: "service",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Essential Check safety inspection photography.",
+  },
+  "service-drivetrain": {
+    id: "service-drivetrain",
+    src: "/images/service-drivetrain.jpg",
+    alt: "Macro detail of a 12-speed electronic rear derailleur, machined cassette and clean waxed chain",
+    category: "service",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Drivetrain and gear indexing engineering photography.",
+  },
 };
 
 export function getAsset(id: string): AssetRecord {

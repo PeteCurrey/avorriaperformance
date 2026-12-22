@@ -8,9 +8,9 @@ import { getAsset } from "@/data/assets";
 import { HeroEntrance, ImageMaskReveal, RevealSection } from "@/components/motion/MotionPrimitives";
 
 export const metadata: Metadata = {
-  title: "Performance Engineering",
+  title: "The Performance Lab — Specialist Bicycle Engineering",
   description:
-    "Suspension setup and servicing, precision bike setup, custom frame-up builds, drivetrain optimisation and e-bike mechanical engineering by Avorria.",
+    "Avorria Performance Lab: suspension setup and servicing, bike geometry and rider setup, custom frame-up builds, drivetrain optimisation and e-bike engineering.",
   alternates: { canonical: "/performance" },
 };
 
@@ -20,20 +20,32 @@ const PERFORMANCE_DIVISIONS = [
     slug: "suspension",
     division: "Suspension Engineering",
     annotation: "SAG · DAMPING · LOWER-LEG · AIR-CAN",
+    specs: [
+      { label: "Baseline Calibration", value: "Rider-weight sag (20%–30%) & rebound clicks" },
+      { label: "Service Depth", value: "Lower-leg bath oil flush & air-can seal service" },
+    ],
     assetId: "service-suspension",
   },
   {
     index: "02",
     slug: "bike-setup",
-    division: "Precision Bike Setup",
-    annotation: "GEOMETRY · CLEAT ALIGNMENT · ERGONOMICS",
+    division: "Bike Geometry & Rider Setup",
+    annotation: "POSTURE · CLEAT ALIGNMENT · COCKPIT",
+    specs: [
+      { label: "Contact Points", value: "Saddle height, fore-aft, cleat float & stance" },
+      { label: "Documentation", value: "Millimetre geometry coordinates saved to Passport" },
+    ],
     assetId: "service-performance",
   },
   {
     index: "03",
     slug: "custom-builds",
     division: "Custom Frame-Up Builds",
-    annotation: "FRAME PREP · INTERNAL ROUTING · TORQUE AUDIT",
+    annotation: "FRAME PREP · INTERNAL ROUTING · BUILD SHEET",
+    specs: [
+      { label: "Torque Audit", value: "2 Nm – 50 Nm calibrated fastener verification" },
+      { label: "Provenance", value: "Full Avorria Digital Build Record issued" },
+    ],
     assetId: "hero-workshop",
   },
   {
@@ -41,13 +53,21 @@ const PERFORMANCE_DIVISIONS = [
     slug: "performance-overhaul",
     division: "Drivetrain & Overhaul Optimisation",
     annotation: "STRIP-DOWN · ULTRASONIC · HYDRAULIC BLEED",
-    assetId: "service-essential",
+    specs: [
+      { label: "Tolerance Check", value: "0.5% / 0.75% chain wear & hanger alignment" },
+      { label: "Optional Prep", value: "Low-friction hot-melt / precision chain wax" },
+    ],
+    assetId: "service-drivetrain",
   },
   {
     index: "05",
     slug: "e-bike",
     division: "E-Bike Mechanical Engineering",
     annotation: "HIGH-TORQUE DRIVETRAIN · HEAVY-DUTY BRAKING",
+    specs: [
+      { label: "Supported Systems", value: "Bosch, Shimano Steps, Mahle & Fazua platforms" },
+      { label: "Safety Protocol", value: "Motor mount torque & sealed battery terminal check" },
+    ],
     assetId: "service-ebike",
   },
 ];
@@ -60,32 +80,38 @@ export default function PerformancePage() {
       <section className="relative border-b border-[#3A3E40] bg-[#161819] overflow-hidden">
         <HeroEntrance className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
           <div data-hero-item>
-            <Breadcrumbs items={[{ label: "Performance" }]} />
+            <Breadcrumbs items={[{ label: "Performance Lab" }]} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6">
               <p data-hero-item className="mono-label text-[#89917A]">
-                Avorria Performance Division
+                02 / The Performance Lab
               </p>
               <h1
                 data-hero-item
-                className="font-editorial text-4xl sm:text-6xl leading-[1.03] text-[#F4F4F0]"
+                className="font-editorial text-4xl sm:text-6xl leading-[1.02] text-[#F4F4F0]"
               >
-                Specialist mechanical engineering.
+                Measurement-led bicycle engineering.
               </h1>
               <p data-hero-item className="text-base sm:text-lg text-[#A7AAA5] leading-relaxed">
-                Dedicated engineering for riders demanding exact suspension baselines, ergonomic
-                precision, silent drivetrains, bespoke frame-up builds and high-torque e-bike
-                mechanical care.
+                The Performance Lab is Avorria’s specialist engineering division—dedicated to
+                suspension dynamics, rider ergonomics, bespoke frame-up builds, drivetrain
+                efficiency and e-bike mechanical care.
               </p>
-              <div data-hero-item className="pt-2">
+              <div data-hero-item className="flex flex-wrap gap-4 pt-2">
                 <Link
                   href="/book"
                   className="group inline-flex items-center gap-3 bg-[#89917A] px-7 py-4 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
                 >
-                  <span>Request Specialist Booking</span>
+                  <span>Book Performance Lab</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/passport"
+                  className="inline-flex items-center border border-[#F4F4F0]/40 px-6 py-4 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
+                >
+                  Inspect Build &amp; Performance Records
                 </Link>
               </div>
             </div>
@@ -150,8 +176,17 @@ export default function PerformancePage() {
                       </p>
                     </div>
 
-                    <ul className="space-y-2.5 text-sm text-[#F4F4F0]">
-                      {service.includedChecks.slice(0, 4).map((check) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-[#3A3E40] bg-[#161819] p-4">
+                      {div.specs.map((spec) => (
+                        <div key={spec.label}>
+                          <p className="mono-label text-[#89917A]">{spec.label}</p>
+                          <p className="text-xs text-[#F4F4F0] mt-1">{spec.value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <ul className="space-y-2 text-sm text-[#F4F4F0]">
+                      {service.includedChecks.slice(0, 3).map((check) => (
                         <li key={check} className="flex items-start gap-2.5">
                           <Check className="h-4 w-4 text-[#89917A] mt-0.5 shrink-0" aria-hidden="true" />
                           <span>{check}</span>

@@ -139,6 +139,69 @@ export default function MembershipsPage() {
             </div>
           ))}
 
+          <div data-reveal className="space-y-6 pt-8">
+            <div className="max-w-2xl space-y-2">
+              <p className="mono-label text-[#89917A]">Digital Ownership Artefacts (Illustrative Examples)</p>
+              <h2 className="text-3xl font-light text-[#F4F4F0]">
+                Structured provenance for every bicycle you own.
+              </h2>
+              <p className="text-sm text-[#A7AAA5]">
+                Sample telemetry below is illustrative. Live records are generated from completed
+                bookings and custom builds inside your Avorria account.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="border border-[#3A3E40] bg-[#161819] p-7 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="mono-label text-[#89917A]">Avorria Build Record</span>
+                  <span className="mono-label text-[#A7AAA5]">Illustrative</span>
+                </div>
+                <h3 className="text-xl font-light text-[#F4F4F0]">Frame-Up Specification Sheet</h3>
+                <dl className="space-y-2 text-xs border-t border-[#3A3E40] pt-4">
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Frameset</dt><dd className="text-[#F4F4F0] font-mono">SL8 Carbon · 56cm</dd></div>
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Groupset</dt><dd className="text-[#F4F4F0] font-mono">Ultegra Di2 12s</dd></div>
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Stem / Bar Torque</dt><dd className="text-[#89917A] font-mono">5.0 Nm Verified</dd></div>
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">BB Interface</dt><dd className="text-[#F4F4F0] font-mono">T47 · Anti-Seize</dd></div>
+                </dl>
+              </div>
+
+              <div className="border border-[#3A3E40] bg-[#161819] p-7 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="mono-label text-[#89917A]">Avorria Performance Report</span>
+                  <span className="mono-label text-[#A7AAA5]">Illustrative</span>
+                </div>
+                <h3 className="text-xl font-light text-[#F4F4F0]">Engineering &amp; Measurement Log</h3>
+                <dl className="space-y-2 text-xs border-t border-[#3A3E40] pt-4">
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Fork Sag / Rebound</dt><dd className="text-[#F4F4F0] font-mono">24% · 7 clicks</dd></div>
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Chain Elongation</dt><dd className="text-[#89917A] font-mono">0.35% (Healthy)</dd></div>
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Front / Rear Rotor</dt><dd className="text-[#F4F4F0] font-mono">1.72mm / 1.68mm</dd></div>
+                  <div className="flex justify-between"><dt className="text-[#A7AAA5]">Next Interval</dt><dd className="text-[#F4F4F0] font-mono">50h Lower-Leg</dd></div>
+                </dl>
+              </div>
+
+              <div className="border border-[#3A3E40] bg-[#161819] p-7 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="mono-label text-[#89917A]">Digital Bike Passport</span>
+                  <span className="mono-label text-[#A7AAA5]">Live Feature</span>
+                </div>
+                <h3 className="text-xl font-light text-[#F4F4F0]">Permanent Ownership Ledger</h3>
+                <p className="text-xs text-[#A7AAA5] leading-relaxed border-t border-[#3A3E40] pt-4">
+                  QR-linked frame identity, technician-signed service chronology, component change
+                  history and verified ownership transfer.
+                </p>
+                <div className="flex gap-4 pt-2">
+                  <Link href="/passport" className="mono-label text-[#89917A] hover:text-[#F4F4F0]">
+                    Inspect Specimen →
+                  </Link>
+                  <Link href="/ai-bike-doctor" className="mono-label text-[#A7AAA5] hover:text-[#F4F4F0]">
+                    AI Bike Doctor →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div data-reveal className="border border-[#3A3E40] bg-[#161819] p-8 sm:p-10 space-y-3">
             <h2 className="text-xl font-light text-[#F4F4F0]">
               Fair-Use, Renewal &amp; Cancellation Policy

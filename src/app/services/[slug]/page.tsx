@@ -159,6 +159,20 @@ export default async function ServiceDetailPage({
         </div>
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-10 border-b border-[#3A3E40]">
+        <div className="border border-[#3A3E40] bg-[#161819] p-6 space-y-2">
+          <p className="mono-label text-[#89917A]">Rider Problem Addressed</p>
+          <p className="text-sm text-[#F4F4F0] leading-relaxed">{service.shortTagline}</p>
+        </div>
+        <div className="border border-[#3A3E40] bg-[#161819] p-6 space-y-2">
+          <p className="mono-label text-[#89917A]">Designed For</p>
+          <p className="text-sm text-[#F4F4F0] leading-relaxed">
+            {service.eligibleBicycleTypes.map((t) => BIKE_TYPE_LABELS[t] ?? t).join(" · ")} riders
+            seeking workshop-calibrated tolerances without leaving home or work.
+          </p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 py-16 border-b border-[#3A3E40]">
         <div className="lg:col-span-7 space-y-6">
           <div>

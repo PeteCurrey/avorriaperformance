@@ -39,7 +39,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/services/essential-check",
-    imageAssetId: "service-essential",
+    imageAssetId: "service-safety-check",
   },
   {
     slug: "essential-service",
@@ -148,7 +148,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     published: true,
     featuredOnHome: true,
     routePath: "/services/performance-overhaul",
-    imageAssetId: "service-performance",
+    imageAssetId: "workshop-tools",
   },
   {
     slug: "brake-bleeding",
@@ -211,7 +211,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/services/drivetrain",
-    imageAssetId: "service-essential",
+    imageAssetId: "service-drivetrain",
   },
   {
     slug: "wheel-and-bearing",
@@ -277,7 +277,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
     bookingEligible: true,
     published: true,
     routePath: "/services/bike-assembly",
-    imageAssetId: "workshop-van",
+    imageAssetId: "workshop-interior",
   },
   {
     slug: "suspension",

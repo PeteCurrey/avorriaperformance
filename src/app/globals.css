@@ -79,3 +79,37 @@
     rgba(22, 24, 25, 0.22) 100%
   );
 }
+
+@keyframes avorriaBurgerBar {
+  0%,
+  100% {
+    background-color: #89917A;
+    transform: scaleX(1.12);
+  }
+  36%,
+  92% {
+    background-color: #F4F4F0;
+    transform: scaleX(1);
+  }
+}
+
+.explore-btn:hover .burger-bar-1 {
+  animation: avorriaBurgerBar 1.35s ease-in-out infinite 0s;
+}
+
+.explore-btn:hover .burger-bar-2 {
+  animation: avorriaBurgerBar 1.35s ease-in-out infinite 0.45s;
+}
+
+.explore-btn:hover .burger-bar-3 {
+  animation: avorriaBurgerBar 1.35s ease-in-out infinite 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-btn:hover .burger-bar-1,
+  .explore-btn:hover .burger-bar-2,
+  .explore-btn:hover .burger-bar-3 {
+    animation: none !important;
+    transform: none !important;
+  }
+}

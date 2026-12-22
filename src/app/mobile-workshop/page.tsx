@@ -56,8 +56,8 @@ export default function MobileWorkshopPage() {
       spec: "Mercedes-Benz Sprinter L3H2",
       detail:
         "Long-wheelbase high-roof architecture provides full standing height, weather-protected LED lighting, and an isolated floor-mounted workstand for carbon, alloy and heavy e-bike frames.",
-      imageSrc: interiorAsset.src,
-      imageAlt: interiorAsset.alt,
+      imageSrc: vanAsset.src,
+      imageAlt: vanAsset.alt,
     },
     {
       index: "02",
