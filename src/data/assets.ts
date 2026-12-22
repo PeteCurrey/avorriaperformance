@@ -123,6 +123,33 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
     license: "Avorria Master Brand Reference Asset",
     notes: "Master Sprinter L3H2 vehicle reference.",
   },
+  "workshop-interior": {
+    id: "workshop-interior",
+    src: "/images/workshop-interior.jpg",
+    alt: "Interior of the AVORRIA Mercedes-Benz Sprinter L3H2 mobile workshop showing matte charcoal cabinetry, LED lighting, tool wall and workstand",
+    category: "workshop",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Sprinter L3H2 interior engineering bay.",
+  },
+  "workshop-tools": {
+    id: "workshop-tools",
+    src: "/images/workshop-tools.jpg",
+    alt: "Calibrated digital and click-type torque wrenches, derailleur hanger gauge and hydraulic bleed tools on workshop bench",
+    category: "workshop",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Calibrated mobile workshop tooling.",
+  },
+  "rider-trail-action": {
+    id: "rider-trail-action",
+    src: "/images/rider-trail-action.jpg",
+    alt: "Mountain biker riding a matte black trail bike along a misty Peak District gritstone ridge at dawn",
+    category: "hero",
+    status: "provisional-generated",
+    license: "Avorria Provisional Editorial Asset (Generated)",
+    notes: "Peak District trail riding atmosphere.",
+  },
 };
 
 export function getAsset(id: string): AssetRecord {

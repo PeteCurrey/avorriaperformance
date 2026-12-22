@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 let registered = false;
-function ensureGsap() {
+export function ensureGsap() {
   if (!registered && typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
     registered = true;
@@ -36,9 +36,9 @@ export function HeroEntrance({
       const items = root.querySelectorAll("[data-hero-item]");
       if (items.length > 0) {
         gsap.from(items, {
-          y: 18,
+          y: 20,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.85,
           stagger: 0.08,
           ease: "power3.out",
           clearProps: "transform,opacity",
@@ -48,7 +48,7 @@ export function HeroEntrance({
       const bg = root.querySelector("[data-hero-bg]");
       if (bg && window.innerWidth >= 1024) {
         gsap.to(bg, {
-          yPercent: 8,
+          yPercent: 9,
           ease: "none",
           scrollTrigger: {
             trigger: root,
@@ -71,8 +71,7 @@ export function HeroEntrance({
 }
 
 /**
- * Scroll-triggered reveal container for editorial sections and staggered cards.
- * Children or descendants marked with [data-reveal] reveal once on scroll.
+ * Scroll-triggered reveal container for editorial sections and staggered elements.
  */
 export function RevealSection({
   children,
@@ -96,15 +95,15 @@ export function RevealSection({
       if (targets.length === 0) return;
 
       gsap.from(targets, {
-        y: 20,
+        y: 16,
         opacity: 0,
-        duration: 0.75,
-        stagger,
+        duration: 0.6,
+        stagger: Math.min(stagger, 0.06),
         ease: "power3.out",
         clearProps: "transform,opacity",
         scrollTrigger: {
           trigger: root,
-          start: "top 86%",
+          start: "top 92%",
           once: true,
         },
       });
@@ -115,6 +114,72 @@ export function RevealSection({
 
   return (
     <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Editorial image mask reveal: smooth clip-path + subtle scale settle.
+ */
+export function ImageMaskReveal({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    ensureGsap();
+    const el = ref.current;
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const media = el.querySelector("img");
+      gsap.fromTo(
+        el,
+        { clipPath: "inset(10% 0% 0% 0%)", opacity: 0.85 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          opacity: 1,
+          duration: 0.9,
+          ease: "power3.out",
+          clearProps: "clipPath,opacity",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            once: true,
+          },
+        },
+      );
+
+      if (media) {
+        gsap.fromTo(
+          media,
+          { scale: 1.07 },
+          {
+            scale: 1,
+            duration: 1.1,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          },
+        );
+      }
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <div ref={ref} className={`overflow-hidden ${className}`}>
       {children}
     </div>
   );
