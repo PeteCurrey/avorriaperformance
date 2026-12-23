@@ -7,16 +7,20 @@ import {
 } from "@/types/domain";
 import { TERMS_VERSION } from "@/data/terms";
 import { calculateBookingQuote, normalisePostcode } from "@/lib/booking-calculator";
+import { newVisitKey } from "@/lib/control/jobs";
 import { saveIntake } from "@/lib/intake";
 
 export async function createBookingRecord(
   input: BookingRequestInput,
+  source: "website" | "chat" | "phone" = "website",
 ): Promise<BookingRecord> {
   const quote = calculateBookingQuote(input.postcode, input.bikes);
   const reference = `AV-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
   const record: BookingRecord = {
     reference,
+    visitKey: newVisitKey(),
+    source,
     createdAt: new Date().toISOString(),
     status: "pending_dispatch_review",
     zone: quote.zone,

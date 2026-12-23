@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod/v4";
 
-const MODEL = "claude-opus-5-6";
+export const MODEL = "claude-opus-5-6";
 
 /** AI features switch on when this is set; until then the site uses its rule-based matching. */
 export function isClaudeConfigured(): boolean {
@@ -11,6 +11,11 @@ export function isClaudeConfigured(): boolean {
 
 let client: Anthropic | undefined;
 
+export function claudeClient(): Anthropic {
+  client ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
+  return client;
+}
+
 /** One structured request to Claude. Throws if the reply is refused, cut off or off-schema. */
 export async function askClaude<S extends z.ZodType>(params: {
   schema: S;
@@ -18,8 +23,7 @@ export async function askClaude<S extends z.ZodType>(params: {
   content: Anthropic.Beta.BetaContentBlockParam[];
   effort: "low" | "medium" | "high";
 }): Promise<z.infer<S>> {
-  client ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
-  const response = await client.beta.messages.parse({
+  const response = await claudeClient().beta.messages.parse({
     model: MODEL,
     max_tokens: 8000,
     betas: ["server-side-fallback-2026-07-01"],

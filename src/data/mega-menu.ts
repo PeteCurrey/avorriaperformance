@@ -13,7 +13,7 @@ export interface MegaMenuSection {
   /** The section's own page, shown as the first, larger link. */
   lead: { label: string; href: string };
   links: MegaMenuLink[];
-  image: { src: string; alt: string; caption: string };
+  image: { src: string; alt: string; focus?: string; caption: string };
 }
 
 /** Name, price and link come from the service list, so the menu can't fall out of step with it. */
@@ -86,6 +86,6 @@ export const MEGA_MENU: MegaMenuSection[] = [
       { label: "Workplace days", href: "/workplace", detail: "Staff bikes serviced at work" },
       { label: "Fleets", href: "/fleet-maintenance", detail: "Hire, delivery and pool bikes" },
     ],
-    image: { src: "/images/van-race-paddock.jpg", alt: "", caption: "One visit, as many bikes as you have." },
+    image: { src: "/images/van-fleet.jpg", alt: "", focus: "26% 50%", caption: "One visit, as many bikes as you have." },
   },
 ];

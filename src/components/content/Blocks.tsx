@@ -1,22 +1,24 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { PHOTOS, type PhotoId } from "@/data/photos";
+import { PHOTOS, photo, type PhotoId } from "@/data/photos";
 
 export const WRAP = "mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12";
 
 export function Photo({ id, className = "aspect-[4/3]", sizes = "(max-width: 1024px) 100vw, 50vw", priority }: { id: PhotoId; className?: string; sizes?: string; priority?: boolean }) {
   return (
     <div className={`rounded-card relative overflow-hidden ${className}`}>
-      <Image src={PHOTOS[id].src} alt={PHOTOS[id].alt} fill priority={priority} sizes={sizes} className="object-cover" />
+      <Image src={PHOTOS[id].src} alt={PHOTOS[id].alt} fill priority={priority} sizes={sizes} className="object-cover" style={{ objectPosition: photo(id).focus }} />
     </div>
   );
 }
 
 /** Full-width photo with a line of text over it. Stays square-edged because it touches both sides of the screen. */
-export function PhotoBand({ id, title, children, position = "object-center" }: { id: PhotoId; title: string; children?: ReactNode; position?: string }) {
+export function PhotoBand({ id, title, children }: { id: PhotoId; title: string; children?: ReactNode }) {
   return (
     <section className="theme-dark relative flex min-h-[420px] items-end overflow-hidden bg-panel lg:min-h-[560px]">
-      <Image src={PHOTOS[id].src} alt={PHOTOS[id].alt} fill sizes="100vw" className={`object-cover ${position}`} />
+      <div className="band-photo absolute inset-0">
+        <Image src={PHOTOS[id].src} alt={PHOTOS[id].alt} fill sizes="100vw" className="object-cover" style={{ objectPosition: photo(id).focus }} />
+      </div>
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-panel via-panel/60 to-transparent" />
       <div className={`${WRAP} relative w-full pb-10 pt-40 lg:pb-14`}>
         <h2 className="font-display max-w-2xl text-3xl sm:text-5xl">{title}</h2>

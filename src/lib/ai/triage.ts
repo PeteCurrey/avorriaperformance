@@ -204,6 +204,11 @@ async function triageByClaude(input: TriageInput): Promise<TriageResult> {
   };
 }
 
+/** An instant answer with no AI, including the battery warning. */
+export function triageNow(input: TriageInput): TriageResult {
+  return DANGEROUS_BATTERY.test(input.description) ? dangerousBattery(input) : triageByRules(input);
+}
+
 export async function triage(input: TriageInput): Promise<TriageResult> {
   if (DANGEROUS_BATTERY.test(input.description)) return dangerousBattery(input);
   if (!isClaudeConfigured()) return triageByRules(input);

@@ -48,6 +48,7 @@ export const bookingRequestSchema = z.object({
     }),
   }),
   useEntitlementId: z.string().optional(),
+  source: z.enum(["website", "chat"]).optional(),
 });
 
 export const commercialEnquirySchema = z.object({

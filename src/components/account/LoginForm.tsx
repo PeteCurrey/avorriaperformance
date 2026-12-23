@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function LoginForm() {
@@ -35,7 +36,7 @@ export function LoginForm() {
 
       const role = data.user?.role;
       if (role === "admin") router.push("/admin");
-      else if (role === "technician") router.push("/engineer");
+      else if (role === "technician") router.push("/admin");
       else if (role === "fleet_manager") router.push("/fleet");
       else router.push("/account");
       router.refresh();
@@ -156,12 +157,12 @@ export function LoginForm() {
 
           {mode === "login" && (
             <div className="text-right">
-              <a
+              <Link
                 href="/forgot-password"
                 className="text-xs text-muted hover:text-accent underline"
               >
                 Forgot password?
-              </a>
+              </Link>
             </div>
           )}
         </form>

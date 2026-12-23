@@ -5,7 +5,7 @@ import { UserRole } from "@/types/domain";
 
 const SESSION_COOKIE = "avorria_session";
 
-function sessionSecret(): string {
+export function sessionSecret(): string {
   const secret = process.env.AVORRIA_AUTH_SECRET;
   if (secret) return secret;
   if (isDemoMode()) return "avorria-local-development-only";

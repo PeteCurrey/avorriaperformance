@@ -39,7 +39,12 @@ describe("Directive 008 — Engineer Operations, Scheduling, QC, Variations & In
     expect(created[0].jobReference).not.toBe(created[1].jobReference);
 
     // Concurrent schedule attempt for same engineer, date, and window -> only 1 succeeds
-    const slotDate = `2027-04-${String(Math.floor(Math.random() * 20) + 10)}`;
+    // Earlier runs leave their jobs behind, so take the first day none of them used.
+    const taken = new Set((db.engineeringJobs ?? []).map((j) => j.scheduledDate));
+    let day = Date.UTC(2027, 3, 1);
+    const iso = () => new Date(day).toISOString().slice(0, 10);
+    while (taken.has(iso())) day += 86_400_000;
+    const slotDate = iso();
     const [s1, s2] = await Promise.all([
       scheduleEngineeringJob(db, {
         jobId: created[0].id,

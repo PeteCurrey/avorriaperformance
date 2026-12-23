@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export function ContactForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    // Event links carry what they're about, so the message starts itself.
+    const about = new URLSearchParams(location.search).get("about");
+    if (about && messageRef.current && !messageRef.current.value) messageRef.current.value = `I'd like a place at: ${about.slice(0, 160)}\n`;
+  }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,7 +46,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-card space-y-5 bg-raised p-6 sm:p-8">
+    <form id="message" onSubmit={submit} className="scroll-mt-24 rounded-card space-y-5 bg-raised p-6 sm:p-8">
       <div>
         <label htmlFor="contact-name" className="mono-label block">Name</label>
         <input id="contact-name" name="name" required autoComplete="name" className="field mt-2" />
@@ -50,7 +57,7 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="contact-message" className="mono-label block">Message</label>
-        <textarea id="contact-message" name="message" required minLength={10} rows={5} className="field mt-2" />
+        <textarea ref={messageRef} id="contact-message" name="message" required minLength={10} rows={5} className="field mt-2" />
       </div>
       <button type="submit" disabled={busy} className="btn btn-primary disabled:opacity-70">
         {busy ? "Sending…" : "Send message"}

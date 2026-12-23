@@ -203,6 +203,9 @@ export interface BookingRequestInput {
 }
 
 export interface BookingRecord {
+  /** Second half of the customer's private visit link. */
+  visitKey?: string;
+  source?: "website" | "chat" | "phone";
   reference: string;
   createdAt: string;
   status: "pending_dispatch_review" | "assigned" | "in_progress" | "completed" | "cancelled";

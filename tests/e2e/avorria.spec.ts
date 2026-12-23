@@ -48,13 +48,18 @@ const ALL_ROUTES = [
   "/areas/derby",
 ];
 
-test("all published routes return 200 and render main heading", async ({ page }) => {
-  for (const route of ALL_ROUTES) {
-    const res = await page.goto(route);
-    expect(res?.status(), `Route ${route} should return 200`).toBe(200);
-    await expect(page.locator("h1").first()).toBeVisible();
-  }
-});
+// In groups, so they run side by side and one slow page can't use up the time for all of them.
+const GROUP = 12;
+for (let i = 0; i < ALL_ROUTES.length; i += GROUP) {
+  const routes = ALL_ROUTES.slice(i, i + GROUP);
+  test(`published routes ${i + 1} to ${i + routes.length} return 200 and render main heading`, async ({ page }) => {
+    for (const route of routes) {
+      const res = await page.goto(route);
+      expect(res?.status(), `Route ${route} should return 200`).toBe(200);
+      await expect(page.locator("h1").first()).toBeVisible();
+    }
+  });
+}
 
 test("homepage visual & SEO sanity check", async ({ page, browserName }, testInfo) => {
   await page.goto("/");

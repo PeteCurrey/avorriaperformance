@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { SiteSettings } from "@/lib/control/settings";
 import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
 
 const GROUPS = [
@@ -41,7 +42,8 @@ const GROUPS = [
   },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ business }: { business: SiteSettings["business"] }) {
+  const registered = [business.legalName, business.companyNumber && `Company number ${business.companyNumber}`, business.address].filter(Boolean).join(". ");
   return (
     <footer data-behind-menu className="theme-dark bg-panel">
       <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12">
@@ -51,6 +53,12 @@ export function SiteFooter() {
             <p className="mt-6 max-w-xs text-muted">
               Mobile bike workshop for South Yorkshire and the East Midlands. Precision in every ride.
             </p>
+            {(business.phone || business.email) && (
+              <p className="mt-5 flex flex-col items-start gap-1">
+                {business.phone && <a href={`tel:${business.phone.replace(/[^+\d]/g, "")}`} className="hover:text-accent">{business.phone}</a>}
+                {business.email && <a href={`mailto:${business.email}`} className="hover:text-accent">{business.email}</a>}
+              </p>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {GROUPS.map((group) => (
@@ -70,7 +78,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
-          <p>© {new Date().getFullYear()} Avorria Performance</p>
+          <p className="max-w-2xl">© {new Date().getFullYear()} Avorria Performance{registered && `. ${registered}`}</p>
           <div className="flex gap-6">
             <Link href="/terms" className="hover:text-ink">Booking terms</Link>
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>

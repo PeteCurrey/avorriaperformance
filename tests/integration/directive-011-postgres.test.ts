@@ -27,7 +27,7 @@ describe("Directive 011 — Real PostgreSQL Migrations (0001-0010), RLS, Concurr
           CREATE ROLE anon NOLOGIN;
         END IF;
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
-          CREATE ROLE service_role NOLOGIN;
+          CREATE ROLE service_role NOLOGIN BYPASSRLS; -- As Supabase sets it up.
         END IF;
       END $$;
 
@@ -51,7 +51,7 @@ describe("Directive 011 — Real PostgreSQL Migrations (0001-0010), RLS, Concurr
     // Execute every migration 0001-0010 in chronological order
     const migrationsDir = path.join(process.cwd(), "supabase", "migrations");
     const files = (await fs.readdir(migrationsDir)).filter((f) => f.endsWith(".sql")).sort();
-    expect(files.length).toBe(12);
+    expect(files.length).toBe(13);
 
     for (const file of files) {
       const rawSql = await fs.readFile(path.join(migrationsDir, file), "utf8");
@@ -84,6 +84,21 @@ describe("Directive 011 — Real PostgreSQL Migrations (0001-0010), RLS, Concurr
 
   afterAll(async () => {
     await pg.close();
+  });
+
+  it("keeps the admin table to the server alone (0013)", async () => {
+    await pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('staff', 's1', '{"name":"Owner"}')`);
+    await expect(pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('staff', 's1', '{}')`)).rejects.toThrow(/duplicate/);
+    await expect(pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('other', 'x', '{}')`)).rejects.toThrow(/check/);
+    await pg.exec("BEGIN");
+    await pg.exec(`SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub', '${ADMIN_ID}', true);`);
+    expect((await pg.query(`SELECT id FROM public.control_records`)).rows).toHaveLength(0);
+    await pg.exec("COMMIT");
+    await pg.exec("BEGIN; SET LOCAL ROLE service_role;");
+    const updated = await pg.query(`UPDATE public.control_records SET version = 2 WHERE id = 's1' AND version = 1 RETURNING id`);
+    const stale = await pg.query(`UPDATE public.control_records SET version = 3 WHERE id = 's1' AND version = 1 RETURNING id`);
+    await pg.exec("COMMIT");
+    expect([updated.rows.length, stale.rows.length]).toEqual([1, 0]);
   });
 
   it("enforces PostgreSQL Row-Level Security across customers, organisations, inventory, and financial ledger", async () => {

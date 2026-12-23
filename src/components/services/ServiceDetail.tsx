@@ -1,7 +1,6 @@
-import Image from "next/image";
+import { PageHero } from "@/components/layout/PageHero";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Photo, QuestionList, Steps, WRAP } from "@/components/content/Blocks";
 import { WearGuide } from "@/components/content/WearGuide";
 import { SERVICE_GUIDES } from "@/data/service-guides";
@@ -29,29 +28,18 @@ export function ServiceDetail({
 
   return (
     <>
-      <section className="mx-auto grid max-w-[1360px] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12 lg:py-16">
-        <div>
-          <Breadcrumbs items={[parent, { label: service.name }]} />
-          <h1 className="font-display text-4xl sm:text-6xl">{service.name}</h1>
-          <p className="mt-5 max-w-lg text-lg text-muted">{service.description}</p>
-          <p className="mt-8 flex items-baseline gap-3">
-            <span className="font-display text-4xl">{priceLabel(service)}</span>
-            {service.estimatedDurationMinutes > 0 && (
-              <span className="text-muted">labour, about {service.estimatedDurationMinutes} minutes</span>
-            )}
-          </p>
-          <Link href={`/book?service=${service.slug}`} className="btn btn-primary mt-6">
-            Book this service
-          </Link>
-          <p className="mt-4 text-sm text-muted">Parts are extra. We show you the price and only fit them if you agree.
-            {service.pricePence < CALL_OUT_FREE_FROM_PENCE && ` ${CALL_OUT_NOTE}`}{" "}
-            {CANCEL_SHORT} <Link href="/terms" className="underline">Booking terms</Link>
-          </p>
-        </div>
-        <div className="rounded-card relative aspect-[4/3] overflow-hidden">
-          <Image src={asset.src} alt={asset.alt} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-        </div>
-      </section>
+      <PageHero photo={guide?.hero ?? asset} title={service.name} intro={service.description} crumbs={[parent, { label: service.name }]}>
+        <Link href={`/book?service=${service.slug}`} className="btn btn-primary">Book this service</Link>
+        <p className="flex flex-wrap items-baseline gap-x-3 sm:ml-2">
+          <span className="font-display whitespace-nowrap text-4xl">{priceLabel(service)}</span>
+          {service.estimatedDurationMinutes > 0 && <span className="text-muted">labour, about {service.estimatedDurationMinutes} minutes</span>}
+        </p>
+      </PageHero>
+      <p className={`${WRAP} py-6 text-muted`}>
+        Parts are extra. We show you the price and only fit them if you agree.
+        {service.pricePence < CALL_OUT_FREE_FROM_PENCE && ` ${CALL_OUT_NOTE}`}{" "}
+        {CANCEL_SHORT} <Link href="/terms" className="underline">Booking terms</Link>
+      </p>
 
       {byJob && (
         <section className="border-t border-line">

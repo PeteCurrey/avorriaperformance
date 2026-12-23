@@ -7,8 +7,8 @@ import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
 import { ExploreMenu } from "@/components/layout/ExploreMenu";
 import type { MegaMenuSection } from "@/data/mega-menu";
 
-/** Pages that open on a dark section. Before scrolling, the header takes that section's colour. */
-const DARK_TOP = ["/memberships", "/mobile-workshop", "/ai-bike-doctor", "/business", "/performance"];
+/** Only these open without a photo. Everywhere else the header is clear until you scroll. */
+const PLAIN_TOP = /^\/(login|forgot-password|account|engineer|fleet|visit|events\/[^/]+|passport\/[^/]+)(\/|$)/;
 
 export function SiteHeader({ menu }: { menu: MegaMenuSection[] }) {
   const pathname = usePathname();
@@ -49,11 +49,9 @@ export function SiteHeader({ menu }: { menu: MegaMenuSection[] }) {
     ? "theme-dark border-line bg-panel"
     : scrolled
       ? "border-line bg-page"
-      : pathname === "/"
-        ? "theme-dark border-transparent bg-transparent"
-        : DARK_TOP.includes(pathname)
-          ? "theme-dark border-transparent bg-panel"
-          : "border-transparent bg-page";
+      : PLAIN_TOP.test(pathname)
+        ? "border-transparent bg-page"
+        : "theme-dark border-transparent bg-transparent";
 
   return (
     <header className={`sticky top-0 z-50 border-b transition-colors duration-200 ${surface}`}>

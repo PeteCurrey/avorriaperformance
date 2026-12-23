@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Work_Sans } from "next/font/google";
 import "./globals.css";
-import { MEGA_MENU } from "@/data/mega-menu";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SITE_URL } from "@/lib/site";
 
 const workSans = Work_Sans({
@@ -33,18 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-GB" className={workSans.variable}>
       <body className="flex min-h-screen flex-col">
-        <a
-          href="#main"
-          data-behind-menu
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-invert focus:px-4 focus:py-2 focus:text-page"
-        >
-          Skip to content
-        </a>
-        <SiteHeader menu={MEGA_MENU} />
-        <main id="main" data-behind-menu className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );
