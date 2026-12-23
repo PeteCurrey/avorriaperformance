@@ -1,92 +1,59 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CommercialEnquiryForm } from "@/components/forms/CommercialEnquiryForm";
 
 export const metadata: Metadata = {
-  title: "Business, Workplace & Fleet Servicing",
-  description:
-    "Mobile bicycle servicing for employers, corporate workplaces, bicycle retailers, cycling clubs, events and commercial fleets.",
+  title: "For business",
+  description: "Bike service days at work, fleet maintenance, bike shop overflow and event support across South Yorkshire and the East Midlands.",
   alternates: { canonical: "/business" },
 };
 
-const COMMERCIAL_PILLARS = [
-  {
-    title: "Workplace Service Days",
-    detail: "Half-day and full-day on-site clinics for employers and corporate campuses.",
-  },
-  {
-    title: "Fleet Condition Assessments",
-    detail: "Baseline safety audits, wear forecasting and asset logging across multi-bike fleets.",
-  },
-  {
-    title: "Scheduled Preventative Maintenance",
-    detail: "Recurring service intervals tailored to delivery, utility and pool fleet mileage.",
-  },
-  {
-    title: "Multi-Site Servicing",
-    detail: "Coordinated mobile workshop visits across South Yorkshire and East Midlands sites.",
-  },
-  {
-    title: "Retailer Assembly & PDI",
-    detail: "Overflow boxed-bike assembly and pre-delivery inspection support for cycle retailers.",
-  },
-  {
-    title: "Commercial Reporting",
-    detail: "Consolidated Digital Bike Passport summaries and compliance logs per site.",
-  },
+const WORK = [
+  { title: "Workplace days", body: "We spend a day in your car park and staff book a slot.", href: "/workplace" },
+  { title: "Fleets", body: "Regular visits for hire, pool, delivery and cargo bikes.", href: "/fleet-maintenance" },
+  { title: "Bike shops", body: "Boxed bikes built and checked when your workshop is full." },
+  { title: "Clubs and events", body: "Pre-ride checks and trackside repairs." },
 ];
 
 export default function BusinessPage() {
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "Business" }]} />
-
-      <div className="max-w-3xl space-y-5 pb-12 border-b border-[#3A3E40]">
-        <p className="mono-label text-[#89917A]">Avorria Commercial</p>
-        <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-          Commercial, Workplace &amp; Fleet Engineering.
-        </h1>
-        <p className="text-[#A7AAA5] leading-relaxed">
-          Dedicated mobile workshop support for employers, corporate workplaces, bicycle retailers,
-          cycling clubs, events and utility fleet operators. Every commercial engagement is scoped
-          individually—we never quote fixed contract pricing before operational requirements are
-          understood.
-        </p>
-        <div className="flex flex-wrap gap-4 pt-2">
-          <Link
-            href="/workplace"
-            className="border border-[#F4F4F0]/40 px-5 py-2.5 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-          >
-            Workplace Clinics
-          </Link>
-          <Link
-            href="/fleet-maintenance"
-            className="border border-[#F4F4F0]/40 px-5 py-2.5 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-          >
-            Fleet Maintenance
-          </Link>
-        </div>
-      </div>
-
-      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {COMMERCIAL_PILLARS.map((pillar) => (
-          <div key={pillar.title} className="border border-[#3A3E40] bg-[#292C2D] p-7 space-y-2">
-            <h2 className="text-xl font-light text-[#F4F4F0]">{pillar.title}</h2>
-            <p className="text-sm text-[#A7AAA5] leading-relaxed">{pillar.detail}</p>
+    <>
+      <section className="theme-dark bg-panel">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12 lg:py-20">
+          <div>
+            <h1 className="font-display text-4xl sm:text-6xl">Twenty bikes, one parking space</h1>
+            <p className="mt-5 max-w-lg text-lg text-muted">
+              We bring the workshop to your site and work through the list. Every bike gets its own
+              record, and you get one summary.
+            </p>
+            <Link href="#enquiry" className="btn btn-primary mt-8">Get a price</Link>
           </div>
-        ))}
-      </div>
-
-      <section id="commercial-enquiry" className="mt-16 space-y-6">
-        <div>
-          <p className="mono-label text-[#89917A]">Scoping Request</p>
-          <h2 className="text-3xl font-light text-[#F4F4F0] mt-2">
-            Request a Commercial Proposal
-          </h2>
+          <div className="relative aspect-[3/2] overflow-hidden">
+            <Image src="/images/van-race-paddock.jpg" alt="The Avorria van in an event field with its side door open and riders warming up behind" fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          </div>
         </div>
-        <CommercialEnquiryForm />
       </section>
-    </div>
+      <section className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <ul className="grid gap-x-12 sm:grid-cols-2">
+          {WORK.map((w) => (
+            <li key={w.title} className="border-t border-ink pb-8 pt-5">
+              <h2 className="font-display text-2xl">{w.title}</h2>
+              <p className="mt-2 text-lg text-muted">{w.body}</p>
+              {w.href && <Link href={w.href} className="mt-3 inline-block font-semibold underline underline-offset-4">How it works</Link>}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section id="enquiry" className="scroll-mt-20 border-t border-line bg-panel">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-12 lg:py-20">
+          <div>
+            <h2 className="font-display text-3xl sm:text-4xl">Tell us about the bikes</h2>
+            <p className="mt-4 text-lg text-muted">The price depends on how many there are, what state they're in and where they live. A rough guess is fine.</p>
+          </div>
+          <CommercialEnquiryForm />
+        </div>
+      </section>
+    </>
   );
 }

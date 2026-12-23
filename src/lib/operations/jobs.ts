@@ -555,7 +555,7 @@ export async function completeJobAndUpdatePassport(
       recordId: `SRV-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
       date: new Date().toISOString().slice(0, 10),
       serviceName: job.serviceName,
-      organisationName: "AVORRIA Performance Engineering",
+      organisationName: "Avorria Performance",
       technicianId: params.engineerId,
       technicianName: params.engineerName,
       technicianCredential: "Avorria Certified Mobile Engineer",

@@ -69,12 +69,12 @@ export function EventsClient({
   return (
     <div className="space-y-8">
       {/* DISCOVERY FILTERS */}
-      <div className="flex flex-col sm:flex-row gap-4 border border-[#3A3E40] bg-[#292C2D] p-5">
+      <div className="flex flex-col sm:flex-row gap-4 border border-line bg-raised p-5">
         <select
           aria-label="Filter by category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="border border-[#3A3E40] bg-[#202324] px-4 py-2.5 text-xs text-[#F4F4F0]"
+          className="border border-line bg-page px-4 py-2.5 text-xs text-ink"
         >
           <option value="all">All Event Categories</option>
           <option value="suspension-lab">Suspension Labs</option>
@@ -87,26 +87,26 @@ export function EventsClient({
           placeholder="Filter by location (e.g. Sheffield, Derbyshire)..."
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          className="flex-1 border border-[#3A3E40] bg-[#202324] px-4 py-2.5 text-xs text-[#F4F4F0]"
+          className="flex-1 border border-line bg-page px-4 py-2.5 text-xs text-ink"
         />
       </div>
 
       {statusMsg && (
-        <div className="border border-[#89917A] bg-[#89917A]/15 p-4 text-sm text-[#F4F4F0]">
+        <div className="border border-accent bg-accent-fill/15 p-4 text-sm text-ink">
           {statusMsg}
         </div>
       )}
       {errorMsg && (
-        <div role="alert" className="border border-[#89917A] bg-[#161819] p-4 text-sm text-[#F4F4F0]">
+        <div role="alert" className="border border-accent bg-panel p-4 text-sm text-ink">
           {errorMsg}
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {filtered.map((evt) => (
-          <div key={evt.id} className="border border-[#3A3E40] bg-[#292C2D] flex flex-col justify-between">
+          <div key={evt.id} className="border border-line bg-raised flex flex-col justify-between">
             <div>
-              <Link href={`/events/${evt.slug}`} className="block relative aspect-[16/9] border-b border-[#3A3E40]">
+              <Link href={`/events/${evt.slug}`} className="block relative aspect-[16/9] border-b border-line">
                 <Image
                   src={evt.imageUrl}
                   alt={evt.title}
@@ -117,31 +117,31 @@ export function EventsClient({
               </Link>
               <div className="p-7 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="mono-label text-[#89917A]">{evt.category}</span>
+                  <span className="mono-label text-accent">{evt.category}</span>
                   {evt.memberExclusive && (
-                    <span className="border border-[#89917A] px-2.5 py-0.5 mono-label text-[#89917A]">
+                    <span className="border border-accent px-2.5 py-0.5 mono-label text-accent">
                       Members Exclusive
                     </span>
                   )}
                 </div>
                 <Link href={`/events/${evt.slug}`} className="block group">
-                  <h2 className="text-2xl font-light text-[#F4F4F0] group-hover:text-[#89917A] transition-colors">
+                  <h2 className="text-2xl font-light text-ink group-hover:text-accent transition-colors">
                     {evt.title}
                   </h2>
                 </Link>
-                <p className="text-sm text-[#A7AAA5] leading-relaxed">{evt.description}</p>
+                <p className="text-sm text-muted leading-relaxed">{evt.description}</p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#3A3E40] text-xs text-[#A7AAA5]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-line text-xs text-muted">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-[#89917A]" aria-hidden="true" />
+                    <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                     <span>{new Date(evt.eventDate).toLocaleDateString("en-GB")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5 text-[#89917A]" aria-hidden="true" />
+                    <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                     <span>{evt.location}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Users className="h-3.5 w-3.5 text-[#89917A]" aria-hidden="true" />
+                    <Users className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                     <span>{evt.spotsRemaining} / {evt.capacity} spots</span>
                   </div>
                 </div>
@@ -150,12 +150,12 @@ export function EventsClient({
 
             <div className="px-7 pb-7 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <span className="font-mono text-sm text-[#F4F4F0]">
+                <span className="font-mono text-sm text-ink">
                   {evt.pricePence === 0 ? "Free Entry" : formatGBP(evt.pricePence)}
                 </span>
                 <Link
                   href={`/events/${evt.slug}`}
-                  className="mono-label text-[#A7AAA5] hover:text-[#F4F4F0] inline-flex items-center gap-1"
+                  className="mono-label text-muted hover:text-ink inline-flex items-center gap-1"
                 >
                   Details <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </Link>
@@ -165,14 +165,14 @@ export function EventsClient({
                   <button
                     type="button"
                     onClick={() => handleRegister(evt.id, "register")}
-                    className="bg-[#89917A] px-5 py-2.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
+                    className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
                   >
                     {evt.spotsRemaining > 0 ? "Register" : "Join Waitlist"}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleRegister(evt.id, "cancel")}
-                    className="border border-[#3A3E40] px-4 py-2.5 mono-label text-[#A7AAA5] hover:text-[#F4F4F0]"
+                    className="border border-line px-4 py-2.5 mono-label text-muted hover:text-ink"
                   >
                     Cancel
                   </button>
@@ -180,7 +180,7 @@ export function EventsClient({
               ) : (
                 <Link
                   href="/login"
-                  className="bg-[#89917A] px-5 py-2.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
+                  className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
                 >
                   Sign In to Register
                 </Link>

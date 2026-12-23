@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import Link from "next/link";
+import { PageHead } from "@/components/layout/PageHead";
 import { getCurrentSession } from "@/lib/auth";
 import { readEcosystemDb } from "@/lib/ecosystem-store";
 import { EventsClient } from "@/components/events/EventsClient";
 
 export const metadata: Metadata = {
-  title: "Events, Clinics & Ride-Outs",
+  title: "Clinics and events",
   description:
-    "AVORRIA Performance workshops, suspension calibration labs, sportive prep evenings and member-exclusive cycling events.",
+    "Bike set-up days and workshop evenings from Avorria Performance.",
   alternates: { canonical: "/events" },
 };
 
@@ -35,21 +36,19 @@ export default async function EventsPage() {
     });
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "Events" }]} />
-
-      <div className="max-w-3xl space-y-4 pb-12 border-b border-[#3A3E40] mb-12">
-        <p className="mono-label text-[#89917A]">AVORRIA Performance Calendar</p>
-        <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-          Technical Clinics &amp; Events.
-        </h1>
-        <p className="text-[#A7AAA5] leading-relaxed">
-          Suspension setup labs, sportive preparation evenings and mobile workshop clinics hosted
-          across South Yorkshire and the East Midlands.
-        </p>
+    <>
+      <PageHead title="Clinics and events" intro="Set-up days and workshop evenings around South Yorkshire and the East Midlands." />
+      <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
+        {events.length ? (
+          <EventsClient initialEvents={events} authenticated={Boolean(session)} />
+        ) : (
+          <div className="border-t border-ink pt-6">
+            <p className="font-display text-2xl">No dates announced yet</p>
+            <p className="mt-2 max-w-xl text-lg text-muted">Running a ride, a race or a club night? We can bring the van to you.</p>
+            <Link href="/business#enquiry" className="btn btn-primary mt-6">Ask us to come along</Link>
+          </div>
+        )}
       </div>
-
-      <EventsClient initialEvents={events} authenticated={Boolean(session)} />
-    </div>
+    </>
   );
 }

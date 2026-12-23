@@ -1,6 +1,6 @@
 import { SERVICE_AREAS } from "@/data/areas";
-import { getServiceBySlug } from "@/data/services";
-import { CoverageZone, ServiceArea } from "@/types/domain";
+import { CALL_OUT_FREE_FROM_PENCE, CALL_OUT_PENCE, getServiceBySlug } from "@/data/services";
+import { CoverageZone, ServiceArea, ServiceExtra, ServiceItem } from "@/types/domain";
 
 export interface PostcodeLookupResult {
   matched: boolean;
@@ -35,7 +35,7 @@ export function lookupPostcodeArea(rawPostcode: string): PostcodeLookupResult {
       zone: "out-of-area",
       travelFeePence: 0,
       minimumBookingPence: 0,
-      message: "Enter a valid UK postcode to check mobile workshop coverage.",
+      message: "Enter a UK postcode.",
     };
   }
 
@@ -43,15 +43,15 @@ export function lookupPostcodeArea(rawPostcode: string): PostcodeLookupResult {
     if (area.postcodePrefixes.includes(outward)) {
       const feeText =
         area.travelFeePence === 0
-          ? "No travel charge (Zone A)."
-          : `£${(area.travelFeePence / 100).toFixed(0)} travel contribution (${area.zone.toUpperCase()}).`;
+          ? "No travel charge."
+          : `£${(area.travelFeePence / 100).toFixed(0)} travel.`;
       return {
         matched: true,
         area,
         zone: area.zone,
         travelFeePence: area.travelFeePence,
         minimumBookingPence: area.minimumBookingPence,
-        message: `${area.name} (${area.region}) covered — ${feeText}`,
+        message: `We cover ${area.name}. ${feeText}`,
       };
     }
   }
@@ -63,7 +63,7 @@ export function lookupPostcodeArea(rawPostcode: string): PostcodeLookupResult {
     travelFeePence: 0,
     minimumBookingPence: 0,
     message:
-      "Outside our current South Yorkshire & East Midlands launch zones. Submit a request or contact us for multi-bike or commercial route scheduling.",
+      "We don't cover this postcode yet. You can still send a request, and we'll tell you if we can make it work.",
   };
 }
 
@@ -74,6 +74,7 @@ export interface QuoteInputBike {
 
 export interface QuoteSummary {
   subtotalPence: number;
+  callOutPence: number;
   travelFeePence: number;
   totalPence: number;
   estimatedDurationMinutes: number;
@@ -84,9 +85,21 @@ export interface QuoteSummary {
   travelWaivedReason: string | null;
 }
 
+/** Known extras only, each once, and only the dearest of any set of alternatives. */
+export function chargeableExtras(service: ServiceItem, extraIds: string[]): ServiceExtra[] {
+  const picked = service.optionalExtras.filter((e) => extraIds.includes(e.id));
+  return picked.filter(
+    (e) =>
+      !e.group ||
+      e === picked.filter((x) => x.group === e.group).reduce((top, x) => (x.pricePence > top.pricePence ? x : top)),
+  );
+}
+
 export function calculateBookingQuote(
   rawPostcode: string,
   bikes: QuoteInputBike[],
+  /** Care members and included visits pay no call-out or travel. */
+  options: { waiveVisitCharges?: boolean } = {},
 ): QuoteSummary {
   const lookup = lookupPostcodeArea(rawPostcode);
   let subtotalPence = 0;
@@ -98,24 +111,24 @@ export function calculateBookingQuote(
     subtotalPence += service.pricePence;
     estimatedDurationMinutes += service.estimatedDurationMinutes;
 
-    for (const extraId of bike.extraIds) {
-      const extra = service.optionalExtras.find((e) => e.id === extraId);
-      if (extra) {
-        subtotalPence += extra.pricePence;
-      }
+    for (const extra of chargeableExtras(service, bike.extraIds)) {
+      subtotalPence += extra.pricePence;
+      estimatedDurationMinutes += extra.minutes ?? 0;
     }
   }
 
-  let travelFeePence = lookup.travelFeePence;
+  const callOutPence =
+    subtotalPence > 0 && subtotalPence < CALL_OUT_FREE_FROM_PENCE && !options.waiveVisitCharges ? CALL_OUT_PENCE : 0;
+  let travelFeePence = options.waiveVisitCharges ? 0 : lookup.travelFeePence;
   let travelWaivedReason: string | null = null;
 
   // Waive Zone B travel fee on multi-bike bookings or bookings >= £150
-  if (lookup.zone === "zone-b" && (bikes.length >= 2 || subtotalPence >= 15000)) {
+  if (!options.waiveVisitCharges && lookup.zone === "zone-b" && (bikes.length >= 2 || subtotalPence >= 15000)) {
     travelFeePence = 0;
     travelWaivedReason =
       bikes.length >= 2
-        ? "Zone B travel fee waived for multi-bike booking."
-        : "Zone B travel fee waived on bookings of £150 or more.";
+        ? "No travel charge, because you've booked more than one bike."
+        : "No travel charge, because you've spent £150 or more.";
   }
 
   const meetsMinimumBooking =
@@ -126,12 +139,13 @@ export function calculateBookingQuote(
 
   return {
     subtotalPence,
+    callOutPence,
     travelFeePence,
-    totalPence: subtotalPence + travelFeePence,
+    totalPence: subtotalPence + callOutPence + travelFeePence,
     estimatedDurationMinutes,
     meetsMinimumBooking,
     minimumShortfallPence,
-    areaName: lookup.area?.name ?? "Extended / Unlisted Area",
+    areaName: lookup.area?.name ?? "Outside our area",
     zone: lookup.zone,
     travelWaivedReason,
   };

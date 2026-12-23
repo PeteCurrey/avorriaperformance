@@ -47,7 +47,7 @@ export function CommercialEnquiryForm() {
       }
       setReference(data.reference);
     } catch {
-      setError("Network error submitting enquiry. Please try again.");
+      setError("We couldn't send that. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -55,30 +55,29 @@ export function CommercialEnquiryForm() {
 
   if (reference) {
     return (
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-8 space-y-4">
+      <div className="border border-line bg-raised p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-7 w-7 items-center justify-center bg-[#89917A] text-[#161819]">
+          <span className="inline-flex h-7 w-7 items-center justify-center bg-accent-fill text-on-fill">
             <Check className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="mono-label text-[#89917A]">Commercial Enquiry Received</span>
+          <span className="mono-label text-accent">We've got your enquiry</span>
         </div>
-        <h3 className="text-2xl font-light text-[#F4F4F0]">
+        <h3 className="font-display text-2xl text-ink">
           Reference: <span className="font-mono">{reference}</span>
         </h3>
-        <p className="text-sm text-[#A7AAA5]">
-          Thank you. Our commercial operations team will review your fleet profile and site
-          locations before preparing a scoped proposal.
+        <p className="text-sm text-muted">
+          We'll look at the bikes and the site, then come back to you with a price.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-[#3A3E40] bg-[#292C2D] p-8 space-y-6" noValidate>
+    <form onSubmit={handleSubmit} className="border border-line bg-raised p-6 sm:p-8 space-y-6" noValidate>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
-          <label htmlFor="orgName" className="block mono-label text-[#F4F4F0] mb-2">
-            Company / Organisation *
+          <label htmlFor="orgName" className="block mono-label text-ink mb-2">
+            Organisation
           </label>
           <input
             id="orgName"
@@ -86,33 +85,33 @@ export function CommercialEnquiryForm() {
             required
             value={organisationName}
             onChange={(e) => setOrganisationName(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="audienceType" className="block mono-label text-[#F4F4F0] mb-2">
-            Organisation Category *
+          <label htmlFor="audienceType" className="block mono-label text-ink mb-2">
+            Type
           </label>
           <select
             id="audienceType"
             value={audienceType}
             onChange={(e) => setAudienceType(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           >
-            <option value="employer-workplace">Employer / Corporate Workplace</option>
-            <option value="bicycle-retailer">Bicycle Retailer (Assembly / PDI)</option>
-            <option value="cycling-club">Cycling Club</option>
-            <option value="event-organiser">Event Organiser</option>
-            <option value="commercial-fleet">Commercial Fleet Operator</option>
-            <option value="delivery-utility">Delivery / Utility Bicycle Operator</option>
+            <option value="employer-workplace">Employer</option>
+            <option value="bicycle-retailer">Bike shop</option>
+            <option value="cycling-club">Cycling club</option>
+            <option value="event-organiser">Event organiser</option>
+            <option value="commercial-fleet">Hire or company fleet</option>
+            <option value="delivery-utility">Delivery or cargo bikes</option>
           </select>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div>
-          <label htmlFor="contactName" className="block mono-label text-[#F4F4F0] mb-2">
-            Contact Name *
+          <label htmlFor="contactName" className="block mono-label text-ink mb-2">
+            Your name
           </label>
           <input
             id="contactName"
@@ -120,12 +119,12 @@ export function CommercialEnquiryForm() {
             required
             value={contactName}
             onChange={(e) => setContactName(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="contactEmail" className="block mono-label text-[#F4F4F0] mb-2">
-            Work Email *
+          <label htmlFor="contactEmail" className="block mono-label text-ink mb-2">
+            Email
           </label>
           <input
             id="contactEmail"
@@ -133,12 +132,12 @@ export function CommercialEnquiryForm() {
             required
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="contactPhone" className="block mono-label text-[#F4F4F0] mb-2">
-            Telephone *
+          <label htmlFor="contactPhone" className="block mono-label text-ink mb-2">
+            Phone
           </label>
           <input
             id="contactPhone"
@@ -146,74 +145,74 @@ export function CommercialEnquiryForm() {
             required
             value={contactPhone}
             onChange={(e) => setContactPhone(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div>
-          <label htmlFor="fleetSize" className="block mono-label text-[#F4F4F0] mb-2">
-            Approximate Fleet / Bike Count *
+          <label htmlFor="fleetSize" className="block mono-label text-ink mb-2">
+            How many bikes
           </label>
           <input
             id="fleetSize"
             type="text"
             required
-            placeholder="e.g. 15–25 bikes"
+            placeholder="About 20"
             value={fleetSize}
             onChange={(e) => setFleetSize(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="locations" className="block mono-label text-[#F4F4F0] mb-2">
-            Site Location(s) / Postcodes *
+          <label htmlFor="locations" className="block mono-label text-ink mb-2">
+            Where they are
           </label>
           <input
             id="locations"
             type="text"
             required
-            placeholder="e.g. Sheffield S1 & Derby DE24"
+            placeholder="Sheffield S1"
             value={locations}
             onChange={(e) => setLocations(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="bicycleTypes" className="block mono-label text-[#F4F4F0] mb-2">
-            Bicycle Types *
+          <label htmlFor="bicycleTypes" className="block mono-label text-ink mb-2">
+            What kind
           </label>
           <input
             id="bicycleTypes"
             type="text"
             required
-            placeholder="e.g. Commuter e-bikes & cargo"
+            placeholder="Commuters and e-bikes"
             value={bicycleTypes}
             onChange={(e) => setBicycleTypes(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+            className="field"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="requirements" className="block mono-label text-[#F4F4F0] mb-2">
-          Servicing Requirements &amp; Frequency *
+        <label htmlFor="requirements" className="block mono-label text-ink mb-2">
+          What do you need?
         </label>
         <textarea
           id="requirements"
           rows={4}
           required
-          placeholder="Outline workplace clinic frequency, fleet condition assessments, or retailer PDI volume..."
+          placeholder="A one-off service day, or regular visits?"
           value={requirements}
           onChange={(e) => setRequirements(e.target.value)}
-          className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+          className="field"
         />
       </div>
 
       {error && (
-        <div role="alert" className="border border-[#89917A] bg-[#89917A]/15 p-3 text-xs text-[#F4F4F0] flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 text-[#89917A]" aria-hidden="true" />
+        <div role="alert" className="border border-accent bg-accent-fill/15 p-3 text-ink flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-accent" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
@@ -221,9 +220,9 @@ export function CommercialEnquiryForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="bg-[#89917A] px-8 py-4 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors disabled:opacity-50"
+        className="btn btn-primary disabled:opacity-70"
       >
-        {submitting ? "Sending Enquiry..." : "Submit Commercial Enquiry"}
+        {submitting ? "Sending…" : "Send enquiry"}
       </button>
     </form>
   );

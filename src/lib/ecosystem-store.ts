@@ -44,6 +44,7 @@ import {
   WorkshopResource,
 } from "@/types/domain";
 import { hashPassword } from "@/lib/auth";
+import { isDemoMode } from "@/lib/runtime-mode";
 import { MEMBERSHIP_PLANS } from "@/data/memberships";
 import { SERVICE_PLANS } from "@/data/service-plans";
 
@@ -93,7 +94,31 @@ export interface EcosystemDatabase {
   auditLogs: AuditLogEntry[];
 }
 
+/** Hosted deployments get the catalogue data but none of the demo people, bikes or fleets. */
 function buildSeedDatabase(): EcosystemDatabase {
+  const seed = buildDemoDatabase();
+  if (isDemoMode()) return seed;
+  return {
+    ...seed,
+    users: [],
+    passports: [],
+    memberships: [],
+    servicePlanEntitlements: [],
+    ownershipTransfers: [],
+    fleets: [],
+    organisationMembers: [],
+    fleetLocations: [],
+    fleetContracts: [],
+    fleetNotifications: [],
+    fleetServiceRequests: [],
+    events: [],
+    engineerJobs: [],
+    engineeringJobs: [],
+    operationalNotifications: [],
+  };
+}
+
+function buildDemoDatabase(): EcosystemDatabase {
   const defaultPasswordHash = hashPassword("AvorriaDemo2026!");
 
   return {
@@ -152,7 +177,7 @@ function buildSeedDatabase(): EcosystemDatabase {
         drivetrainSpec: "Shimano Ultegra Di2 R8170 12-Speed · 52/36T · 11-30T",
         brakeSpec: "Shimano Ultegra Hydraulic Disc · 160mm F / 140mm R",
         tyreSetup: "28mm Continental GP5000 S TR Tubeless · 68 PSI F / 72 PSI R",
-        photoUrls: ["/images/hero-workshop.jpg"],
+        photoUrls: ["/images/service-complete.jpg"],
         componentInventory: [
           { id: "cmp-1", category: "Chain", name: "Shimano CN-M8100", installedDate: "2026-08-10", wearStatus: "optimal" },
           { id: "cmp-2", category: "Brake Pads", name: "Shimano L05A-RF Resin", installedDate: "2026-12-15", wearStatus: "optimal" },
@@ -700,7 +725,7 @@ export function sanitizePassportForPublic(passport: DigitalBikePassport) {
       recordId: r.recordId,
       date: r.date,
       serviceName: r.serviceName,
-      organisationName: r.organisationName ?? "AVORRIA Performance Engineering",
+      organisationName: r.organisationName ?? "Avorria Performance",
       technicianCredential: r.technicianCredential,
       workCompleted: r.workCompleted,
       measurements: r.measurements,

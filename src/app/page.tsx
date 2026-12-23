@@ -1,679 +1,235 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, MapPin } from "lucide-react";
-import { getAsset } from "@/data/assets";
-import { formatGBP, getServiceBySlug } from "@/data/services";
-import { SERVICE_AREAS } from "@/data/areas";
-import { MEMBERSHIP_PLANS } from "@/data/memberships";
+import { PostcodeCheck } from "@/components/booking/PostcodeCheck";
+import { CarePlans } from "@/components/care/CarePlans";
+import { WorkshopDesk } from "@/components/desk/WorkshopDesk";
+import { SampleRecord } from "@/components/passport/SampleRecord";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  HeroEntrance,
-  ImageMaskReveal,
-  ParallaxMedia,
-  RevealSection,
-} from "@/components/motion/MotionPrimitives";
+import { SERVICE_AREAS } from "@/data/areas";
+import { CALL_OUT_NOTE, formatGBP, getServiceBySlug } from "@/data/services";
+import { isClaudeConfigured } from "@/lib/ai/claude";
+import { SITE_URL } from "@/lib/site";
 
-const RIDER_PLATFORMS = [
-  { discipline: "Road & Endurance", focus: "Electronic shifting, integrated cockpits & crisp disc braking" },
-  { discipline: "Gravel & All-Road", focus: "Wet-weather drivetrain care, tubeless sealing & bearing protection" },
-  { discipline: "Trail & Enduro MTB", focus: "Suspension sag, damping baselines, lower-leg & pivot care" },
-  { discipline: "Time Trial & Aero", focus: "Exact fit coordinates, waxed chains & smooth bearing setup" },
-  { discipline: "E-Bike & Utility", focus: "High-torque drivetrain durability & heavy-duty braking systems" },
+const MENU = [
+  { slug: "essential-check", note: "Safety check before an event, or after a winter in the shed" },
+  { slug: "essential-service", note: "Gears, brakes and bearings adjusted, chain lubed" },
+  { slug: "standard-service", note: "Everything above, plus a full degrease and both wheels trued" },
+  { slug: "complete-service", note: "Bearings cleaned and regreased, drivetrain cleaned off the bike" },
+  { slug: "performance-overhaul", note: "Stripped, rebuilt and set up for racing or big miles" },
+  { slug: "suspension", note: "Fork and shock set-up, with oil and seal servicing available" },
 ];
 
-const PERFORMANCE_LAB_HIGHLIGHTS = [
-  {
-    index: "01",
-    title: "Suspension Engineering",
-    detail: "Sag, rebound & compression tuning, lower-leg & air-can servicing.",
-    href: "/performance/suspension",
-    assetId: "service-suspension",
-  },
-  {
-    index: "02",
-    title: "Geometry & Bike Setup",
-    detail: "Saddle, cleat, cockpit reach and lever ergonomics calibrated to rider posture.",
-    href: "/performance/bike-setup",
-    assetId: "service-performance",
-  },
-  {
-    index: "03",
-    title: "Custom Frame-Up Builds",
-    detail: "Meticulous frameset-to-ride builds with torque sheets and Digital Build Records.",
-    href: "/performance/custom-builds",
-    assetId: "hero-workshop",
-  },
-  {
-    index: "04",
-    title: "E-Bike Engineering",
-    detail: "Heavy-duty mechanical care for Bosch, Shimano Steps, Mahle & Fazua platforms.",
-    href: "/performance/e-bike",
-    assetId: "service-ebike",
-  },
+const VISIT = [
+  { title: "You pick a day", body: "Tell us the bike, the fault and where it'll be. You see the labour price first, then we confirm the time." },
+  { title: "We park and set up", body: "The van carries its own stand, bench and lighting. We work in it or right beside it." },
+  { title: "You approve any parts", body: "If something's worn, we show you the reading and the price. Nothing is fitted without a yes." },
+  { title: "You get the record", body: "Readings, parts and what's due next go on the bike's Passport before we leave." },
 ];
 
 export default function HomePage() {
-  const heroAsset = getAsset("sprinter-van");
-  const trailRiderAsset = getAsset("rider-trail-action");
-  const workshopSunriseAsset = getAsset("workshop-sunrise");
-  const workshopInteriorAsset = getAsset("workshop-interior");
-  const communityAsset = getAsset("events-community");
-  const vanMountainsAsset = getAsset("van-mountains");
-
-  const essentialService = getServiceBySlug("essential-service");
-  const completeService = getServiceBySlug("complete-service");
-  const performanceOverhaul = getServiceBySlug("performance-overhaul");
-
-  const serviceTiers = [
-    {
-      tier: "TIER 01",
-      title: "Essential",
-      service: essentialService,
-      asset: getAsset("service-essential"),
-      audience: "For regular riders, commuters and pre-event readiness.",
-      featured: false,
-    },
-    {
-      tier: "TIER 02",
-      title: "Complete",
-      service: completeService,
-      asset: getAsset("service-complete"),
-      audience: "For year-round road, gravel, MTB and e-bike riders.",
-      featured: true,
-    },
-    {
-      tier: "TIER 03",
-      title: "Performance",
-      service: performanceOverhaul,
-      asset: getAsset("workshop-tools"),
-      audience: "For race, gravel, time-trial and mountain platforms.",
-      featured: false,
-    },
-  ];
-
-  const localBusinessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "AVORRIA Performance Engineering",
-    description:
-      "Specialist cycling performance engineering, suspension calibration and precision bicycle servicing delivered to your door across South Yorkshire and the East Midlands.",
-    url: "https://avorria.co.uk",
-    areaServed: SERVICE_AREAS.map((a) => ({
-      "@type": "City",
-      name: a.name,
-    })),
-    priceRange: "£39 - £249",
-  };
-
   return (
     <>
-      <JsonLd data={localBusinessSchema} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          name: "Avorria Performance",
+          description: "Mobile bicycle workshop servicing bikes at homes and workplaces.",
+          url: SITE_URL,
+          image: `${SITE_URL}/images/share.jpg`,
+          areaServed: SERVICE_AREAS.map((a) => ({ "@type": "City", name: a.name })),
+          priceRange: "££",
+        }}
+      />
 
-      {/* 01 — THE BRAND (CYCLING-LED HERO) */}
-      <section className="relative min-h-[88vh] lg:min-h-[92vh] flex items-center border-b border-[#3A3E40] bg-[#161819] overflow-hidden">
-        <HeroEntrance className="relative w-full min-h-[88vh] lg:min-h-[92vh] flex items-center">
-          <div data-hero-bg className="absolute inset-0 -top-6 -bottom-6">
-            <Image
-              src={heroAsset.src}
-              alt={heroAsset.alt}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#161819] via-[#161819]/55 to-[#161819]/15"
+      {/* Pulled up 69px so the photo runs behind the transparent header. */}
+      <section className="theme-dark relative -mt-[69px] flex min-h-svh flex-col justify-end overflow-hidden bg-panel">
+        {/* On phones the photo fills the top part only, so the headline sits below the van. */}
+        <div className="absolute inset-x-0 top-0 h-[60%] lg:h-full">
+          <Image
+            src="/images/van-hero-3.jpg"
+            alt="The Avorria Performance van parked on a gravel track, with forest and misty hills behind"
+            fill
+            priority
+            sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+            className="object-cover object-[62%_0%] lg:object-[100%_0%]"
           />
-          <div
-            aria-hidden="true"
-            className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#161819]/85 via-[#161819]/35 to-transparent"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:items-end">
-              <div className="lg:col-span-8 space-y-6">
-                <div data-hero-item className="flex items-center gap-3">
-                  <span className="h-2 w-2 bg-[#89917A]" aria-hidden="true" />
-                  <span className="mono-label text-[#89917A]">
-                    AVORRIA · Cycling Performance Engineering
-                  </span>
-                </div>
-
-                <h1
-                  data-hero-item
-                  className="font-editorial text-4xl sm:text-6xl lg:text-[78px] leading-[0.98] text-[#F4F4F0]"
-                >
-                  PRECISION IN{" "}
-                  <br />
-                  EVERY RIDE.
-                </h1>
-
-                <p
-                  data-hero-item
-                  className="text-lg sm:text-xl text-[#F4F4F0]/90 max-w-xl leading-relaxed font-light"
-                >
-                  Specialist bicycle engineering, suspension calibration and precision servicing—built
-                  around the rider and delivered to your door.
-                </p>
-
-                <div data-hero-item className="flex flex-col sm:flex-row gap-4 pt-2">
-                  <Link
-                    href="/book"
-                    className="group inline-flex items-center justify-center gap-3 bg-[#89917A] px-8 py-4 text-[12px] font-medium tracking-[0.14em] uppercase text-[#161819] transition-colors duration-300 hover:bg-[#F4F4F0]"
-                  >
-                    <span>BOOK YOUR SERVICE</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                  <Link
-                    href="/performance"
-                    className="inline-flex items-center justify-center gap-3 border border-[#F4F4F0]/45 bg-[#161819]/45 px-8 py-4 text-[12px] font-medium tracking-[0.14em] uppercase text-[#F4F4F0] transition-colors duration-300 hover:border-[#89917A] hover:text-[#89917A]"
-                  >
-                    EXPLORE PERFORMANCE LAB
-                  </Link>
-                </div>
-              </div>
-
-              <div
-                data-hero-item
-                className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#F4F4F0]/20 pt-6 lg:pt-0 lg:pl-8 space-y-4"
-              >
-                <div className="flex items-baseline justify-between border-b border-[#F4F4F0]/15 pb-3">
-                  <span className="mono-label text-[#89917A]">01 / Service</span>
-                  <span className="text-sm text-[#F4F4F0]">Precision Mechanical Care</span>
-                </div>
-                <div className="flex items-baseline justify-between border-b border-[#F4F4F0]/15 pb-3">
-                  <span className="mono-label text-[#89917A]">02 / Performance</span>
-                  <span className="text-sm text-[#F4F4F0]">Suspension, Setup &amp; Builds</span>
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="mono-label text-[#89917A]">03 / Delivery</span>
-                  <span className="text-sm text-[#F4F4F0]">Sprinter Mobile Workshop</span>
-                </div>
-              </div>
-            </div>
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-panel to-transparent lg:hidden" />
+          <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-2/5 bg-gradient-to-r from-panel/80 to-transparent lg:block" />
+        </div>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-60 bg-gradient-to-b from-black/65 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[52%] bg-gradient-to-t from-panel via-panel/75 to-transparent lg:block" />
+        <div className="relative mx-auto grid w-full max-w-[1360px] gap-6 px-5 pb-8 pt-[42svh] sm:px-8 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:px-12 lg:pb-12">
+          <h1 className="font-display text-[2.25rem] sm:text-6xl lg:text-5xl xl:text-[3.9rem]">
+            A full bike workshop, parked on your drive.
+          </h1>
+          <div>
+            <p className="mb-5 max-w-md text-lg">
+              We service road, mountain, gravel and e-bikes at your home or work. Labour from{" "}
+              {formatGBP(getServiceBySlug("essential-check")!.pricePence)}, plus a call-out on smaller visits. You see the total before you book.
+            </p>
+            <PostcodeCheck />
           </div>
-        </HeroEntrance>
+        </div>
       </section>
 
-      {/* 02 — THE RIDER (EQUIPMENT & DISCIPLINES WE SUPPORT) */}
-      <section className="border-b border-[#3A3E40] bg-[#202324]">
-        <RevealSection className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:items-center">
-            <div data-reveal className="lg:col-span-6">
-              <ImageMaskReveal className="relative aspect-[3/2] border border-[#3A3E40] bg-[#161819]">
-                <ParallaxMedia className="absolute inset-0 h-full w-full">
-                  <Image
-                    src={trailRiderAsset.src}
-                    alt={trailRiderAsset.alt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                </ParallaxMedia>
-              </ImageMaskReveal>
-            </div>
-
-            <div data-reveal className="lg:col-span-6 space-y-6">
-              <p className="mono-label text-[#89917A]">02 / The Rider</p>
-              <h2 className="font-editorial text-3xl sm:text-5xl leading-[1.06] text-[#F4F4F0]">
-                Built for riders who care how their bike feels on every ride.
-              </h2>
-              <p className="text-sm sm:text-base text-[#A7AAA5] leading-relaxed">
-                From Peak District gritstone climbs to fast tarmac loops and technical descents,
-                modern bicycles deserve unhurried, thorough mechanical care rather than rushed shop
-                turnarounds.
-              </p>
-
-              <div className="border-t border-[#3A3E40] divide-y divide-[#3A3E40]">
-                {RIDER_PLATFORMS.map((item) => (
-                  <div
-                    key={item.discipline}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
-                  >
-                    <span className="text-sm font-medium text-[#F4F4F0]">{item.discipline}</span>
-                    <span className="text-xs text-[#A7AAA5]">{item.focus}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* 03 — THE ENGINEERING (SERVICE TIERS & SPECIALIST REPAIRS) */}
-      <section className="border-b border-[#3A3E40] bg-[#292C2D]">
-        <RevealSection className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28 space-y-14">
-          <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-end">
-            <div className="lg:col-span-8">
-              <p className="mono-label text-[#89917A] mb-3">03 / The Engineering · Service</p>
-              <h2 className="font-editorial text-3xl sm:text-5xl leading-[1.06] text-[#F4F4F0]">
-                Structured servicing &amp; precision mechanical repairs.
-              </h2>
-            </div>
-            <div className="lg:col-span-4 lg:text-right">
-              <Link
-                href="/services"
-                className="group mono-label text-[#F4F4F0] hover:text-[#89917A] inline-flex items-center gap-2 transition-colors"
-              >
-                <span>View Full Service Catalogue</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          {/* 3 Differentiated Product Bands */}
-          <div className="space-y-5">
-            {serviceTiers.map((pkg) => {
-              const svc = pkg.service;
-              if (!svc) return null;
-              return (
-                <div
-                  key={pkg.title}
-                  data-reveal
-                  className={`grid grid-cols-1 lg:grid-cols-12 border bg-[#161819] overflow-hidden ${
-                    pkg.featured ? "border-[#89917A]" : "border-[#3A3E40]"
-                  }`}
-                >
-                  <div className="lg:col-span-4 relative aspect-[16/10] lg:aspect-auto min-h-[210px] border-b lg:border-b-0 lg:border-r border-[#3A3E40]">
-                    <Image
-                      src={pkg.asset.src}
-                      alt={pkg.asset.alt}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="lg:col-span-5 p-7 sm:p-8 border-b lg:border-b-0 lg:border-r border-[#3A3E40] space-y-4">
-                    <div className="flex items-center gap-3">
-                      <span className="mono-label text-[#89917A]">{pkg.tier}</span>
-                      <span className="mono-label text-[#A7AAA5]">
-                        · ~{svc.estimatedDurationMinutes} mins
-                      </span>
-                    </div>
-                    <h3 className="text-3xl font-light text-[#F4F4F0]">{pkg.title}</h3>
-                    <p className="text-sm text-[#A7AAA5]">{pkg.audience}</p>
-                    <ul className="space-y-2 text-sm text-[#F4F4F0]">
-                      {svc.includedChecks.slice(0, 3).map((chk) => (
-                        <li key={chk} className="flex items-start gap-2.5">
-                          <Check className="h-4 w-4 text-[#89917A] mt-0.5 shrink-0" aria-hidden="true" />
-                          <span>{chk}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="lg:col-span-3 p-7 sm:p-8 flex flex-col justify-between gap-5 bg-[#202324]/60">
-                    <div>
-                      <p className="mono-label text-[#A7AAA5]">Authoritative Labour</p>
-                      <p className="mt-1 font-editorial text-4xl text-[#F4F4F0]">
-                        {formatGBP(svc.pricePence)}
-                      </p>
-                      <p className="mt-2 text-xs text-[#A7AAA5]">
-                        Parts &amp; extras quoted separately for prior approval.
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <Link
-                        href={`/book?service=${svc.slug}`}
-                        className={`group flex w-full items-center justify-center gap-2 py-3.5 px-5 mono-label font-medium transition-colors ${
-                          pkg.featured
-                            ? "bg-[#89917A] text-[#161819] hover:bg-[#F4F4F0]"
-                            : "border border-[#F4F4F0]/40 text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A]"
-                        }`}
-                      >
-                        <span>Book {pkg.title}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                      </Link>
-                      <Link
-                        href={svc.routePath}
-                        className="block text-center mono-label text-[#A7AAA5] hover:text-[#F4F4F0] py-1"
-                      >
-                        Inspect Scope →
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Targeted Mechanical Disciplines (Distinct 1-to-1 Photography) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-4">
-            {[
-              {
-                code: "SAFETY CHECK",
-                title: "Essential Check",
-                href: "/services/essential-check",
-                assetId: "service-safety-check",
-                price: "£39",
-              },
-              {
-                code: "DRIVETRAIN",
-                title: "Drivetrain & Indexing",
-                href: "/services/drivetrain",
-                assetId: "service-drivetrain",
-                price: "From £25",
-              },
-              {
-                code: "HYDRAULICS",
-                title: "Hydraulic Brake Bleeding",
-                href: "/services/brake-bleeding",
-                assetId: "service-brakes",
-                price: "From £39",
-              },
-              {
-                code: "WHEELS & BEARINGS",
-                title: "Wheel Truing & Tubeless",
-                href: "/services/wheel-and-bearing",
-                assetId: "service-wheelbuilding",
-                price: "From £25",
-              },
-            ].map((item) => {
-              const asset = getAsset(item.assetId);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  data-reveal
-                  className="group border border-[#3A3E40] bg-[#161819] overflow-hidden hover:border-[#89917A] transition-colors"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden border-b border-[#3A3E40]">
-                    <Image
-                      src={asset.src}
-                      alt={asset.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="p-5 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="mono-label text-[#89917A]">{item.code}</span>
-                      <span className="font-mono text-xs text-[#F4F4F0]">{item.price}</span>
-                    </div>
-                    <h3 className="text-lg font-light text-[#F4F4F0] group-hover:text-[#89917A] transition-colors">
-                      {item.title}
-                    </h3>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* 04 — THE PERFORMANCE LAB */}
-      <section className="border-b border-[#3A3E40] bg-[#161819]">
-        <RevealSection className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-          <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-end mb-14">
-            <div className="lg:col-span-8 space-y-3">
-              <p className="mono-label text-[#89917A]">04 / The Performance Lab</p>
-              <h2 className="font-editorial text-3xl sm:text-5xl text-[#F4F4F0]">
-                Suspension, geometry, custom builds &amp; e-bike engineering.
-              </h2>
-            </div>
-            <div className="lg:col-span-4 lg:text-right">
-              <Link
-                href="/performance"
-                className="group mono-label text-[#89917A] hover:text-[#F4F4F0] inline-flex items-center gap-2 transition-colors"
-              >
-                <span>Enter The Performance Lab</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {PERFORMANCE_LAB_HIGHLIGHTS.map((item) => {
-              const asset = getAsset(item.assetId);
-              return (
-                <Link
-                  key={item.index}
-                  href={item.href}
-                  data-reveal
-                  className="group relative aspect-[4/5] overflow-hidden border border-[#3A3E40] bg-[#202324] hover:border-[#89917A] transition-colors"
-                >
-                  <Image
-                    src={asset.src}
-                    alt={asset.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 25vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                  <div aria-hidden="true" className="absolute inset-0 editorial-scrim" />
-                  <div className="relative z-10 flex h-full flex-col justify-between p-6">
-                    <div className="flex items-center justify-between">
-                      <span className="mono-label text-[#89917A]">{item.index}</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#F4F4F0]/70 group-hover:text-[#89917A]" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="text-xl font-light text-[#F4F4F0] group-hover:text-[#89917A] transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs text-[#A7AAA5] leading-relaxed">{item.detail}</p>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* 05 — THE MOBILE WORKSHOP (DELIVERY ADVANTAGE) */}
-      <section className="border-b border-[#3A3E40] bg-[#202324]">
-        <RevealSection className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:items-center">
-            <div data-reveal className="lg:col-span-5 space-y-6">
-              <p className="mono-label text-[#89917A]">05 / Delivery Infrastructure</p>
-              <h2 className="font-editorial text-3xl sm:text-4xl text-[#F4F4F0]">
-                Delivered by our Mercedes-Benz Sprinter L3H2 workshop.
-              </h2>
-              <p className="text-sm sm:text-base text-[#A7AAA5] leading-relaxed">
-                Our mobile workshop is how we deliver specialist engineering without bike-shop
-                drop-offs or multi-day queues—bringing calibrated torque tooling, hydraulic bleed
-                stations and clean containment directly to your driveway or workplace.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-2">
-                <Link
-                  href="/mobile-workshop"
-                  className="group inline-flex items-center gap-2 bg-[#89917A] px-6 py-3.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
-                >
-                  <span>Explore Mobile Workshop</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/areas"
-                  className="inline-flex items-center gap-2 border border-[#F4F4F0]/40 px-6 py-3.5 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-                >
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Coverage Areas</span>
-                </Link>
-              </div>
-            </div>
-
-            <div data-reveal className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-5">
-              <div className="sm:col-span-7 relative aspect-[16/10] sm:aspect-auto min-h-[260px] border border-[#3A3E40] overflow-hidden">
-                <Image
-                  src={workshopSunriseAsset.src}
-                  alt={workshopSunriseAsset.alt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 35vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="sm:col-span-5 relative aspect-[3/2] sm:aspect-auto min-h-[260px] border border-[#3A3E40] overflow-hidden">
-                <Image
-                  src={workshopInteriorAsset.src}
-                  alt={workshopInteriorAsset.alt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 25vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* 06 — THE OWNERSHIP EXPERIENCE (AVORRIA CARE & PASSPORT) */}
-      <section className="border-b border-[#3A3E40] bg-[#292C2D]">
-        <RevealSection className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            <div data-reveal className="lg:col-span-5 space-y-6">
-              <p className="mono-label text-[#89917A]">06 / The Ownership Experience</p>
-              <h2 className="font-editorial text-3xl sm:text-4xl text-[#F4F4F0]">
-                Avorria Care &amp; Digital Bike Passport.
-              </h2>
-              <p className="text-sm sm:text-base text-[#A7AAA5] leading-relaxed">
-                Every bicycle we work on receives a permanent Digital Bike Passport: Build Records,
-                service reports, component wear notes and clear maintenance reminders—paired with
-                optional Avorria Care memberships and AI Bike Doctor guidance.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/memberships"
-                  className="inline-flex items-center gap-2 border border-[#F4F4F0]/40 px-5 py-3 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-                >
-                  Explore Avorria Care
-                </Link>
-                <Link
-                  href="/passport"
-                  className="inline-flex items-center gap-2 border border-[#3A3E40] bg-[#161819] px-5 py-3 mono-label text-[#89917A] hover:border-[#89917A] transition-colors"
-                >
-                  Inspect Bike Passport
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 divide-y divide-[#3A3E40] border-y border-[#3A3E40]">
-              {MEMBERSHIP_PLANS.map((plan) => (
-                <div
-                  key={plan.id}
-                  data-reveal
-                  className="py-6 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1 max-w-md">
-                    <span className="mono-label text-[#89917A]">
-                      {plan.status === "active_free" ? "Included Account" : "Proposed Plan"}
-                    </span>
-                    <h3 className="text-2xl font-light text-[#F4F4F0]">{plan.name}</h3>
-                    <p className="text-sm text-[#A7AAA5]">{plan.tagline}</p>
-                  </div>
-                  <div className="flex sm:flex-col items-baseline sm:items-end justify-between gap-1 shrink-0">
-                    <div>
-                      <span className="font-editorial text-3xl text-[#F4F4F0]">
-                        {formatGBP(plan.monthlyPricePence)}
-                      </span>
-                      <span className="text-xs text-[#A7AAA5]"> / mo</span>
-                    </div>
-                    <Link
-                      href="/memberships"
-                      className="mono-label text-[#89917A] hover:text-[#F4F4F0]"
-                    >
-                      View Details →
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </RevealSection>
-      </section>
-
-      {/* 07 — THE COMMUNITY (EXPERIENCE, EVENTS & CLUBS) */}
-      <section className="border-b border-[#3A3E40] bg-[#202324]">
-        <RevealSection className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:items-center">
-            <div data-reveal className="lg:col-span-6 relative aspect-[3/2] border border-[#3A3E40] bg-[#161819] overflow-hidden">
+      <section className="border-t border-line bg-raised">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:px-12 lg:py-24">
+          <div>
+            <h2 className="font-display text-3xl sm:text-4xl">What it costs</h2>
+            <p className="mt-3 max-w-sm text-muted">
+              Labour prices are fixed. Parts are quoted on the day and only fitted if you agree.
+            </p>
+            <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden lg:block">
               <Image
-                src={communityAsset.src}
-                alt={communityAsset.alt}
+                src="/images/service-safety-check.jpg"
+                alt="A mechanic using a torque wrench on a front axle inside the van"
                 fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                sizes="40vw"
                 className="object-cover"
               />
             </div>
-
-            <div data-reveal className="lg:col-span-6 space-y-6">
-              <p className="mono-label text-[#89917A]">07 / The Community</p>
-              <h2 className="font-editorial text-3xl sm:text-4xl text-[#F4F4F0]">
-                Technical clinics, club support &amp; workplace days.
-              </h2>
-              <p className="text-sm sm:text-base text-[#A7AAA5] leading-relaxed">
-                Join our suspension setup labs, dawn ride-outs and sportive prep evenings, or
-                partner with Avorria for cycling club clinics and corporate workplace servicing.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-2">
-                <Link
-                  href="/events"
-                  className="group inline-flex items-center gap-2 bg-[#89917A] px-6 py-3.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
-                >
-                  <span>Events &amp; Clinics</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/business"
-                  className="inline-flex items-center gap-2 border border-[#F4F4F0]/40 px-6 py-3.5 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-                >
-                  Business &amp; Club Partnerships
-                </Link>
-              </div>
+          </div>
+          <div>
+            <ul className="border-t border-ink">
+              {MENU.map(({ slug, note }) => {
+                const s = getServiceBySlug(slug)!;
+                return (
+                  <li key={slug} className="border-b border-line">
+                    <Link href={s.routePath} className="group grid grid-cols-[1fr_auto] gap-x-6 py-5">
+                      <span className="font-display text-xl group-hover:underline sm:text-2xl">{s.name}</span>
+                      <span className="font-display font-mono text-xl sm:text-2xl">{formatGBP(s.pricePence)}</span>
+                      <span className="text-muted">{note}</span>
+                      <span className="text-right text-sm text-muted">{s.estimatedDurationMinutes} min</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-4 text-muted">Labour prices. {CALL_OUT_NOTE}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/book" className="btn btn-primary">Book a visit</Link>
+              <Link href="/services" className="btn btn-outline">See every service</Link>
             </div>
           </div>
-        </RevealSection>
+        </div>
       </section>
 
-      {/* 08 — THE CONVERSION */}
-      <section className="relative overflow-hidden bg-[#161819]">
-        <div className="absolute inset-0">
-          <Image
-            src={vanMountainsAsset.src}
-            alt={vanMountainsAsset.alt}
-            fill
-            sizes="100vw"
-            className="object-cover object-center opacity-35"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#161819] via-[#161819]/80 to-[#161819]/70"
-          />
-        </div>
-
-        <RevealSection className="relative z-10 mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32 text-center">
-          <div data-reveal className="max-w-3xl mx-auto space-y-6">
-            <p className="mono-label text-[#89917A]">08 / Book Your Visit</p>
-            <h2 className="font-editorial text-3xl sm:text-5xl lg:text-[56px] leading-[1.06] text-[#F4F4F0]">
-              Precision bicycle engineering, delivered to your door.
-            </h2>
-            <p className="text-base sm:text-lg text-[#A7AAA5] max-w-xl mx-auto leading-relaxed">
-              Select a routine service tier or Performance Lab appointment and check postcode
-              availability in under two minutes.
+      <section id="desk" className="theme-dark scroll-mt-16 bg-panel">
+        <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="font-display text-3xl sm:text-4xl">Not sure what's wrong? Ask the desk.</h2>
+            <p className="mt-3 text-lg text-muted">
+              Describe it in your own words. You'll get a first read straight away, and your
+              technician arrives already briefed.
             </p>
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/book"
-                className="group inline-flex items-center justify-center gap-3 bg-[#89917A] px-9 py-4 text-[12px] font-medium tracking-[0.14em] uppercase text-[#161819] hover:bg-[#F4F4F0] transition-colors duration-300"
-              >
-                <span>BOOK YOUR SERVICE</span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </Link>
-              <Link
-                href="/performance"
-                className="inline-flex items-center justify-center border border-[#F4F4F0]/40 px-8 py-4 text-[12px] font-medium tracking-[0.14em] uppercase text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-              >
-                Performance Lab
+          </div>
+          <WorkshopDesk aiEnabled={isClaudeConfigured()} />
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+            <div className="relative aspect-[3/2] overflow-hidden lg:aspect-auto lg:min-h-[520px]">
+              <Image
+                src="/images/van-driveway.jpg"
+                alt="A mechanic working on a mountain bike in a stand beside the van, on a customer's driveway"
+                fill
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <h2 className="font-display text-3xl sm:text-4xl">How a visit goes</h2>
+              <ol className="mt-6">
+                {VISIT.map((step) => (
+                  <li key={step.title} className="border-t border-line py-5">
+                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <p className="mt-1 text-muted">{step.body}</p>
+                  </li>
+                ))}
+              </ol>
+              <Link href="/mobile-workshop" className="font-semibold underline underline-offset-4">
+                Look inside the workshop
               </Link>
             </div>
           </div>
-        </RevealSection>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-panel">
+        <div className="mx-auto grid max-w-[1360px] items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12 lg:py-24">
+          <div>
+            <h2 className="font-display text-3xl sm:text-4xl">Your bike gets a service history, like a car</h2>
+            <p className="mt-4 max-w-lg text-lg">
+              Every visit is written to the bike's Passport: what we measured, what we fitted and
+              what's due next.
+            </p>
+            <p className="mt-4 max-w-lg text-muted">
+              You replace parts when the reading says so, not on a guess. When you sell the bike,
+              the history can go with it.
+            </p>
+            <Link href="/passport" className="btn btn-outline mt-7">See a full Passport</Link>
+          </div>
+          <SampleRecord />
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="font-display text-3xl sm:text-4xl">Avorria Care: a year of servicing, paid monthly</h2>
+            <p className="mt-3 text-lg text-muted">
+              Two plans, priced per bike. Care isn't open yet, so join the list to hear first.
+            </p>
+          </div>
+          <CarePlans />
+          <Link href="/memberships#join" className="btn btn-primary mt-8">Join the Care list</Link>
+        </div>
+      </section>
+
+      <section className="theme-dark bg-page">
+        <div className="mx-auto grid max-w-[1360px] lg:grid-cols-2">
+          <div className="relative min-h-[300px] lg:min-h-[480px]">
+            <Image
+              src="/images/van-trail-centre.jpg"
+              alt="The Avorria van in a forest car park with mountain bikes lined up along the fence"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="self-center px-5 py-14 sm:px-8 lg:px-16">
+            <h2 className="font-display text-3xl sm:text-4xl">One van, a whole car park of bikes</h2>
+            <p className="mt-4 max-w-lg text-lg text-muted">
+              We run service days for employers, clubs and hire fleets. You give us a parking space
+              and a list of bikes. Each one gets its own record.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/workplace" className="btn btn-primary">Plan a workplace day</Link>
+              <Link href="/fleet-maintenance" className="btn btn-outline">Fleet servicing</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+          <h2 className="font-display text-3xl sm:text-4xl">Where we go</h2>
+          <ul className="mt-8 grid grid-cols-2 border-t border-ink sm:grid-cols-4">
+            {SERVICE_AREAS.map((area) => (
+              <li key={area.slug} className="border-b border-line">
+                <Link href={`/areas/${area.slug}`} className="block py-4 pr-4 hover:underline">
+                  <span className="text-lg font-semibold">{area.name}</span>
+                  <span className="block text-sm text-muted">
+                    {area.travelFeePence === 0 ? "No travel charge" : `${formatGBP(area.travelFeePence)} travel`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </>
   );

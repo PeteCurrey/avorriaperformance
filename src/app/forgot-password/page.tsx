@@ -50,14 +50,14 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto max-w-[520px] px-5 py-16 sm:py-24">
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-8 space-y-6">
-        <p className="mono-label text-[#89917A]">Account Security</p>
-        <h1 className="font-editorial text-3xl text-[#F4F4F0]">Password Recovery</h1>
+      <div className="border border-line bg-raised p-8 space-y-6">
+        <p className="mono-label text-accent">Account Security</p>
+        <h1 className="font-display text-3xl text-ink">Password Recovery</h1>
 
         {step === "request" && (
           <form onSubmit={handleRequest} className="space-y-4">
             <div>
-              <label htmlFor="rec-email" className="block mono-label text-[#A7AAA5] mb-2">
+              <label htmlFor="rec-email" className="block mono-label text-muted mb-2">
                 Registered Email Address *
               </label>
               <input
@@ -66,13 +66,13 @@ export default function ForgotPasswordPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
               />
             </div>
-            {error && <p className="text-xs text-[#89917A]">{error}</p>}
+            {error && <p className="text-xs text-accent">{error}</p>}
             <button
               type="submit"
-              className="w-full bg-[#89917A] py-3.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="w-full bg-accent-fill py-3.5 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Send Recovery Token
             </button>
@@ -81,32 +81,32 @@ export default function ForgotPasswordPage() {
 
         {step === "reset" && (
           <form onSubmit={handleReset} className="space-y-4">
-            {message && <p className="text-xs text-[#A7AAA5]">{message}</p>}
+            {message && <p className="text-xs text-muted">{message}</p>}
             <div>
-              <label className="block mono-label text-[#A7AAA5] mb-2">Recovery Token *</label>
+              <label className="block mono-label text-muted mb-2">Recovery Token *</label>
               <input
                 type="text"
                 required
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
               />
             </div>
             <div>
-              <label className="block mono-label text-[#A7AAA5] mb-2">New Password (min 8 chars) *</label>
+              <label className="block mono-label text-muted mb-2">New Password (min 8 chars) *</label>
               <input
                 type="password"
                 required
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
               />
             </div>
-            {error && <p className="text-xs text-[#89917A]">{error}</p>}
+            {error && <p className="text-xs text-accent">{error}</p>}
             <button
               type="submit"
-              className="w-full bg-[#89917A] py-3.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="w-full bg-accent-fill py-3.5 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Reset Password
             </button>
@@ -115,10 +115,10 @@ export default function ForgotPasswordPage() {
 
         {step === "done" && (
           <div className="space-y-4">
-            <p className="text-sm text-[#F4F4F0]">{message}</p>
+            <p className="text-sm text-ink">{message}</p>
             <Link
               href="/login"
-              className="inline-block bg-[#89917A] px-6 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="inline-block bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Return to Sign In
             </Link>

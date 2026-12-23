@@ -54,17 +54,17 @@ export function IntelligenceCentreClient({
   const cust = report.customerIntelligence;
 
   return (
-    <div className="space-y-12 text-[#F4F4F0]">
+    <div className="space-y-12 text-ink">
       {/* Header & Controls */}
-      <div className="flex flex-col gap-6 border-b border-[#3A3E40] pb-8 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#89917A]">
+          <p className="font-mono text-[11px] text-accent">
             AVORRIA Executive Control · Directive 009
           </p>
-          <h1 className="mt-2 text-3xl font-extralight tracking-tight text-[#F4F4F0] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-normal tracking-tight text-ink sm:text-4xl">
             Commercial Intelligence Centre
           </h1>
-          <p className="mt-2 max-w-2xl text-sm font-light text-[#A7AAA5]">
+          <p className="mt-2 max-w-2xl text-sm font-light text-muted">
             Unified financial control across workshop engineering, mobile servicing, memberships,
             events, fleet contracts, and parts inventory. Collected cash is strictly separated from
             booked/committed pipeline and VAT.
@@ -74,13 +74,13 @@ export function IntelligenceCentreClient({
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/operations"
-            className="border border-[#3A3E40] bg-[#202324] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0] transition hover:border-[#89917A]"
+            className="border border-line bg-page px-4 py-2 font-mono text-[11px] text-ink transition hover:border-accent"
           >
             Operations Centre
           </Link>
           <Link
             href="/account"
-            className="border border-[#3A3E40] bg-[#202324] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A7AAA5] transition hover:border-[#89917A] hover:text-[#F4F4F0]"
+            className="border border-line bg-page px-4 py-2 font-mono text-[11px] text-muted transition hover:border-accent hover:text-ink"
           >
             Account
           </Link>
@@ -90,38 +90,38 @@ export function IntelligenceCentreClient({
       {/* Period & VAT Filter Bar */}
       <form
         onSubmit={applyFilters}
-        className="grid gap-4 border border-[#3A3E40] bg-[#202324] p-5 sm:grid-cols-4 sm:items-end"
+        className="grid gap-4 border border-line bg-page p-5 sm:grid-cols-4 sm:items-end"
       >
         <div>
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7AAA5]">
+          <label className="block font-mono text-[10px] text-muted">
             Start Date
           </label>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="mt-1.5 w-full border border-[#3A3E40] bg-[#161819] px-3 py-2 font-mono text-xs text-[#F4F4F0] focus:border-[#89917A] focus:outline-none"
+            className="mt-1.5 w-full border border-line bg-panel px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           />
         </div>
         <div>
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7AAA5]">
+          <label className="block font-mono text-[10px] text-muted">
             End Date
           </label>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="mt-1.5 w-full border border-[#3A3E40] bg-[#161819] px-3 py-2 font-mono text-xs text-[#F4F4F0] focus:border-[#89917A] focus:outline-none"
+            className="mt-1.5 w-full border border-line bg-panel px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           />
         </div>
         <div>
-          <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7AAA5]">
+          <label className="block font-mono text-[10px] text-muted">
             VAT Regime
           </label>
           <select
             value={vatRate}
             onChange={(e) => setVatRate(e.target.value)}
-            className="mt-1.5 w-full border border-[#3A3E40] bg-[#161819] px-3 py-2 font-mono text-xs text-[#F4F4F0] focus:border-[#89917A] focus:outline-none"
+            className="mt-1.5 w-full border border-line bg-panel px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           >
             <option value="20">20% UK Standard VAT</option>
             <option value="0">0% Non-VAT Registered</option>
@@ -130,7 +130,7 @@ export function IntelligenceCentreClient({
         <button
           type="submit"
           disabled={loading}
-          className="border border-[#89917A] bg-[#89917A] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#161819] transition hover:bg-[#9BA38C] disabled:opacity-50"
+          className="border border-accent bg-accent-fill px-5 py-2.5 font-mono text-[11px] text-on-fill transition hover:bg-accent-fill disabled:opacity-50"
         >
           {loading ? "Recalculating..." : "Apply Period"}
         </button>
@@ -145,32 +145,32 @@ export function IntelligenceCentreClient({
       {/* TODAY */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+          <h2 className="font-mono text-xs text-accent">
             Today · {report.today.date}
           </h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="border border-[#3A3E40] bg-[#202324] p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7AAA5]">
+          <div className="border border-line bg-page p-5">
+            <p className="font-mono text-[10px] text-muted">
               Bookings Created Today
             </p>
-            <p className="mt-2 text-3xl font-extralight text-[#F4F4F0]">
+            <p className="mt-2 text-3xl font-normal text-ink">
               {report.today.bookingsCount}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#202324] p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7AAA5]">
+          <div className="border border-line bg-page p-5">
+            <p className="font-mono text-[10px] text-muted">
               Completed Engineering Jobs
             </p>
-            <p className="mt-2 text-3xl font-extralight text-[#F4F4F0]">
+            <p className="mt-2 text-3xl font-normal text-ink">
               {report.today.completedJobsCount}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#202324] p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A7AAA5]">
+          <div className="border border-line bg-page p-5">
+            <p className="font-mono text-[10px] text-muted">
               Collected Payments Today
             </p>
-            <p className="mt-2 text-3xl font-extralight text-[#89917A]">
+            <p className="mt-2 text-3xl font-normal text-accent">
               {formatGBP(report.today.collectedPaymentsPence)}
             </p>
           </div>
@@ -179,7 +179,7 @@ export function IntelligenceCentreClient({
 
       {/* FINANCIAL PERFORMANCE */}
       <section className="space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+        <h2 className="font-mono text-xs text-accent">
           Financial Performance · {report.period.startDate} to {report.period.endDate} (VAT{" "}
           {report.period.vatRatePercent}%)
         </h2>
@@ -211,12 +211,12 @@ export function IntelligenceCentreClient({
 
       {/* COMMERCIAL PERFORMANCE (CHANNELS) */}
       <section className="space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+        <h2 className="font-mono text-xs text-accent">
           Commercial Channel Breakdown
         </h2>
-        <div className="overflow-x-auto border border-[#3A3E40] bg-[#202324]">
+        <div className="overflow-x-auto border border-line bg-page">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#3A3E40] bg-[#161819] font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7AAA5]">
+            <thead className="border-b border-line bg-panel font-mono text-[10px] text-muted">
               <tr>
                 <th className="px-4 py-3">Channel</th>
                 <th className="px-4 py-3 text-right">Gross</th>
@@ -230,33 +230,33 @@ export function IntelligenceCentreClient({
                 <th className="px-4 py-3 text-right">Booked / Committed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#3A3E40]">
+            <tbody className="divide-y divide-line">
               {report.channels.map((ch) => (
-                <tr key={ch.channel} className="hover:bg-[#292C2D]/60">
-                  <td className="px-4 py-3 font-medium text-[#F4F4F0]">{ch.channel}</td>
+                <tr key={ch.channel} className="hover:bg-raised/60">
+                  <td className="px-4 py-3 font-medium text-ink">{ch.channel}</td>
                   <td className="px-4 py-3 text-right font-mono">{formatGBP(ch.grossSalesPence)}</td>
-                  <td className="px-4 py-3 text-right font-mono text-[#A7AAA5]">
+                  <td className="px-4 py-3 text-right font-mono text-muted">
                     {formatGBP(ch.discountsPence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#A7AAA5]">
+                  <td className="px-4 py-3 text-right font-mono text-muted">
                     {formatGBP(ch.refundsPence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#A7AAA5]">
+                  <td className="px-4 py-3 text-right font-mono text-muted">
                     {formatGBP(ch.vatPence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#F4F4F0]">
+                  <td className="px-4 py-3 text-right font-mono text-ink">
                     {formatGBP(ch.netRevenuePence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#A7AAA5]">
+                  <td className="px-4 py-3 text-right font-mono text-muted">
                     {formatGBP(ch.cogsPence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#89917A]">
+                  <td className="px-4 py-3 text-right font-mono text-accent">
                     {formatGBP(ch.grossProfitPence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#F4F4F0]">
+                  <td className="px-4 py-3 text-right font-mono text-ink">
                     {formatGBP(ch.collectedCashPence)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#A7AAA5]">
+                  <td className="px-4 py-3 text-right font-mono text-muted">
                     {formatGBP(ch.bookedOrCommittedPence)}
                   </td>
                 </tr>
@@ -269,57 +269,57 @@ export function IntelligenceCentreClient({
       {/* OPERATIONS & INVENTORY */}
       <section className="grid gap-8 lg:grid-cols-2">
         {/* Workshop Profitability */}
-        <div className="space-y-4 border border-[#3A3E40] bg-[#202324] p-6">
-          <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+        <div className="space-y-4 border border-line bg-page p-6">
+          <h2 className="font-mono text-xs text-accent">
             Workshop &amp; Engineering Profitability
           </h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Total / Completed</p>
+              <p className="font-mono text-[10px] text-muted">Total / Completed</p>
               <p className="mt-1 font-mono text-lg">
                 {ws.totalJobs} / {ws.completedJobs}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Authorised Value</p>
+              <p className="font-mono text-[10px] text-muted">Authorised Value</p>
               <p className="mt-1 font-mono text-lg">
                 {formatGBP(ws.invoicedOrAuthorisedPence)}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Collected Job Cash</p>
-              <p className="mt-1 font-mono text-lg text-[#89917A]">
+              <p className="font-mono text-[10px] text-muted">Collected Job Cash</p>
+              <p className="mt-1 font-mono text-lg text-accent">
                 {formatGBP(ws.collectedJobRevenuePence)}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Quoted Labour</p>
+              <p className="font-mono text-[10px] text-muted">Quoted Labour</p>
               <p className="mt-1 font-mono text-lg">{formatGBP(ws.quotedLabourValuePence)}</p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Parts Cost</p>
+              <p className="font-mono text-[10px] text-muted">Parts Cost</p>
               <p className="mt-1 font-mono text-lg">{formatGBP(ws.partsCostPence)}</p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Gross Contribution</p>
-              <p className="mt-1 font-mono text-lg text-[#89917A]">
+              <p className="font-mono text-[10px] text-muted">Gross Contribution</p>
+              <p className="mt-1 font-mono text-lg text-accent">
                 {formatGBP(ws.grossContributionPence)}
               </p>
             </div>
           </div>
 
-          <div className="border-t border-[#3A3E40] pt-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7AAA5]">
+          <div className="border-t border-line pt-4">
+            <p className="mb-2 font-mono text-[10px] text-muted">
               Engineer Utilisation
             </p>
             <div className="space-y-2 text-xs">
               {ws.engineerUtilisation.map((eng) => (
                 <div
                   key={eng.engineerId}
-                  className="flex items-center justify-between border border-[#3A3E40] bg-[#161819] px-3 py-2"
+                  className="flex items-center justify-between border border-line bg-panel px-3 py-2"
                 >
                   <span>{eng.engineerName}</span>
-                  <span className="font-mono text-[#A7AAA5]">
+                  <span className="font-mono text-muted">
                     {eng.completedJobs}/{eng.assignedJobs} jobs ·{" "}
                     {formatGBP(eng.authorisedRevenuePence)}
                   </span>
@@ -328,23 +328,23 @@ export function IntelligenceCentreClient({
             </div>
           </div>
 
-          <div className="border-t border-[#3A3E40] pt-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7AAA5]">
+          <div className="border-t border-line pt-4">
+            <p className="mb-2 font-mono text-[10px] text-muted">
               Workshop &amp; Mobile Resource Utilisation
             </p>
             <div className="space-y-2 text-xs">
               {ws.resourceUtilisation.map((res) => (
                 <div
                   key={res.resourceId}
-                  className="flex items-center justify-between border border-[#3A3E40] bg-[#161819] px-3 py-2"
+                  className="flex items-center justify-between border border-line bg-panel px-3 py-2"
                 >
                   <span>
                     {res.resourceName}{" "}
-                    <span className="font-mono text-[10px] uppercase text-[#89917A]">
+                    <span className="font-mono text-[10px] text-accent">
                       ({res.resourceType})
                     </span>
                   </span>
-                  <span className="font-mono text-[#A7AAA5]">{res.assignedJobs} job(s)</span>
+                  <span className="font-mono text-muted">{res.assignedJobs} job(s)</span>
                 </div>
               ))}
             </div>
@@ -352,43 +352,43 @@ export function IntelligenceCentreClient({
         </div>
 
         {/* Inventory Profitability */}
-        <div className="space-y-4 border border-[#3A3E40] bg-[#202324] p-6">
-          <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+        <div className="space-y-4 border border-line bg-page p-6">
+          <h2 className="font-mono text-xs text-accent">
             Inventory Valuation &amp; Exposure
           </h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">SKUs / Units</p>
+              <p className="font-mono text-[10px] text-muted">SKUs / Units</p>
               <p className="mt-1 font-mono text-lg">
                 {inv.totalSkus} / {inv.totalUnitsInStock}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Cost Valuation</p>
+              <p className="font-mono text-[10px] text-muted">Cost Valuation</p>
               <p className="mt-1 font-mono text-lg">
                 {formatGBP(inv.inventoryCostValuationPence)}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Retail Valuation</p>
+              <p className="font-mono text-[10px] text-muted">Retail Valuation</p>
               <p className="mt-1 font-mono text-lg">
                 {formatGBP(inv.inventoryRetailValuationPence)}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">Potential Margin</p>
-              <p className="mt-1 font-mono text-lg text-[#89917A]">
+              <p className="font-mono text-[10px] text-muted">Potential Margin</p>
+              <p className="mt-1 font-mono text-lg text-accent">
                 {formatGBP(inv.potentialGrossMarginPence)}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">PO Exposure</p>
+              <p className="font-mono text-[10px] text-muted">PO Exposure</p>
               <p className="mt-1 font-mono text-lg">
                 {formatGBP(inv.purchaseOrderExposurePence)}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase text-[#A7AAA5]">
+              <p className="font-mono text-[10px] text-muted">
                 Low / Unallocated SKUs
               </p>
               <p className="mt-1 font-mono text-lg">
@@ -397,13 +397,13 @@ export function IntelligenceCentreClient({
             </div>
           </div>
 
-          <div className="border-t border-[#3A3E40] pt-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7AAA5]">
+          <div className="border-t border-line pt-4">
+            <p className="mb-2 font-mono text-[10px] text-muted">
               SKU Margin Ledger (Admin Confidential)
             </p>
-            <div className="max-h-64 overflow-y-auto border border-[#3A3E40] bg-[#161819]">
+            <div className="max-h-64 overflow-y-auto border border-line bg-panel">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#3A3E40] font-mono text-[10px] uppercase text-[#A7AAA5]">
+                <thead className="border-b border-line font-mono text-[10px] text-muted">
                   <tr>
                     <th className="px-3 py-2">SKU</th>
                     <th className="px-3 py-2 text-right">Stock</th>
@@ -412,21 +412,21 @@ export function IntelligenceCentreClient({
                     <th className="px-3 py-2 text-right">Margin</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3A3E40]/60">
+                <tbody className="divide-y divide-line/60">
                   {inv.skuBreakdown.map((sku) => (
                     <tr key={sku.sku}>
                       <td className="px-3 py-2">
-                        <div className="font-mono text-[11px] text-[#F4F4F0]">{sku.sku}</div>
-                        <div className="text-[11px] text-[#A7AAA5]">{sku.description}</div>
+                        <div className="font-mono text-[11px] text-ink">{sku.sku}</div>
+                        <div className="text-[11px] text-muted">{sku.description}</div>
                       </td>
                       <td className="px-3 py-2 text-right font-mono">{sku.physicalStock}</td>
-                      <td className="px-3 py-2 text-right font-mono text-[#A7AAA5]">
+                      <td className="px-3 py-2 text-right font-mono text-muted">
                         {formatGBP(sku.costPricePence)}
                       </td>
                       <td className="px-3 py-2 text-right font-mono">
                         {formatGBP(sku.sellingPricePence)}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono text-[#89917A]">
+                      <td className="px-3 py-2 text-right font-mono text-accent">
                         {sku.marginPercent}%
                       </td>
                     </tr>
@@ -440,8 +440,8 @@ export function IntelligenceCentreClient({
 
       {/* CUSTOMERS & AI COMMERCIAL ANALYST */}
       <section className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-4 border border-[#3A3E40] bg-[#202324] p-6">
-          <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+        <div className="space-y-4 border border-line bg-page p-6">
+          <h2 className="font-mono text-xs text-accent">
             Customer &amp; Retention Intelligence
           </h2>
           <div className="grid grid-cols-2 gap-4">
@@ -467,29 +467,29 @@ export function IntelligenceCentreClient({
           </div>
         </div>
 
-        <div className="space-y-4 border border-[#3A3E40] bg-[#202324] p-6">
+        <div className="space-y-4 border border-line bg-page p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+            <h2 className="font-mono text-xs text-accent">
               Governed AI Commercial Analyst
             </h2>
-            <span className="border border-[#89917A]/50 px-2 py-0.5 font-mono text-[10px] uppercase text-[#89917A]">
+            <span className="border border-accent/50 px-2 py-0.5 font-mono text-[10px] text-accent">
               Read-Only
             </span>
           </div>
-          <p className="border border-[#3A3E40] bg-[#161819] p-3 font-mono text-[11px] text-[#A7AAA5]">
+          <p className="border border-line bg-panel p-3 font-mono text-[11px] text-muted">
             {analyst.governanceNotice}
           </p>
           <div className="space-y-3">
             {analyst.insights.map((item) => (
-              <div key={item.title} className="border border-[#3A3E40] bg-[#161819] p-4">
+              <div key={item.title} className="border border-line bg-panel p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-medium text-[#F4F4F0]">{item.title}</h3>
-                  <span className="font-mono text-[10px] uppercase text-[#89917A]">
+                  <h3 className="text-sm font-medium text-ink">{item.title}</h3>
+                  <span className="font-mono text-[10px] text-accent">
                     {item.confidence}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-[#A7AAA5]">{item.evidence}</p>
-                <p className="mt-2 font-mono text-[11px] text-[#F4F4F0]">
+                <p className="mt-1.5 text-xs text-muted">{item.evidence}</p>
+                <p className="mt-2 font-mono text-[11px] text-ink">
                   Action: {item.recommendation}
                 </p>
               </div>
@@ -500,24 +500,24 @@ export function IntelligenceCentreClient({
 
       {/* KPI AUDIT DEFINITIONS */}
       <section className="space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-[#89917A]">
+        <h2 className="font-mono text-xs text-accent">
           Auditable KPI Definitions &amp; Data Sources
         </h2>
-        <div className="overflow-x-auto border border-[#3A3E40] bg-[#202324]">
+        <div className="overflow-x-auto border border-line bg-page">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#3A3E40] bg-[#161819] font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7AAA5]">
+            <thead className="border-b border-line bg-panel font-mono text-[10px] text-muted">
               <tr>
                 <th className="px-4 py-3">KPI</th>
                 <th className="px-4 py-3">Authoritative Source</th>
                 <th className="px-4 py-3">Calculation Formula</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#3A3E40]">
+            <tbody className="divide-y divide-line">
               {report.kpiDefinitions.map((def) => (
                 <tr key={def.kpi}>
-                  <td className="px-4 py-3 font-medium text-[#F4F4F0]">{def.kpi}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#89917A]">{def.source}</td>
-                  <td className="px-4 py-3 text-[#A7AAA5]">{def.formula}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{def.kpi}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-accent">{def.source}</td>
+                  <td className="px-4 py-3 text-muted">{def.formula}</td>
                 </tr>
               ))}
             </tbody>
@@ -540,12 +540,12 @@ function MetricCard({
   accent?: boolean;
 }) {
   return (
-    <div className="border border-[#3A3E40] bg-[#161819] p-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7AAA5]">{label}</p>
-      <p className={`mt-2 text-2xl font-extralight ${accent ? "text-[#89917A]" : "text-[#F4F4F0]"}`}>
+    <div className="border border-line bg-panel p-4">
+      <p className="font-mono text-[10px] text-muted">{label}</p>
+      <p className={`mt-2 text-2xl font-normal ${accent ? "text-accent" : "text-ink"}`}>
         {value}
       </p>
-      {sub && <p className="mt-1 font-mono text-[10px] text-[#A7AAA5]">{sub}</p>}
+      {sub && <p className="mt-1 font-mono text-[10px] text-muted">{sub}</p>}
     </div>
   );
 }

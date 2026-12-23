@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "AVORRIA_DEMO_MODE=1 pnpm exec next start -p 3000"],
+      "port": 3000
+    }
+  ]
+}

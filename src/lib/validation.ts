@@ -39,6 +39,9 @@ export const bookingRequestSchema = z.object({
   acceptedTerms: z.literal(true, {
     errorMap: () => ({ message: "You must accept the Avorria booking & cancellation terms" }),
   }),
+  requestedEarlyStart: z.literal(true, {
+    errorMap: () => ({ message: "Please agree that we can start work within your 14-day cancellation period" }),
+  }),
   acceptedAdditionalWorkPolicy: z.literal(true, {
     errorMap: () => ({
       message: "Please confirm you understand additional parts/work require prior approval",

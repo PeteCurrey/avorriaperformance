@@ -26,7 +26,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm start -p 3000 -H 127.0.0.1",
+    command: "AVORRIA_DEMO_MODE=1 pnpm exec next start -p 3000 -H 127.0.0.1",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 60000,

@@ -1,0 +1,265 @@
+import { promises as fs } from "fs";
+import path from "path";
+import { formatGBP, getServiceBySlug } from "@/data/services";
+import { TERMS_SECTIONS } from "@/data/terms";
+import { chargeableExtras } from "@/lib/booking-calculator";
+import { isDemoMode } from "@/lib/runtime-mode";
+import type { BookingRecord, CommercialEnquiryInput } from "@/types/domain";
+
+/**
+ * Email alerts for customer requests. Call these only after saveIntake() succeeds: the database
+ * is the record, email is the nudge. Nothing here throws, so a mail fault never loses a booking.
+ */
+
+export interface EmailMessage {
+  to: string;
+  subject: string;
+  lines: string[];
+  rows?: Array<[string, string]>;
+  replyTo?: string;
+}
+
+export interface NotifyResult {
+  ownerAlerted: boolean;
+  customerEmailed: boolean;
+}
+
+const OUTBOX = path.join(process.cwd(), "data", "runtime", "outbox.json");
+const TIMEOUT_MS = 4000;
+
+const WINDOWS: Record<string, string> = {
+  morning: "Morning (08:30 to 11:30)",
+  midday: "Midday (11:30 to 14:30)",
+  afternoon: "Afternoon (14:30 to 17:30)",
+};
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const oneLine = (value: string) => value.replace(/\s+/g, " ").trim().slice(0, 150);
+
+function toText({ lines, rows = [] }: EmailMessage) {
+  return [...lines.slice(0, 1), ...rows.map(([k, v]) => `${k}: ${v}`), ...lines.slice(1)].join("\n\n");
+}
+
+function toHtml({ lines, rows = [] }: EmailMessage) {
+  const p = (t: string) => `<p style="margin:0 0 16px">${escapeHtml(t).replace(/\n/g, "<br>")}</p>`;
+  const table = rows.length
+    ? `<table role="presentation" style="border-collapse:collapse;width:100%;margin:0 0 20px">${rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:10px 16px 10px 0;border-top:1px solid #d9d9d4;color:#5c5f60;vertical-align:top;width:32%">${escapeHtml(k)}</td><td style="padding:10px 0;border-top:1px solid #d9d9d4;vertical-align:top">${escapeHtml(v).replace(/\n/g, "<br>")}</td></tr>`,
+        )
+        .join("")}</table>`
+    : "";
+  return `<!doctype html><html lang="en-GB"><body style="margin:0;background:#f2f2f0;color:#1b1d1e;font:16px/1.5 Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;padding:32px 24px"><p style="margin:0 0 24px;font-weight:bold;letter-spacing:3px">AVORRIA PERFORMANCE</p>${p(lines[0])}${table}${lines.slice(1).map(p).join("")}</div></body></html>`;
+}
+
+async function send(message: EmailMessage, idempotencyKey: string): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!apiKey || !from) {
+    console.error("Email not sent: RESEND_API_KEY or EMAIL_FROM is missing", { idempotencyKey });
+    return false;
+  }
+  const body = JSON.stringify({
+    from,
+    to: [message.to],
+    subject: oneLine(message.subject),
+    html: toHtml(message),
+    text: toText(message),
+    ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+  });
+  // One retry. The idempotency key stops the retry from sending a second copy.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (res.ok) return true;
+      console.error("Email rejected", { idempotencyKey, status: res.status });
+      if (res.status < 500 && res.status !== 429) return false;
+    } catch {
+      console.error("Email service unreachable", { idempotencyKey });
+    }
+  }
+  return false;
+}
+
+async function deliver(reference: string, owner: Omit<EmailMessage, "to">, customer: EmailMessage): Promise<NotifyResult> {
+  const alertTo = process.env.BOOKINGS_ALERT_EMAIL;
+
+  // Local demo builds never send real mail. They keep a copy to look at instead.
+  if (isDemoMode()) {
+    try {
+      await fs.mkdir(path.dirname(OUTBOX), { recursive: true });
+      const rows = JSON.parse(await fs.readFile(OUTBOX, "utf8").catch(() => "[]"));
+      for (const m of [{ ...owner, to: alertTo || "owner" }, customer]) {
+        rows.push({ to: m.to, replyTo: m.replyTo, subject: oneLine(m.subject), text: toText(m), html: toHtml(m) });
+      }
+      await fs.writeFile(OUTBOX, JSON.stringify(rows.slice(-50), null, 2), "utf8");
+    } catch {
+      // The outbox is only a preview.
+    }
+    return { ownerAlerted: false, customerEmailed: false };
+  }
+
+  if (!alertTo) console.error("Owner not alerted: BOOKINGS_ALERT_EMAIL is missing", { reference });
+  const [ownerAlerted, customerEmailed] = await Promise.all([
+    alertTo ? send({ ...owner, to: alertTo }, `owner/${reference}`) : false,
+    send({ ...customer, replyTo: alertTo }, `customer/${reference}`),
+  ]);
+  return { ownerAlerted, customerEmailed };
+}
+
+function formatDate(value: string) {
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? null
+    : date
+        .toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+        .replace(",", "");
+}
+
+/*
+ * Customer emails repeat only values we control (service names, dates, prices, reference), never the
+ * free text someone typed. Otherwise the forms could be used to send strangers a message from us.
+ */
+
+export function notifyBooking(record: BookingRecord) {
+  const b = record.payload;
+  const parsedDate = formatDate(b.preferredDate);
+  const date = parsedDate ?? b.preferredDate;
+  const time = WINDOWS[b.preferredWindow] ?? b.preferredWindow;
+  const service = (slug: string) => getServiceBySlug(slug)?.name ?? slug;
+  const extras = (slug: string, ids: string[]) => {
+    const item = getServiceBySlug(slug);
+    return item ? chargeableExtras(item, ids).map((e) => e.name).join(", ") : ids.join(", ");
+  };
+  const priceRows: Array<[string, string]> = [
+    ["Labour", formatGBP(record.estimatedSubtotalPence)],
+    ...(record.callOutPence > 0 ? [["Call-out", formatGBP(record.callOutPence)] as [string, string]] : []),
+    ...(record.travelFeePence > 0 ? [["Travel", formatGBP(record.travelFeePence)] as [string, string]] : []),
+    ["Total before parts", formatGBP(record.estimatedTotalPence)],
+  ];
+
+  return deliver(
+    record.reference,
+    {
+      subject: `New booking request: ${b.postcode}, ${date} (${record.reference})`,
+      replyTo: b.customerEmail,
+      lines: [
+        "New booking request. Confirm the day and time with the customer: replying to this email goes to them.",
+      ],
+      rows: [
+        ["Reference", record.reference],
+        ["Wanted", `${date}\n${time}`],
+        ["Name", b.customerName],
+        ["Phone", b.customerPhone],
+        ["Email", b.customerEmail],
+        ["Where", `${b.addressLine}\n${b.postcode} (${record.areaName}, ${b.serviceLocation})`],
+        ...b.bikes.map(
+          (bike, i): [string, string] => [
+            b.bikes.length > 1 ? `Bike ${i + 1}` : "Bike",
+            [`${bike.makeAndModel} (${bike.bicycleType})`, service(bike.serviceSlug), bike.extraIds?.length ? `Extras: ${extras(bike.serviceSlug, bike.extraIds)}` : ""]
+              .filter(Boolean)
+              .join("\n"),
+          ],
+        ),
+        ...priceRows,
+        ...(b.additionalNotes ? [["Notes", b.additionalNotes] as [string, string]] : []),
+      ],
+    },
+    {
+      to: b.customerEmail,
+      subject: `We've got your booking request (${record.reference})`,
+      lines: [
+        "Thanks, we've got your request. Your visit isn't booked until we confirm the day and time by email or phone.",
+        "Nothing has been charged. Parts are extra, and we don't fit any without your yes.",
+        ...TERMS_SECTIONS.filter((t) => t.id === "cancelling" || t.id === "14-days").map((t) => `${t.title}\n${t.body.join("\n")}`),
+        "You agreed to our booking terms and asked us to start work inside the 14 days if your visit falls in them. The full terms are on the Booking terms page of our website.",
+        "Need to change or cancel? Reply to this email.",
+        "If you didn't ask for this, please ignore it.",
+      ],
+      rows: [
+        ["Reference", record.reference],
+        ["You asked for", `${parsedDate ?? "The day you chose"}\n${time}`],
+        ["Service", b.bikes.map((bike) => [service(bike.serviceSlug), extras(bike.serviceSlug, bike.extraIds ?? [])].filter(Boolean).join(": ")).join("\n")],
+        ...priceRows,
+      ],
+    },
+  );
+}
+
+function acknowledgement(to: string, reference: string, first: string): EmailMessage {
+  return {
+    to,
+    subject: `${first} (${reference})`,
+    lines: [`${first}.`, "Want to add something? Reply to this email.", "If you didn't ask for this, please ignore it."],
+    rows: [["Reference", reference]],
+  };
+}
+
+export function notifyMessage(reference: string, m: { name: string; email: string; message: string }) {
+  return deliver(
+    reference,
+    {
+      subject: `New message from ${m.name} (${reference})`,
+      replyTo: m.email,
+      lines: ["New message from the website. Replying to this email goes to them."],
+      rows: [["Name", m.name], ["Email", m.email], ["Message", m.message]],
+    },
+    acknowledgement(m.email, reference, "Thanks, we've got your message and will reply by email"),
+  );
+}
+
+export function notifyBusinessEnquiry(reference: string, e: CommercialEnquiryInput) {
+  return deliver(
+    reference,
+    {
+      subject: `New business enquiry: ${e.organisationName} (${reference})`,
+      replyTo: e.contactEmail,
+      lines: ["New business enquiry. Replying to this email goes to them."],
+      rows: [
+        ["Organisation", e.organisationName],
+        ["Type", e.audienceType],
+        ["Name", e.contactName],
+        ["Phone", e.contactPhone],
+        ["Email", e.contactEmail],
+        ["Bikes", `${e.fleetSize}\n${e.bicycleTypes}`],
+        ["Where", e.locations],
+        ["Needs", e.requirements],
+      ],
+    },
+    acknowledgement(e.contactEmail, reference, "Thanks, we've got your enquiry and will come back to you with a price"),
+  );
+}
+
+export function notifyCareInterest(
+  reference: string,
+  c: { name: string; email: string; postcode: string; plan: string; bikes: number },
+) {
+  const plan = { "avorria-plus": "Care", "avorria-performance": "Care Performance" }[c.plan] ?? "Not sure yet";
+  return deliver(
+    reference,
+    {
+      subject: `New Care sign-up: ${c.postcode} (${reference})`,
+      replyTo: c.email,
+      lines: ["Someone joined the Care list."],
+      rows: [["Name", c.name], ["Email", c.email], ["Postcode", c.postcode], ["Plan", plan], ["Bikes", String(c.bikes)]],
+    },
+    acknowledgement(c.email, reference, "You're on the Care list. We'll email you before Care opens in your area"),
+  );
+}

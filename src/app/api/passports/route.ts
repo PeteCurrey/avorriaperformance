@@ -150,7 +150,7 @@ export async function POST(request: NextRequest) {
       brakeSpec: d.brakeSpec,
       suspensionSpec: d.suspensionSpec,
       tyreSetup: d.tyreSetup,
-      photoUrls: ["/images/hero-workshop.jpg"],
+      photoUrls: ["/images/service-complete.jpg"],
       componentInventory: [],
       maintenanceSchedules: [
         {

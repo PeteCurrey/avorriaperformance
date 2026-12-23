@@ -51,7 +51,7 @@ describe("Directive 011 — Real PostgreSQL Migrations (0001-0010), RLS, Concurr
     // Execute every migration 0001-0010 in chronological order
     const migrationsDir = path.join(process.cwd(), "supabase", "migrations");
     const files = (await fs.readdir(migrationsDir)).filter((f) => f.endsWith(".sql")).sort();
-    expect(files.length).toBe(11);
+    expect(files.length).toBe(12);
 
     for (const file of files) {
       const rawSql = await fs.readFile(path.join(migrationsDir, file), "utf8");

@@ -9,7 +9,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "sprinter-van": {
     id: "sprinter-van",
     src: "/images/avorria-sprinter-van.jpg",
-    alt: "AVORRIA Performance Engineering Mercedes-Benz Sprinter L3H2 mobile workshop in matte graphite with muted sage geometric graphics and all-terrain wheels",
+    alt: "Avorria Performance Mercedes-Benz Sprinter L3H2 mobile workshop in matte graphite with muted sage geometric graphics and all-terrain wheels",
     category: "workshop",
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",
@@ -27,7 +27,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "van-mountains": {
     id: "van-mountains",
     src: "/images/avorria-van-mountains.jpg",
-    alt: "AVORRIA Performance Engineering Sprinter L3H2 mobile workshop stationed on an upland gritstone track",
+    alt: "Avorria Performance Sprinter L3H2 mobile workshop stationed on an upland gritstone track",
     category: "workshop",
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",
@@ -36,7 +36,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "hero-workshop": {
     id: "hero-workshop",
     src: "/images/hero-workshop.jpg",
-    alt: "Matte carbon road bicycle mounted on a precision workshop stand in architectural daylight",
+    alt: "A bare carbon frame in the stand inside the van at the start of a build",
     category: "hero",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -45,7 +45,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-essential": {
     id: "service-essential",
     src: "/images/service-essential.jpg",
-    alt: "Precision rear derailleur and cassette calibration with calibrated torque wrench",
+    alt: "A mechanic adjusting the rear gears of a road bike inside the van",
     category: "service",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -54,7 +54,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-complete": {
     id: "service-complete",
     src: "/images/service-complete.jpg",
-    alt: "Gravel bicycle wheelset, hydraulic disc rotor and hub assembly on precision truing stand",
+    alt: "A road bike in the stand inside the van",
     category: "service",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -63,7 +63,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-performance": {
     id: "service-performance",
     src: "/images/service-performance.jpg",
-    alt: "Integrated carbon road bicycle cockpit and hydraulic brake lever detail",
+    alt: "A mechanic tightening the stem on a drop-bar bike inside the van",
     category: "performance",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -72,7 +72,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-suspension": {
     id: "service-suspension",
     src: "/images/service-suspension.jpg",
-    alt: "Mountain bike suspension fork stanchion, seals and CNC adjustment dial",
+    alt: "A mechanic fitting a seal to a suspension fork at the van's bench",
     category: "performance",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -81,7 +81,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-brakes": {
     id: "service-brakes",
     src: "/images/service-brakes.jpg",
-    alt: "Technician bleeding a flat-mount hydraulic disc brake calliper inside the mobile workshop",
+    alt: "A mechanic bleeding a hydraulic brake lever inside the van",
     category: "service",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -90,7 +90,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-wheelbuilding": {
     id: "service-wheelbuilding",
     src: "/images/service-wheelbuilding.jpg",
-    alt: "Carbon bicycle wheel mounted in a precision truing stand with spoke tension meter",
+    alt: "A wheel in the truing stand on the van's worktop",
     category: "service",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -99,7 +99,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-ebike": {
     id: "service-ebike",
     src: "/images/service-ebike.jpg",
-    alt: "Matte charcoal e-bike mounted on heavy-duty stand inside mobile workshop van",
+    alt: "An electric mountain bike in the stand inside the van",
     category: "performance",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -108,7 +108,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "events-community": {
     id: "events-community",
     src: "/images/events-community.jpg",
-    alt: "Road and gravel cyclists gathered at dawn beside support van on a misty Peak District moorland road",
+    alt: "Three riders with their bikes at the open door of the Avorria van",
     category: "events",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -117,7 +117,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "workshop-van": {
     id: "workshop-van",
     src: "/images/avorria-sprinter-van.jpg",
-    alt: "AVORRIA Performance Engineering Mercedes-Benz Sprinter L3H2 mobile workshop",
+    alt: "Avorria Performance Mercedes-Benz Sprinter L3H2 mobile workshop",
     category: "workshop",
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",
@@ -126,7 +126,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "workshop-interior": {
     id: "workshop-interior",
     src: "/images/workshop-interior.jpg",
-    alt: "Interior of the AVORRIA Mercedes-Benz Sprinter L3H2 mobile workshop showing matte charcoal cabinetry, LED lighting, tool wall and workstand",
+    alt: "Looking into the van from the rear doors: worktop, tool wall and a bike in the stand",
     category: "workshop",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -135,7 +135,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "workshop-tools": {
     id: "workshop-tools",
     src: "/images/workshop-tools.jpg",
-    alt: "Calibrated digital and click-type torque wrenches, derailleur hanger gauge and hydraulic bleed tools on workshop bench",
+    alt: "Torque wrenches and hex keys on the van's steel worktop, with the side door open",
     category: "workshop",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -162,7 +162,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-safety-check": {
     id: "service-safety-check",
     src: "/images/service-safety-check.jpg",
-    alt: "Technician inspecting flat-mount disc brake calliper torque and rotor alignment on a matte carbon fork",
+    alt: "A mechanic using a torque wrench on a front axle inside the van",
     category: "service",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",
@@ -171,7 +171,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "service-drivetrain": {
     id: "service-drivetrain",
     src: "/images/service-drivetrain.jpg",
-    alt: "Macro detail of a 12-speed electronic rear derailleur, machined cassette and clean waxed chain",
+    alt: "A mechanic checking chain wear with a gauge inside the van",
     category: "service",
     status: "provisional-generated",
     license: "Avorria Provisional Editorial Asset (Generated)",

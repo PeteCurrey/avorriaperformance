@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 import { getPublishedServices } from "@/data/services";
 import { getPublishedAreas } from "@/data/areas";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://avorria.co.uk";
+  const baseUrl = SITE_URL;
   const staticRoutes = [
     "",
     "/about",
@@ -11,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/performance",
     "/mobile-workshop",
     "/memberships",
-    "/service-plans",
     "/ai-bike-doctor",
     "/events",
     "/business",
@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/faq",
     "/terms",
     "/passport",
+    "/privacy",
   ];
 
   const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({

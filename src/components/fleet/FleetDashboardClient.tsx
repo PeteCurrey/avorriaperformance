@@ -291,27 +291,27 @@ export function FleetDashboardClient({
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#3A3E40] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="mono-label text-[#89917A]">
+          <p className="mono-label text-accent">
             B2B Fleet Management Portal · Role: {memberRole}
           </p>
-          <h1 className="font-editorial text-4xl text-[#F4F4F0] mt-1">{fleet.name}</h1>
-          <p className="text-xs text-[#A7AAA5] mt-1">
+          <h1 className="font-display text-4xl text-ink mt-1">{fleet.name}</h1>
+          <p className="text-xs text-muted mt-1">
             {fleet.businessType ?? "Commercial Fleet"} · {locations.length} Active Locations
           </p>
         </div>
         <button
           type="button"
           onClick={downloadCsv}
-          className="inline-flex items-center gap-2 bg-[#89917A] px-5 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+          className="inline-flex items-center gap-2 bg-accent-fill px-5 py-3 mono-label text-on-fill font-medium hover:bg-invert"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" /> Export Fleet CSV
         </button>
       </div>
 
       {/* 8-SECTION PORTAL NAVIGATION */}
-      <nav aria-label="Fleet portal sections" className="flex flex-wrap gap-2 border-b border-[#3A3E40] pb-4">
+      <nav aria-label="Fleet portal sections" className="flex flex-wrap gap-2 border-b border-line pb-4">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -319,8 +319,8 @@ export function FleetDashboardClient({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 mono-label border transition-colors ${
               tab === t.id
-                ? "border-[#89917A] bg-[#89917A] text-[#161819] font-medium"
-                : "border-[#3A3E40] bg-[#292C2D] text-[#A7AAA5] hover:text-[#F4F4F0]"
+                ? "border-accent bg-accent-fill text-on-fill font-medium"
+                : "border-line bg-raised text-muted hover:text-ink"
             }`}
           >
             {t.label}
@@ -329,7 +329,7 @@ export function FleetDashboardClient({
       </nav>
 
       {statusMsg && (
-        <div className="border border-[#89917A] bg-[#89917A]/15 p-3 text-xs text-[#F4F4F0]">
+        <div className="border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
           {statusMsg}
         </div>
       )}
@@ -338,36 +338,36 @@ export function FleetDashboardClient({
       {tab === "overview" && (
         <div className="space-y-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-              <p className="mono-label text-[#A7AAA5]">Total Fleet Assets</p>
-              <p className="text-3xl font-light text-[#F4F4F0] mt-2">{bikes.length}</p>
+            <div className="border border-line bg-raised p-6">
+              <p className="mono-label text-muted">Total Fleet Assets</p>
+              <p className="text-3xl font-light text-ink mt-2">{bikes.length}</p>
             </div>
-            <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-              <p className="mono-label text-[#A7AAA5]">Bikes Requiring Attention</p>
-              <p className="text-3xl font-light text-[#89917A] mt-2">
+            <div className="border border-line bg-raised p-6">
+              <p className="mono-label text-muted">Bikes Requiring Attention</p>
+              <p className="text-3xl font-light text-accent mt-2">
                 {bikes.filter((b) => b.maintenanceStatus !== "optimal").length}
               </p>
             </div>
-            <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-              <p className="mono-label text-[#A7AAA5]">Open Service Requests</p>
-              <p className="text-3xl font-light text-[#F4F4F0] mt-2">{requests.length}</p>
+            <div className="border border-line bg-raised p-6">
+              <p className="mono-label text-muted">Open Service Requests</p>
+              <p className="text-3xl font-light text-ink mt-2">{requests.length}</p>
             </div>
-            <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-              <p className="mono-label text-[#A7AAA5]">Collected Spend / Contract</p>
-              <p className="text-xl font-mono text-[#F4F4F0] mt-2">
+            <div className="border border-line bg-raised p-6">
+              <p className="mono-label text-muted">Collected Spend / Contract</p>
+              <p className="text-xl font-mono text-ink mt-2">
                 {formatGBP(fleet.collectedSpendPence)} / {formatGBP(fleet.annualContractPence)}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4">
+            <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <p className="mono-label text-[#89917A]">Fleet AI Intelligence Briefing</p>
+                <p className="mono-label text-accent">Fleet AI Intelligence Briefing</p>
                 <button
                   type="button"
                   onClick={handleRunFleetAi}
-                  className="bg-[#89917A] px-4 py-2 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+                  className="bg-accent-fill px-4 py-2 mono-label text-on-fill font-medium hover:bg-invert"
                 >
                   Generate Fleet Briefing
                 </button>
@@ -375,35 +375,35 @@ export function FleetDashboardClient({
               {aiBriefing ? (
                 <div className="space-y-3 text-xs">
                   <div>
-                    <p className="mono-label text-[#89917A] mb-1">Verified Fleet Facts</p>
+                    <p className="mono-label text-accent mb-1">Verified Fleet Facts</p>
                     {aiBriefing.verifiedFleetFacts.map((f) => (
-                      <p key={f} className="text-[#F4F4F0]">· {f}</p>
+                      <p key={f} className="text-ink">· {f}</p>
                     ))}
                   </div>
                   <div>
-                    <p className="mono-label text-[#A7AAA5] mb-1">Estimated Workload Forecasts</p>
+                    <p className="mono-label text-muted mb-1">Estimated Workload Forecasts</p>
                     {aiBriefing.estimatedWorkloadForecasts.map((f) => (
-                      <p key={f} className="text-[#A7AAA5]">· {f}</p>
+                      <p key={f} className="text-muted">· {f}</p>
                     ))}
                   </div>
-                  <p className="text-[#A7AAA5] italic pt-1">{aiBriefing.disclaimer}</p>
+                  <p className="text-muted italic pt-1">{aiBriefing.disclaimer}</p>
                 </div>
               ) : (
-                <p className="text-xs text-[#A7AAA5]">
+                <p className="text-xs text-muted">
                   Run an organisation-scoped AI briefing to inspect overdue assets, location load
                   and estimated workshop hours.
                 </p>
               )}
             </div>
 
-            <div className="lg:col-span-5 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3">
-              <p className="mono-label text-[#89917A] flex items-center gap-2">
+            <div className="lg:col-span-5 border border-line bg-raised p-6 space-y-3">
+              <p className="mono-label text-accent flex items-center gap-2">
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" /> Operational Notifications
               </p>
               {notifications.slice(0, 5).map((n) => (
-                <div key={n.id} className="border-b border-[#3A3E40] pb-2 text-xs">
-                  <span className="mono-label text-[#89917A]">{n.eventType}</span>
-                  <p className="text-[#F4F4F0] mt-0.5">{n.message}</p>
+                <div key={n.id} className="border-b border-line pb-2 text-xs">
+                  <span className="mono-label text-accent">{n.eventType}</span>
+                  <p className="text-ink mt-0.5">{n.message}</p>
                 </div>
               ))}
             </div>
@@ -420,7 +420,7 @@ export function FleetDashboardClient({
               placeholder="Search by Asset Code, Passport ID, Make or Model..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 border border-[#3A3E40] bg-[#292C2D] px-4 py-2.5 text-sm text-[#F4F4F0]"
+              className="flex-1 border border-line bg-raised px-4 py-2.5 text-sm text-ink"
             />
           </div>
 
@@ -428,21 +428,21 @@ export function FleetDashboardClient({
             {filteredBikes.map((b) => (
               <div
                 key={b.passportId}
-                className="border border-[#3A3E40] bg-[#292C2D] p-6 flex flex-col sm:flex-row justify-between gap-4"
+                className="border border-line bg-raised p-6 flex flex-col sm:flex-row justify-between gap-4"
               >
                 <div className="space-y-2">
-                  <span className="mono-label text-[#89917A]">
+                  <span className="mono-label text-accent">
                     {b.fleetAssetCode ?? b.passportId} · {(b.fleetStatus ?? "active").toUpperCase()}
                   </span>
-                  <h3 className="text-xl font-light text-[#F4F4F0]">
+                  <h3 className="text-xl font-light text-ink">
                     {b.year} {b.make} {b.model}
                   </h3>
-                  <p className="text-xs text-[#A7AAA5]">
+                  <p className="text-xs text-muted">
                     Condition: {b.maintenanceStatus} · Next Service: {b.nextRecommendedServiceDate}
                   </p>
                   <Link
                     href={`/passport/${b.passportId}`}
-                    className="inline-block mono-label text-[#89917A] hover:text-[#F4F4F0] pt-1"
+                    className="inline-block mono-label text-accent hover:text-ink pt-1"
                   >
                     Open Bike Passport →
                   </Link>
@@ -453,39 +453,39 @@ export function FleetDashboardClient({
           </div>
 
           {/* CSV BULK ONBOARDING */}
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4">
-            <p className="mono-label text-[#89917A] flex items-center gap-2">
+          <div className="border border-line bg-raised p-6 space-y-4">
+            <p className="mono-label text-accent flex items-center gap-2">
               <Upload className="h-3.5 w-3.5" aria-hidden="true" /> Bulk Fleet CSV Onboarding
             </p>
             <textarea
               rows={4}
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] p-3 font-mono text-xs text-[#F4F4F0]"
+              className="w-full border border-line bg-page p-3 font-mono text-xs text-ink"
             />
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={handleCsvPreview}
-                className="border border-[#89917A] px-4 py-2 mono-label text-[#89917A]"
+                className="border border-accent px-4 py-2 mono-label text-accent"
               >
                 Preview &amp; Validate CSV
               </button>
               <button
                 type="button"
                 onClick={handleCsvCommit}
-                className="bg-[#89917A] px-5 py-2 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+                className="bg-accent-fill px-5 py-2 mono-label text-on-fill font-medium hover:bg-invert"
               >
                 Commit Import &amp; Generate Passports
               </button>
             </div>
             {csvPreviewCount !== null && (
-              <p className="text-xs text-[#F4F4F0]">
+              <p className="text-xs text-ink">
                 Preview ready: {csvPreviewCount} valid row(s) detected.
               </p>
             )}
             {csvErrors.map((err, i) => (
-              <p key={i} className="text-xs text-[#89917A]">
+              <p key={i} className="text-xs text-accent">
                 Row {err.rowNumber}: {err.error}
               </p>
             ))}
@@ -499,13 +499,13 @@ export function FleetDashboardClient({
           <div className="lg:col-span-6">
             <form
               onSubmit={handleReportDefect}
-              className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4"
+              className="border border-line bg-raised p-6 space-y-4"
             >
-              <h2 className="mono-label text-[#89917A]">Report Fleet Defect</h2>
+              <h2 className="mono-label text-accent">Report Fleet Defect</h2>
               <select
                 value={passportId}
                 onChange={(e) => setPassportId(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
               >
                 {bikes.map((b) => (
                   <option key={b.passportId} value={b.passportId}>
@@ -518,7 +518,7 @@ export function FleetDashboardClient({
                 onChange={(e) =>
                   setSeverity(e.target.value as "low" | "medium" | "critical_grounded")
                 }
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
               >
                 <option value="low">Low — Monitor</option>
                 <option value="medium">Medium — Schedule Service</option>
@@ -529,7 +529,7 @@ export function FleetDashboardClient({
                 min={0}
                 value={downtimeHours}
                 onChange={(e) => setDowntimeHours(Number(e.target.value))}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
               />
               <textarea
                 rows={3}
@@ -537,29 +537,29 @@ export function FleetDashboardClient({
                 placeholder="Describe defect..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
               />
               <button
                 type="submit"
-                className="w-full bg-[#89917A] py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+                className="w-full bg-accent-fill py-3 mono-label text-on-fill font-medium hover:bg-invert"
               >
                 Log Defect
               </button>
             </form>
           </div>
 
-          <div className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3">
-            <h3 className="mono-label text-[#A7AAA5]">Recent Defect Log ({totalDowntime}h downtime)</h3>
+          <div className="lg:col-span-6 border border-line bg-raised p-6 space-y-3">
+            <h3 className="mono-label text-muted">Recent Defect Log ({totalDowntime}h downtime)</h3>
             {defects.map((d) => (
-              <div key={d.id} className="border-b border-[#3A3E40] pb-3 text-xs space-y-1">
+              <div key={d.id} className="border-b border-line pb-3 text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span className="font-mono text-[#89917A] flex items-center gap-1.5">
+                  <span className="font-mono text-accent flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     {d.passportId} ({d.severity})
                   </span>
-                  <span className="text-[#A7AAA5]">{d.downtimeHours}h</span>
+                  <span className="text-muted">{d.downtimeHours}h</span>
                 </div>
-                <p className="text-[#F4F4F0]">{d.description}</p>
+                <p className="text-ink">{d.description}</p>
               </div>
             ))}
           </div>
@@ -571,13 +571,13 @@ export function FleetDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handleSubmitServiceRequest}
-            className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4"
+            className="lg:col-span-6 border border-line bg-raised p-6 space-y-4"
           >
-            <h2 className="mono-label text-[#89917A]">Submit Individual or Grouped Service Request</h2>
+            <h2 className="mono-label text-accent">Submit Individual or Grouped Service Request</h2>
             <select
               value={reqType}
               onChange={(e) => setReqType(e.target.value as FleetServiceRequest["requestType"])}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
             >
               <option value="single_inspection">Single Inspection</option>
               <option value="individual_service">Individual Service</option>
@@ -587,7 +587,7 @@ export function FleetDashboardClient({
             <select
               value={reqServiceSlug}
               onChange={(e) => setReqServiceSlug(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
             >
               <option value="essential-check">Essential Check</option>
               <option value="essential-service">Essential Service</option>
@@ -598,12 +598,12 @@ export function FleetDashboardClient({
               type="date"
               value={reqDate}
               onChange={(e) => setReqDate(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
             />
             <div className="space-y-1">
-              <p className="mono-label text-[#A7AAA5]">Select Fleet Bicycles</p>
+              <p className="mono-label text-muted">Select Fleet Bicycles</p>
               {bikes.map((b) => (
-                <label key={b.passportId} className="flex items-center gap-2 text-xs text-[#F4F4F0]">
+                <label key={b.passportId} className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="checkbox"
                     checked={selectedReqBikes.includes(b.passportId)}
@@ -614,38 +614,38 @@ export function FleetDashboardClient({
                           : prev.filter((id) => id !== b.passportId),
                       )
                     }
-                    className="accent-[#89917A]"
+                    className="accent-accent"
                   />
                   {b.fleetAssetCode ?? b.passportId} — {b.make} {b.model}
                 </label>
               ))}
             </div>
-            <label className="flex items-center gap-2 text-xs text-[#F4F4F0]">
+            <label className="flex items-center gap-2 text-xs text-ink">
               <input
                 type="checkbox"
                 checked={useContractEntitlement}
                 onChange={(e) => setUseContractEntitlement(e.target.checked)}
-                className="accent-[#89917A]"
+                className="accent-accent"
               />
               Redeem included visits from active Fleet Contract
             </label>
             <button
               type="submit"
-              className="w-full bg-[#89917A] py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="w-full bg-accent-fill py-3 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Submit Service Request
             </button>
           </form>
 
-          <div className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3">
-            <p className="mono-label text-[#89917A]">Submitted Service Requests ({requests.length})</p>
+          <div className="lg:col-span-6 border border-line bg-raised p-6 space-y-3">
+            <p className="mono-label text-accent">Submitted Service Requests ({requests.length})</p>
             {requests.map((r) => (
-              <div key={r.id} className="border-b border-[#3A3E40] pb-3 text-xs space-y-1">
+              <div key={r.id} className="border-b border-line pb-3 text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span className="font-mono text-[#89917A]">{r.id} · {r.requestType}</span>
-                  <span className="text-[#F4F4F0]">{r.status}</span>
+                  <span className="font-mono text-accent">{r.id} · {r.requestType}</span>
+                  <span className="text-ink">{r.status}</span>
                 </div>
-                <p className="text-[#A7AAA5]">
+                <p className="text-muted">
                   {r.passportIds.length} bike(s) · {r.serviceSlug} · Preferred: {r.preferredDate}
                 </p>
               </div>
@@ -659,11 +659,11 @@ export function FleetDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 space-y-4">
             {locations.map((loc) => (
-              <div key={loc.id} className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-1">
-                <span className="mono-label text-[#89917A]">{loc.postcode}</span>
-                <h3 className="text-xl font-light text-[#F4F4F0]">{loc.name}</h3>
-                <p className="text-xs text-[#A7AAA5]">{loc.address}</p>
-                <p className="text-xs text-[#F4F4F0] pt-1">
+              <div key={loc.id} className="border border-line bg-raised p-6 space-y-1">
+                <span className="mono-label text-accent">{loc.postcode}</span>
+                <h3 className="text-xl font-light text-ink">{loc.name}</h3>
+                <p className="text-xs text-muted">{loc.address}</p>
+                <p className="text-xs text-ink pt-1">
                   Assigned Bikes: {bikes.filter((b) => b.fleetLocationId === loc.id).length}
                 </p>
               </div>
@@ -672,16 +672,16 @@ export function FleetDashboardClient({
           <div className="lg:col-span-5 space-y-6">
             <form
               onSubmit={handleCreateLocation}
-              className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3"
+              className="border border-line bg-raised p-6 space-y-3"
             >
-              <p className="mono-label text-[#89917A]">Add Operational Location</p>
+              <p className="mono-label text-accent">Add Operational Location</p>
               <input
                 type="text"
                 required
                 placeholder="Location Name"
                 value={locName}
                 onChange={(e) => setLocName(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
               />
               <input
                 type="text"
@@ -689,7 +689,7 @@ export function FleetDashboardClient({
                 placeholder="Address"
                 value={locAddress}
                 onChange={(e) => setLocAddress(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
               />
               <input
                 type="text"
@@ -697,11 +697,11 @@ export function FleetDashboardClient({
                 placeholder="UK Postcode (checks AVORRIA zone)"
                 value={locPostcode}
                 onChange={(e) => setLocPostcode(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
               />
               <button
                 type="submit"
-                className="w-full bg-[#89917A] py-2.5 mono-label text-[#161819] font-medium"
+                className="w-full bg-accent-fill py-2.5 mono-label text-on-fill font-medium"
               >
                 Add Location
               </button>
@@ -709,13 +709,13 @@ export function FleetDashboardClient({
 
             <form
               onSubmit={handleTransferAsset}
-              className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3"
+              className="border border-line bg-raised p-6 space-y-3"
             >
-              <p className="mono-label text-[#89917A]">Transfer Bike Between Locations</p>
+              <p className="mono-label text-accent">Transfer Bike Between Locations</p>
               <select
                 value={transferBikeId}
                 onChange={(e) => setTransferBikeId(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
               >
                 {bikes.map((b) => (
                   <option key={b.passportId} value={b.passportId}>
@@ -726,7 +726,7 @@ export function FleetDashboardClient({
               <select
                 value={transferToLocId}
                 onChange={(e) => setTransferToLocId(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+                className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
               >
                 {locations.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -736,7 +736,7 @@ export function FleetDashboardClient({
               </select>
               <button
                 type="submit"
-                className="w-full border border-[#89917A] py-2.5 mono-label text-[#89917A]"
+                className="w-full border border-accent py-2.5 mono-label text-accent"
               >
                 Transfer Asset (Preserve Passport)
               </button>
@@ -749,22 +749,22 @@ export function FleetDashboardClient({
       {tab === "contracts" && (
         <div className="space-y-4">
           {contracts.map((c) => (
-            <div key={c.id} className="border border-[#3A3E40] bg-[#292C2D] p-7 space-y-3">
+            <div key={c.id} className="border border-line bg-raised p-7 space-y-3">
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="mono-label text-[#89917A]">
+                <span className="mono-label text-accent">
                   {c.contractReference} · {c.structure.replace("_", " ")}
                 </span>
-                <span className="mono-label text-[#F4F4F0]">{c.status.toUpperCase()}</span>
+                <span className="mono-label text-ink">{c.status.toUpperCase()}</span>
               </div>
-              <p className="text-2xl font-light text-[#F4F4F0]">
+              <p className="text-2xl font-light text-ink">
                 {formatGBP(c.agreedPricePence)} / {c.billingFrequency} ({c.contractedBikeQuantity} bikes)
               </p>
-              <p className="text-xs text-[#A7AAA5]">
+              <p className="text-xs text-muted">
                 Entitlements: {c.includedVisitsUsed} / {c.includedVisitsTotal} visits used ·{" "}
                 {c.labourDiscountPercent}% additional labour discount · Renewal: {c.renewalDate}
               </p>
-              <p className="text-xs text-[#F4F4F0]">SLA: {c.slaSummary}</p>
-              <p className="text-xs text-[#A7AAA5]">Exclusions: {c.exclusions}</p>
+              <p className="text-xs text-ink">SLA: {c.slaSummary}</p>
+              <p className="text-xs text-muted">Exclusions: {c.exclusions}</p>
             </div>
           ))}
         </div>
@@ -772,22 +772,22 @@ export function FleetDashboardClient({
 
       {/* REPORTS */}
       {tab === "reports" && (
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-7 space-y-4">
-          <p className="mono-label text-[#89917A]">Fleet Condition &amp; Compliance Summary</p>
+        <div className="border border-line bg-raised p-7 space-y-4">
+          <p className="mono-label text-accent">Fleet Condition &amp; Compliance Summary</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div className="border border-[#3A3E40] bg-[#202324] p-4">
-              <p className="text-[#A7AAA5]">Optimal Condition</p>
-              <p className="font-mono text-xl text-[#F4F4F0]">
+            <div className="border border-line bg-page p-4">
+              <p className="text-muted">Optimal Condition</p>
+              <p className="font-mono text-xl text-ink">
                 {bikes.filter((b) => b.maintenanceStatus === "optimal").length} / {bikes.length}
               </p>
             </div>
-            <div className="border border-[#3A3E40] bg-[#202324] p-4">
-              <p className="text-[#A7AAA5]">Logged Downtime</p>
-              <p className="font-mono text-xl text-[#F4F4F0]">{totalDowntime} hrs</p>
+            <div className="border border-line bg-page p-4">
+              <p className="text-muted">Logged Downtime</p>
+              <p className="font-mono text-xl text-ink">{totalDowntime} hrs</p>
             </div>
-            <div className="border border-[#3A3E40] bg-[#202324] p-4">
-              <p className="text-[#A7AAA5]">Collected Expenditure</p>
-              <p className="font-mono text-xl text-[#89917A]">
+            <div className="border border-line bg-page p-4">
+              <p className="text-muted">Collected Expenditure</p>
+              <p className="font-mono text-xl text-accent">
                 {formatGBP(fleet.collectedSpendPence)}
               </p>
             </div>
@@ -798,29 +798,29 @@ export function FleetDashboardClient({
       {/* USERS & SETTINGS */}
       {tab === "users-settings" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3">
-            <p className="mono-label text-[#89917A]">Organisation Members ({members.length})</p>
+          <div className="lg:col-span-6 border border-line bg-raised p-6 space-y-3">
+            <p className="mono-label text-accent">Organisation Members ({members.length})</p>
             {members.map((m) => (
-              <div key={m.id} className="border-b border-[#3A3E40] pb-2 flex justify-between text-xs">
-                <span className="text-[#F4F4F0]">
+              <div key={m.id} className="border-b border-line pb-2 flex justify-between text-xs">
+                <span className="text-ink">
                   {m.userName} ({m.userEmail})
                 </span>
-                <span className="mono-label text-[#89917A]">{m.role}</span>
+                <span className="mono-label text-accent">{m.role}</span>
               </div>
             ))}
           </div>
           <form
             onSubmit={handleAddMember}
-            className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3"
+            className="lg:col-span-6 border border-line bg-raised p-6 space-y-3"
           >
-            <p className="mono-label text-[#89917A]">Add Organisation User</p>
+            <p className="mono-label text-accent">Add Organisation User</p>
             <input
               type="text"
               required
               placeholder="Full Name"
               value={newMemberName}
               onChange={(e) => setNewMemberName(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
             />
             <input
               type="email"
@@ -828,12 +828,12 @@ export function FleetDashboardClient({
               placeholder="Email Address"
               value={newMemberEmail}
               onChange={(e) => setNewMemberEmail(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
             />
             <select
               value={newMemberRole}
               onChange={(e) => setNewMemberRole(e.target.value as OrganisationMemberRole)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
             >
               <option value="fleet_manager">Fleet Manager</option>
               <option value="operations_manager">Operations Manager</option>
@@ -842,7 +842,7 @@ export function FleetDashboardClient({
             </select>
             <button
               type="submit"
-              className="w-full bg-[#89917A] py-2.5 mono-label text-[#161819] font-medium"
+              className="w-full bg-accent-fill py-2.5 mono-label text-on-fill font-medium"
             >
               Add User
             </button>

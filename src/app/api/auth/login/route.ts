@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { ACCOUNTS_CLOSED_MESSAGE, isDemoMode } from "@/lib/runtime-mode";
 import {
   SESSION_COOKIE_NAME,
   signSessionToken,
@@ -13,6 +14,10 @@ const loginSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!isDemoMode()) {
+    return NextResponse.json({ error: ACCOUNTS_CLOSED_MESSAGE }, { status: 503 });
+  }
+
   try {
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);

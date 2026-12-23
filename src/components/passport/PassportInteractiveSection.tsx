@@ -126,17 +126,17 @@ export function PassportInteractiveSection({
   return (
     <div className="space-y-10">
       {pendingTransferForUser && (
-        <div className="border border-[#89917A] bg-[#161819] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="border border-accent bg-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="mono-label text-[#89917A]">Pending Ownership Transfer</p>
-            <p className="text-sm text-[#F4F4F0] mt-1">
+            <p className="mono-label text-accent">Pending Ownership Transfer</p>
+            <p className="text-sm text-ink mt-1">
               This bicycle has a pending ownership transfer addressed to your account email.
             </p>
           </div>
           <button
             type="button"
             onClick={handleAcceptTransfer}
-            className="bg-[#89917A] px-6 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] shrink-0"
+            className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert shrink-0"
           >
             Consent &amp; Accept Ownership
           </button>
@@ -144,30 +144,30 @@ export function PassportInteractiveSection({
       )}
 
       {statusMessage && (
-        <div className="border border-[#89917A] bg-[#89917A]/15 p-3 text-xs text-[#F4F4F0]">
+        <div className="border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
           {statusMessage}
         </div>
       )}
 
       {/* COMPONENT INVENTORY */}
       <div className="space-y-5">
-        <h2 className="mono-label text-[#89917A]">
+        <h2 className="mono-label text-accent">
           Component Inventory ({components.length})
         </h2>
 
         {components.length === 0 ? (
-          <p className="text-sm text-[#A7AAA5]">No components catalogued yet.</p>
+          <p className="text-sm text-muted">No components catalogued yet.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {components.map((c) => (
-              <div key={c.id} className="border border-[#3A3E40] bg-[#202324] p-4 space-y-1.5">
+              <div key={c.id} className="border border-line bg-page p-4 space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="mono-label text-[#89917A]">{c.category}</span>
-                  <span className="mono-label text-[#A7AAA5]">{c.wearStatus}</span>
+                  <span className="mono-label text-accent">{c.category}</span>
+                  <span className="mono-label text-muted">{c.wearStatus}</span>
                 </div>
-                <p className="text-sm text-[#F4F4F0]">{c.name}</p>
-                {c.specification && <p className="text-xs text-[#A7AAA5]">{c.specification}</p>}
-                <p className="text-[11px] text-[#A7AAA5]">
+                <p className="text-sm text-ink">{c.name}</p>
+                {c.specification && <p className="text-xs text-muted">{c.specification}</p>}
+                <p className="text-[11px] text-muted">
                   Installed: {c.installedDate}
                   {c.serviceIntervalLabel ? ` · Interval: ${c.serviceIntervalLabel}` : ""}
                 </p>
@@ -179,12 +179,12 @@ export function PassportInteractiveSection({
         {canEdit && (
           <form
             onSubmit={handleAddComponent}
-            className="border border-[#3A3E40] bg-[#202324] p-5 grid grid-cols-1 sm:grid-cols-3 gap-3"
+            className="border border-line bg-page p-5 grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             >
               {COMPONENT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -198,7 +198,7 @@ export function PassportInteractiveSection({
               placeholder="Manufacturer (e.g. Shimano)"
               value={manufacturer}
               onChange={(e) => setManufacturer(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <input
               type="text"
@@ -206,32 +206,32 @@ export function PassportInteractiveSection({
               placeholder="Model (e.g. Ultegra R8100)"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <input
               type="text"
               placeholder="Specification (e.g. 52/36T, 172.5mm)"
               value={specification}
               onChange={(e) => setSpecification(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <input
               type="date"
               required
               value={installedDate}
               onChange={(e) => setInstalledDate(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <input
               type="text"
               placeholder="Service interval (e.g. 50 hrs / 6 mos)"
               value={serviceIntervalLabel}
               onChange={(e) => setServiceIntervalLabel(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <button
               type="submit"
-              className="sm:col-span-3 bg-[#89917A] py-2.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="sm:col-span-3 bg-accent-fill py-2.5 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Add Component to Inventory
             </button>
@@ -240,20 +240,20 @@ export function PassportInteractiveSection({
       </div>
 
       {/* MAINTENANCE SCHEDULES */}
-      <div className="space-y-5 pt-4 border-t border-[#3A3E40]">
-        <h2 className="mono-label text-[#89917A]">
+      <div className="space-y-5 pt-4 border-t border-line">
+        <h2 className="mono-label text-accent">
           Maintenance Intelligence Schedule ({schedules.length})
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {schedules.map((s) => (
-            <div key={s.id} className="border border-[#3A3E40] bg-[#202324] p-4 space-y-1.5">
+            <div key={s.id} className="border border-line bg-page p-4 space-y-1.5">
               <div className="flex justify-between items-center">
-                <span className="mono-label text-[#89917A]">{s.intervalType.replace("_", " ")}</span>
-                <span className="mono-label text-[#F4F4F0]">{s.status.toUpperCase()}</span>
+                <span className="mono-label text-accent">{s.intervalType.replace("_", " ")}</span>
+                <span className="mono-label text-ink">{s.status.toUpperCase()}</span>
               </div>
-              <p className="text-sm text-[#F4F4F0]">{s.title}</p>
-              <p className="text-xs text-[#A7AAA5]">
-                Due: <span className="font-mono text-[#F4F4F0]">{s.nextDueDate}</span> · {s.sourceNote}
+              <p className="text-sm text-ink">{s.title}</p>
+              <p className="text-xs text-muted">
+                Due: <span className="font-mono text-ink">{s.nextDueDate}</span> · {s.sourceNote}
               </p>
             </div>
           ))}
@@ -262,7 +262,7 @@ export function PassportInteractiveSection({
         {canEdit && (
           <form
             onSubmit={handleAddSchedule}
-            className="border border-[#3A3E40] bg-[#202324] p-5 grid grid-cols-1 sm:grid-cols-4 gap-3"
+            className="border border-line bg-page p-5 grid grid-cols-1 sm:grid-cols-4 gap-3"
           >
             <input
               type="text"
@@ -270,7 +270,7 @@ export function PassportInteractiveSection({
               placeholder="Schedule item (e.g. Fork lower-leg)"
               value={mntTitle}
               onChange={(e) => setMntTitle(e.target.value)}
-              className="sm:col-span-2 border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="sm:col-span-2 border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <select
               value={mntType}
@@ -283,7 +283,7 @@ export function PassportInteractiveSection({
                     | "technician_recommended",
                 )
               }
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             >
               <option value="time_based">Time-based</option>
               <option value="usage_based">Usage-based</option>
@@ -295,7 +295,7 @@ export function PassportInteractiveSection({
               required
               value={mntDueDate}
               onChange={(e) => setMntDueDate(e.target.value)}
-              className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <input
               type="text"
@@ -303,11 +303,11 @@ export function PassportInteractiveSection({
               placeholder="Source / interval note"
               value={mntNote}
               onChange={(e) => setMntNote(e.target.value)}
-              className="sm:col-span-3 border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="sm:col-span-3 border border-line bg-raised px-3 py-2 text-xs text-ink"
             />
             <button
               type="submit"
-              className="bg-[#89917A] py-2 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="bg-accent-fill py-2 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Add Interval
             </button>

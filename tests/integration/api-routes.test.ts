@@ -41,15 +41,27 @@ describe("API routes integration", () => {
         customerEmail: "alex@example.com",
         customerPhone: "07700900123",
         acceptedTerms: true,
+        requestedEarlyStart: true,
         acceptedAdditionalWorkPolicy: true,
       }),
     });
+    const goodBody = await goodReq.clone().json();
+    for (const missing of ["acceptedTerms", "requestedEarlyStart"]) {
+      const refused = await postBooking(
+        new NextRequest("http://localhost:3000/api/bookings", {
+          method: "POST",
+          body: JSON.stringify({ ...goodBody, [missing]: false }),
+        }),
+      );
+      expect(refused.status).toBe(400);
+    }
+
     const goodRes = await postBooking(goodReq);
     expect(goodRes.status).toBe(201);
     const data = await goodRes.json();
     expect(data.reference).toMatch(/^AV-/);
     expect(data.paymentStatus).toBe("not_charged_prelaunch");
-    expect(data.estimatedTotalPence).toBe(12900);
+    expect(data.estimatedTotalPence).toBe(17100);
   });
 
   it("POST /api/enquiries validates and persists commercial enquiry", async () => {

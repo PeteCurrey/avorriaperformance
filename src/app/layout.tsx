@@ -1,55 +1,47 @@
 import type { Metadata } from "next";
-import { Work_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SITE_URL } from "@/lib/site";
 
-const workSans = Work_Sans({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500"],
-  variable: "--font-work-sans",
-  display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-ibm-plex-mono",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://avorria.co.uk"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "AVORRIA — Performance Engineering | Precision in Every Ride",
-    template: "%s | AVORRIA Performance Engineering",
+    default: "Avorria Performance | Mobile bike workshop, at your door",
+    template: "%s | Avorria Performance",
   },
   description:
-    "Premium mobile bicycle servicing, suspension servicing and performance engineering delivered to your door across South Yorkshire and the East Midlands.",
+    "A fully equipped bike workshop that comes to your home or work across South Yorkshire and the East Midlands. Fixed labour prices and a service record for every bike.",
   openGraph: {
     type: "website",
     locale: "en_GB",
-    siteName: "AVORRIA Performance Engineering",
-    title: "AVORRIA — Performance Engineering",
-    description:
-      "Precision in every ride. Mobile bicycle servicing, suspension care and performance engineering delivered to your door.",
-  },
-  robots: {
-    index: true,
-    follow: true,
+    siteName: "Avorria Performance",
+    images: [{ url: "/images/share.jpg", width: 1200, height: 630 }],
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={`${workSans.variable} ${ibmPlexMono.variable}`}>
-      <body className="min-h-screen flex flex-col bg-[#202324] text-[#F4F4F0] antialiased">
+    <html lang="en-GB" className={archivo.variable}>
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-invert focus:px-4 focus:py-2 focus:text-page"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>

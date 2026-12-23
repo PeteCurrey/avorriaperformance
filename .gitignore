@@ -10,3 +10,6 @@ playwright-report/
 test-results/
 supabase/.temp/
 .DS_Store
+
+# Business figures: this repository is public
+docs/FOUNDATION.md

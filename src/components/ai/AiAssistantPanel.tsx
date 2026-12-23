@@ -170,19 +170,19 @@ export function AiAssistantPanel({
 
   if (!authenticated) {
     return (
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-8 space-y-5">
-        <p className="mono-label text-[#89917A]">Personalised Bike Intelligence</p>
-        <h2 className="text-2xl font-light text-[#F4F4F0]">
+      <div className="border border-line bg-raised p-8 space-y-5">
+        <p className="mono-label text-accent">Personalised Bike Intelligence</p>
+        <h2 className="text-2xl font-light text-ink">
           Sign in to access your Bike Passport AI Assistant.
         </h2>
-        <p className="text-sm text-[#A7AAA5] max-w-2xl leading-relaxed">
-          AVORRIA AI Cycling Intelligence connects directly to your registered Digital Bike
+        <p className="text-sm text-muted max-w-2xl leading-relaxed">
+          Avorria AI Cycling Intelligence connects directly to your registered Digital Bike
           Passports, service history, and membership allowance. Sign in or create a free rider
           account to begin.
         </p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 bg-[#89917A] px-6 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+          className="inline-flex items-center gap-2 bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
         >
           Sign In / Create Free Account <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
@@ -193,12 +193,12 @@ export function AiAssistantPanel({
   return (
     <div className="space-y-8">
       {/* USAGE METER & CYCLING PROFILE BAR */}
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border border-line bg-raised p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="mono-label text-[#89917A]">
+          <span className="mono-label text-accent">
             {quota ? `${quota.tier.toUpperCase()} AI ALLOWANCE` : "AI ENTITLEMENT"}
           </span>
-          <p className="text-xs text-[#F4F4F0]">
+          <p className="text-xs text-ink">
             {quota
               ? `${quota.usedThisMonth} / ${quota.monthlyLimit} monthly interactions used (${quota.remainingThisMonth} remaining)`
               : "Loading allowance..."}
@@ -206,14 +206,14 @@ export function AiAssistantPanel({
         </div>
         <div className="flex items-center gap-3">
           {selectedBike && (
-            <span className="border border-[#89917A] px-3 py-1 mono-label text-[#89917A]">
+            <span className="border border-accent px-3 py-1 mono-label text-accent">
               Active Bike: {selectedBike.make} {selectedBike.model}
             </span>
           )}
           <button
             type="button"
             onClick={() => setShowProfile((v) => !v)}
-            className="border border-[#3A3E40] bg-[#202324] px-4 py-2 mono-label text-[#F4F4F0] hover:border-[#89917A]"
+            className="border border-line bg-page px-4 py-2 mono-label text-ink hover:border-accent"
           >
             {showProfile ? "Hide Cycling Profile" : "Cycling Profile"}
           </button>
@@ -223,51 +223,51 @@ export function AiAssistantPanel({
       {showProfile && (
         <form
           onSubmit={handleSaveProfile}
-          className="border border-[#3A3E40] bg-[#292C2D] p-6 grid grid-cols-1 sm:grid-cols-4 gap-4"
+          className="border border-line bg-raised p-6 grid grid-cols-1 sm:grid-cols-4 gap-4"
         >
           <input
             type="text"
             placeholder="Primary Discipline (e.g. Gravel)"
             value={primaryDiscipline}
             onChange={(e) => setPrimaryDiscipline(e.target.value)}
-            className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+            className="border border-line bg-page px-3 py-2 text-xs text-ink"
           />
           <input
             type="text"
             placeholder="Typical Terrain (e.g. Peak Gritstone)"
             value={typicalTerrain}
             onChange={(e) => setTypicalTerrain(e.target.value)}
-            className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+            className="border border-line bg-page px-3 py-2 text-xs text-ink"
           />
           <input
             type="number"
             placeholder="Rider Weight (kg)"
             value={profileWeight}
             onChange={(e) => setProfileWeight(e.target.value)}
-            className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+            className="border border-line bg-page px-3 py-2 text-xs text-ink"
           />
           <button
             type="submit"
-            className="bg-[#89917A] py-2 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+            className="bg-accent-fill py-2 mono-label text-on-fill font-medium hover:bg-invert"
           >
             Save Preferences
           </button>
-          <label className="sm:col-span-4 flex items-center gap-2 text-xs text-[#A7AAA5]">
+          <label className="sm:col-span-4 flex items-center gap-2 text-xs text-muted">
             <input
               type="checkbox"
               checked={aiPersonalisationEnabled}
               onChange={(e) => setAiPersonalisationEnabled(e.target.checked)}
-              className="accent-[#89917A]"
+              className="accent-accent"
             />
-            Allow AVORRIA AI to use my optional riding preferences for personalisation
+            Allow Avorria AI to use my optional riding preferences for personalisation
           </label>
-          {profileSavedMsg && <p className="sm:col-span-4 text-xs text-[#89917A]">{profileSavedMsg}</p>}
+          {profileSavedMsg && <p className="sm:col-span-4 text-xs text-accent">{profileSavedMsg}</p>}
         </form>
       )}
 
       {/* MAIN ASSISTANT WORKSPACE */}
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-7 sm:p-8 space-y-6">
-        <div className="flex flex-wrap gap-2 border-b border-[#3A3E40] pb-5">
+      <div className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+        <div className="flex flex-wrap gap-2 border-b border-line pb-5">
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -275,8 +275,8 @@ export function AiAssistantPanel({
               onClick={() => setAssistantType(m.id)}
               className={`px-4 py-2 mono-label border transition-colors ${
                 assistantType === m.id
-                  ? "border-[#89917A] bg-[#89917A] text-[#161819] font-medium"
-                  : "border-[#3A3E40] bg-[#202324] text-[#A7AAA5] hover:text-[#F4F4F0]"
+                  ? "border-accent bg-accent-fill text-on-fill font-medium"
+                  : "border-line bg-page text-muted hover:text-ink"
               }`}
             >
               {m.label}
@@ -286,7 +286,7 @@ export function AiAssistantPanel({
 
         <form onSubmit={handleRun} className="space-y-5">
           <div>
-            <label htmlFor="ai-bike" className="block mono-label text-[#A7AAA5] mb-2">
+            <label htmlFor="ai-bike" className="block mono-label text-muted mb-2">
               Select Bicycle Context
             </label>
             <select
@@ -296,7 +296,7 @@ export function AiAssistantPanel({
                 setPassportId(e.target.value);
                 setConversationId(undefined);
               }}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
             >
               <option value="">General Cycling Conversation (No Bike Selected)</option>
               {passports.map((p) => (
@@ -313,7 +313,7 @@ export function AiAssistantPanel({
                 key={q}
                 type="button"
                 onClick={() => setPrompt(q)}
-                className="border border-[#3A3E40] bg-[#202324] px-3 py-1.5 text-xs text-[#A7AAA5] hover:border-[#89917A] hover:text-[#F4F4F0]"
+                className="border border-line bg-page px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-ink"
               >
                 {q}
               </button>
@@ -323,29 +323,29 @@ export function AiAssistantPanel({
           {assistantType === "suspension-advisor" && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block mono-label text-[#A7AAA5] mb-2">Rider Weight (kg)</label>
+                <label className="block mono-label text-muted mb-2">Rider Weight (kg)</label>
                 <input
                   type="number"
                   value={riderWeightKg}
                   onChange={(e) => setRiderWeightKg(Number(e.target.value))}
-                  className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                  className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
                 />
               </div>
               <div>
-                <label className="block mono-label text-[#A7AAA5] mb-2">Primary Terrain</label>
+                <label className="block mono-label text-muted mb-2">Primary Terrain</label>
                 <input
                   type="text"
                   value={terrain}
                   onChange={(e) => setTerrain(e.target.value)}
-                  className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                  className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
                 />
               </div>
               <div>
-                <label className="block mono-label text-[#A7AAA5] mb-2">Riding Style</label>
+                <label className="block mono-label text-muted mb-2">Riding Style</label>
                 <select
                   value={ridingStyle}
                   onChange={(e) => setRidingStyle(e.target.value)}
-                  className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                  className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
                 >
                   <option value="xc">XC / Efficiency</option>
                   <option value="all-mountain">Trail / All-Mountain</option>
@@ -356,7 +356,7 @@ export function AiAssistantPanel({
           )}
 
           <div>
-            <label htmlFor="ai-prompt" className="block mono-label text-[#A7AAA5] mb-2">
+            <label htmlFor="ai-prompt" className="block mono-label text-muted mb-2">
               Your Question or Symptoms *
             </label>
             <textarea
@@ -366,13 +366,13 @@ export function AiAssistantPanel({
               placeholder="Ask about maintenance intervals, component compatibility, setup, or symptoms..."
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-4 py-3 text-sm text-ink"
             />
           </div>
 
           {assistantType === "bike-doctor" && (
             <div>
-              <label htmlFor="ai-photos" className="block mono-label text-[#A7AAA5] mb-2">
+              <label htmlFor="ai-photos" className="block mono-label text-muted mb-2">
                 Optional Diagnostic Photo Reference
               </label>
               <input
@@ -384,13 +384,13 @@ export function AiAssistantPanel({
                   const files = Array.from(e.target.files ?? []).slice(0, 5);
                   setPhotoNames(files.map((f) => f.name));
                 }}
-                className="block w-full text-xs text-[#A7AAA5] file:mr-4 file:border file:border-[#3A3E40] file:bg-[#202324] file:px-4 file:py-2 file:mono-label file:text-[#F4F4F0]"
+                className="block w-full text-xs text-muted file:mr-4 file:border file:border-line file:bg-page file:px-4 file:py-2 file:mono-label file:text-ink"
               />
             </div>
           )}
 
           {error && (
-            <div role="alert" className="border border-[#89917A] bg-[#161819] p-3 text-xs text-[#F4F4F0]">
+            <div role="alert" className="border border-accent bg-panel p-3 text-xs text-ink">
               {error}
             </div>
           )}
@@ -398,42 +398,42 @@ export function AiAssistantPanel({
           <button
             type="submit"
             disabled={loading}
-            className="bg-[#89917A] px-7 py-3.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors disabled:opacity-50"
+            className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors disabled:opacity-50"
           >
             {loading ? "Analysing Context..." : "Run AI Assessment"}
           </button>
         </form>
 
         {result && (
-          <div className="border-t border-[#3A3E40] pt-6 space-y-5">
+          <div className="border-t border-line pt-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="mono-label text-[#89917A]">
+              <span className="mono-label text-accent">
                 {result.assistantType} · Confidence: {result.confidence.replace("_", " ")}
               </span>
-              <span className="mono-label text-[#A7AAA5]">Ref: {result.id}</span>
+              <span className="mono-label text-muted">Ref: {result.id}</span>
             </div>
 
-            <p className="text-sm text-[#F4F4F0] leading-relaxed">{result.summary}</p>
+            <p className="text-sm text-ink leading-relaxed">{result.summary}</p>
 
             {result.compatibilityNote && (
-              <div className="border border-[#89917A] bg-[#161819] p-3 text-xs text-[#89917A] font-mono">
+              <div className="border border-accent bg-panel p-3 text-xs text-accent font-mono">
                 {result.compatibilityNote}
               </div>
             )}
 
             {result.safetyWarning && (
-              <div className="border border-[#89917A] bg-[#161819] p-4 flex items-start gap-3 text-xs text-[#F4F4F0]">
-                <AlertTriangle className="h-4 w-4 text-[#89917A] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="border border-accent bg-panel p-4 flex items-start gap-3 text-xs text-ink">
+                <AlertTriangle className="h-4 w-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{result.safetyWarning}</span>
               </div>
             )}
 
             {result.confirmedFactsFromRecord.length > 0 && (
-              <div className="border border-[#3A3E40] bg-[#202324] p-5 space-y-2">
-                <p className="mono-label text-[#89917A] flex items-center gap-2">
+              <div className="border border-line bg-page p-5 space-y-2">
+                <p className="mono-label text-accent flex items-center gap-2">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verified AVORRIA Record
                 </p>
-                <ul className="space-y-1 text-xs text-[#F4F4F0]">
+                <ul className="space-y-1 text-xs text-ink">
                   {result.confirmedFactsFromRecord.map((f) => (
                     <li key={f}>· {f}</li>
                   ))}
@@ -443,10 +443,10 @@ export function AiAssistantPanel({
 
             {result.possibleCauses.length > 0 && (
               <div className="space-y-2">
-                <p className="mono-label text-[#A7AAA5]">
+                <p className="mono-label text-muted">
                   AI Estimates &amp; Possible Causes (Not a Verified Inspection)
                 </p>
-                <ul className="space-y-1 text-xs text-[#A7AAA5]">
+                <ul className="space-y-1 text-xs text-muted">
                   {result.possibleCauses.map((c) => (
                     <li key={c}>· {c}</li>
                   ))}
@@ -455,8 +455,8 @@ export function AiAssistantPanel({
             )}
 
             <div className="space-y-2">
-              <p className="mono-label text-[#A7AAA5]">Recommended Next Steps</p>
-              <ul className="space-y-1 text-xs text-[#F4F4F0]">
+              <p className="mono-label text-muted">Recommended Next Steps</p>
+              <ul className="space-y-1 text-xs text-ink">
                 {result.recommendedNextSteps.map((s) => (
                   <li key={s}>· {s}</li>
                 ))}
@@ -470,7 +470,7 @@ export function AiAssistantPanel({
                     ? `/book?service=${result.recommendedServiceSlug}`
                     : "/book"
                 }
-                className="inline-flex items-center gap-2 border border-[#89917A] px-5 py-3 mono-label text-[#89917A] hover:bg-[#89917A] hover:text-[#161819] transition-colors"
+                className="inline-flex items-center gap-2 border border-accent px-5 py-3 mono-label text-accent hover:bg-accent-fill hover:text-on-fill transition-colors"
               >
                 Book Recommended Service <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -481,31 +481,31 @@ export function AiAssistantPanel({
 
       {/* STRUCTURED RECOMMENDATIONS & CONVERSATION HISTORY */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4">
-          <p className="mono-label text-[#89917A]">
+        <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
+          <p className="mono-label text-accent">
             Structured Recommendations ({activeRecs.length} Active)
           </p>
           {activeRecs.length === 0 ? (
-            <p className="text-xs text-[#A7AAA5]">
+            <p className="text-xs text-muted">
               Run an assessment on a registered Bike Passport to generate evidence-backed
               recommendations.
             </p>
           ) : (
             <div className="space-y-3">
               {activeRecs.map((rec) => (
-                <div key={rec.id} className="border border-[#3A3E40] bg-[#202324] p-4 space-y-2">
+                <div key={rec.id} className="border border-line bg-page p-4 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="mono-label text-[#89917A]">
+                    <span className="mono-label text-accent">
                       {rec.priority.replace("_", " ")} · {rec.sourceProvenance.replace("_", " ")}
                     </span>
-                    <span className="mono-label text-[#A7AAA5]">{rec.passportId}</span>
+                    <span className="mono-label text-muted">{rec.passportId}</span>
                   </div>
-                  <p className="text-sm text-[#F4F4F0]">{rec.description}</p>
+                  <p className="text-sm text-ink">{rec.description}</p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {rec.recommendedServiceSlug && (
                       <Link
                         href={`/book?service=${rec.recommendedServiceSlug}`}
-                        className="bg-[#89917A] px-3 py-1.5 mono-label text-[#161819] font-medium"
+                        className="bg-accent-fill px-3 py-1.5 mono-label text-on-fill font-medium"
                       >
                         Book Service
                       </Link>
@@ -513,14 +513,14 @@ export function AiAssistantPanel({
                     <button
                       type="button"
                       onClick={() => handleRecStatus(rec.id, "acknowledged")}
-                      className="inline-flex items-center gap-1 border border-[#3A3E40] px-3 py-1.5 mono-label text-[#F4F4F0]"
+                      className="inline-flex items-center gap-1 border border-line px-3 py-1.5 mono-label text-ink"
                     >
                       <Check className="h-3 w-3" aria-hidden="true" /> Acknowledge
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRecStatus(rec.id, "dismissed")}
-                      className="inline-flex items-center gap-1 border border-[#3A3E40] px-3 py-1.5 mono-label text-[#A7AAA5]"
+                      className="inline-flex items-center gap-1 border border-line px-3 py-1.5 mono-label text-muted"
                     >
                       <X className="h-3 w-3" aria-hidden="true" /> Dismiss
                     </button>
@@ -531,16 +531,16 @@ export function AiAssistantPanel({
           )}
         </div>
 
-        <div className="lg:col-span-5 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4">
-          <p className="mono-label text-[#89917A]">Recent Conversations ({conversations.length})</p>
+        <div className="lg:col-span-5 border border-line bg-raised p-6 space-y-4">
+          <p className="mono-label text-accent">Recent Conversations ({conversations.length})</p>
           {conversations.length === 0 ? (
-            <p className="text-xs text-[#A7AAA5]">No saved conversations yet.</p>
+            <p className="text-xs text-muted">No saved conversations yet.</p>
           ) : (
             <div className="space-y-2.5">
               {conversations.slice(0, 6).map((c) => (
-                <div key={c.id} className="border border-[#3A3E40] bg-[#202324] p-3 text-xs space-y-1">
-                  <p className="text-[#F4F4F0] truncate">{c.title}</p>
-                  <p className="text-[#A7AAA5]">
+                <div key={c.id} className="border border-line bg-page p-3 text-xs space-y-1">
+                  <p className="text-ink truncate">{c.title}</p>
+                  <p className="text-muted">
                     {c.bikeLabel} · {c.messages.length} messages
                   </p>
                 </div>

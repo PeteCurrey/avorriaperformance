@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { takeDeskNote } from "@/lib/desk-note";
 import Link from "next/link";
 import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
-import { getPublishedServices, formatGBP } from "@/data/services";
+import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel } from "@/data/services";
+import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
 import { BicycleType } from "@/types/domain";
 import { VerifiedEntitlementSummary } from "@/lib/entitlements";
@@ -36,12 +38,19 @@ const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
   { value: "cargo-utility", label: "Cargo / Utility" },
 ];
 
+/** The form is much taller than the confirmation, so bring the confirmation into view when it appears. */
+function showConfirmation(el: HTMLElement | null) {
+  el?.scrollIntoView({ block: "start" });
+}
+
 export function BookingFlow({
   initialServiceSlug,
+  initialPostcode = "",
   registeredBikes = [],
   entitlementSummary = null,
 }: {
   initialServiceSlug?: string;
+  initialPostcode?: string;
   registeredBikes?: Array<{
     passportId: string;
     make: string;
@@ -54,13 +63,15 @@ export function BookingFlow({
   const defaultSlug =
     services.find((s) => s.slug === initialServiceSlug)?.slug ?? "essential-service";
 
-  const [postcode, setPostcode] = useState("");
+  const defaultTypes = services.find((s) => s.slug === defaultSlug)!.eligibleBicycleTypes;
+
+  const [postcode, setPostcode] = useState(initialPostcode);
   const [serviceLocation, setServiceLocation] = useState<"home" | "workplace" | "other">("home");
   const [addressLine, setAddressLine] = useState("");
   const [bikes, setBikes] = useState<BikeDraft[]>([
     {
       id: "bike-1",
-      bicycleType: "road",
+      bicycleType: defaultTypes.includes("road") ? "road" : defaultTypes[0],
       makeAndModel: "",
       serviceSlug: defaultSlug,
       extraIds: [],
@@ -74,8 +85,8 @@ export function BookingFlow({
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [photoNames, setPhotoNames] = useState<string[]>([]);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [requestedEarlyStart, setRequestedEarlyStart] = useState(false);
   const [acceptedAdditionalWorkPolicy, setAcceptedAdditionalWorkPolicy] = useState(false);
   const [useEntitlementId, setUseEntitlementId] = useState<string>("");
 
@@ -83,15 +94,27 @@ export function BookingFlow({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
 
+  useEffect(() => {
+    const note = takeDeskNote();
+    if (note) setAdditionalNotes(note);
+  }, []);
+
   const postcodeLookup = useMemo(() => lookupPostcodeArea(postcode), [postcode]);
   const quote = useMemo(
     () =>
       calculateBookingQuote(
         postcode,
         bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds })),
+        { waiveVisitCharges: Boolean(entitlementSummary?.verifiedMembershipPayment || useEntitlementId) },
       ),
-    [postcode, bikes],
+    [postcode, bikes, entitlementSummary, useEntitlementId],
   );
+
+  const [tomorrow, setTomorrow] = useState<string>();
+  useEffect(() => {
+    // Set after load so the server and browser render the same page.
+    setTomorrow(new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+  }, []);
 
   function addBike() {
     if (bikes.length >= 6) return;
@@ -117,7 +140,12 @@ export function BookingFlow({
       prev.map((b) => {
         if (b.id !== id) return b;
         const next = { ...b, ...patch };
-        if (patch.serviceSlug && patch.serviceSlug !== b.serviceSlug) {
+        const fits = (slug: string) =>
+          services.find((s) => s.slug === slug)?.eligibleBicycleTypes.includes(next.bicycleType);
+        if (!fits(next.serviceSlug)) {
+          next.serviceSlug = ["essential-service", "e-bike"].find(fits) ?? "essential-check";
+        }
+        if (next.serviceSlug !== b.serviceSlug) {
           next.extraIds = [];
         }
         return next;
@@ -130,11 +158,15 @@ export function BookingFlow({
       prev.map((b) => {
         if (b.id !== bikeId) return b;
         const exists = b.extraIds.includes(extraId);
+        const extras = services.find((s) => s.slug === b.serviceSlug)?.optionalExtras ?? [];
+        const group = extras.find((e) => e.id === extraId)?.group;
+        // Alternatives (one wheel or both) replace each other.
+        const kept = b.extraIds.filter((id) => !group || extras.find((e) => e.id === id)?.group !== group);
         return {
           ...b,
           extraIds: exists
             ? b.extraIds.filter((x) => x !== extraId)
-            : [...b.extraIds, extraId],
+            : [...kept, extraId],
         };
       }),
     );
@@ -166,8 +198,9 @@ export function BookingFlow({
           customerName,
           customerEmail,
           customerPhone,
-          photoNames,
+          photoNames: [],
           acceptedTerms,
+          requestedEarlyStart,
           acceptedAdditionalWorkPolicy,
           useEntitlementId: useEntitlementId || undefined,
         }),
@@ -182,7 +215,7 @@ export function BookingFlow({
 
       setConfirmation(data as BookingConfirmation);
     } catch {
-      setErrorMessage("Network error submitting your booking request. Please try again.");
+      setErrorMessage("We couldn't send that. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -190,50 +223,54 @@ export function BookingFlow({
 
   if (confirmation) {
     return (
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-8 sm:p-12 max-w-3xl space-y-6">
+      <div ref={showConfirmation} className="scroll-mt-28 border border-line bg-raised p-8 sm:p-12 max-w-3xl space-y-6">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-8 w-8 items-center justify-center bg-[#89917A] text-[#161819]">
+          <span className="inline-flex h-8 w-8 items-center justify-center bg-accent-fill text-on-fill">
             <Check className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="mono-label text-[#89917A]">Appointment Request Logged</span>
+          <span className="mono-label text-accent">We've got your request</span>
         </div>
 
-        <h2 className="text-3xl font-light text-[#F4F4F0]">
+        <h2 className="font-display text-3xl text-ink">
           Reference: <span className="font-mono">{confirmation.reference}</span>
         </h2>
 
-        <p className="text-sm text-[#A7AAA5] leading-relaxed">{confirmation.message}</p>
+        <p className="text-sm text-muted leading-relaxed">{confirmation.message}</p>
+        <p className="text-sm text-muted leading-relaxed">
+          {CANCEL_SHORT}{" "}
+          <Link href="/terms#cancelling" className="underline hover:text-accent">How cancelling works</Link>
+        </p>
 
-        <div className="border-t border-b border-[#3A3E40] py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+        <div className="border-t border-b border-line py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div>
-            <p className="mono-label text-[#A7AAA5]">Coverage Area</p>
-            <p className="mt-1 text-[#F4F4F0]">{confirmation.areaName}</p>
+            <p className="mono-label text-muted">Area</p>
+            <p className="mt-1 text-ink">{confirmation.areaName}</p>
           </div>
           <div>
-            <p className="mono-label text-[#A7AAA5]">Estimated Labour &amp; Travel</p>
-            <p className="mt-1 font-mono text-[#F4F4F0]">
+            <p className="mono-label text-muted">Total before parts</p>
+            <p className="mt-1 font-mono text-ink">
               {formatGBP(confirmation.estimatedTotalPence)}
             </p>
           </div>
           <div>
-            <p className="mono-label text-[#A7AAA5]">Payment Status</p>
-            <p className="mt-1 text-[#F4F4F0]">Not charged (pre-launch)</p>
+            <p className="mono-label text-muted">Payment</p>
+            <p className="mt-1 text-ink">Nothing taken yet</p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-4 pt-2">
           <Link
             href="/services"
-            className="border border-[#F4F4F0]/40 px-6 py-3 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
+            className="border border-ink/40 px-6 py-3 mono-label text-ink hover:border-accent hover:text-accent transition-colors"
           >
-            Back to Services
+            Back to services
           </Link>
           <button
             type="button"
             onClick={() => setConfirmation(null)}
-            className="bg-[#89917A] px-6 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
+            className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
           >
-            Submit Another Request
+            Book another
           </button>
         </div>
       </div>
@@ -241,35 +278,35 @@ export function BookingFlow({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10" noValidate>
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div className="lg:col-span-8 space-y-10">
         {/* 1. LOCATION & POSTCODE */}
-        <section className="border border-[#3A3E40] bg-[#292C2D] p-7 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between border-b border-[#3A3E40] pb-4">
-            <h2 className="text-xl font-light text-[#F4F4F0]">1. Postcode &amp; Service Location</h2>
-            <span className="mono-label text-[#A7AAA5]">Coverage Check</span>
+        <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-line pb-4">
+            <h2 className="font-display text-xl text-ink">Where's the bike?</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label htmlFor="postcode" className="block mono-label text-[#F4F4F0] mb-2">
-                Postcode *
+              <label htmlFor="postcode" className="block mono-label text-ink mb-2">
+                Postcode
               </label>
               <input
                 id="postcode"
                 name="postcode"
+                autoComplete="postal-code"
                 type="text"
                 required
-                placeholder="e.g. S10 3AB"
+                placeholder="S10 3AB"
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0] focus:border-[#F4F4F0]/40 focus:outline-none"
+                className="field"
               />
             </div>
 
             <div>
-              <label htmlFor="serviceLocation" className="block mono-label text-[#F4F4F0] mb-2">
-                Location Type *
+              <label htmlFor="serviceLocation" className="block mono-label text-ink mb-2">
+                Place
               </label>
               <select
                 id="serviceLocation"
@@ -278,21 +315,21 @@ export function BookingFlow({
                 onChange={(e) =>
                   setServiceLocation(e.target.value as "home" | "workplace" | "other")
                 }
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0] focus:border-[#F4F4F0]/40 focus:outline-none"
+                className="field"
               >
-                <option value="home">Home Driveway / Residence</option>
-                <option value="workplace">Workplace Car Park</option>
-                <option value="other">Other Agreed Location</option>
+                <option value="home">Home</option>
+                <option value="workplace">Work</option>
+                <option value="other">Somewhere else</option>
               </select>
             </div>
           </div>
 
           {postcode.trim().length >= 2 && (
             <div
-              className={`border px-4 py-3 text-xs ${
+              className={`border px-4 py-3 ${
                 postcodeLookup.matched
-                  ? "border-[#3A3E40] bg-[#202324] text-[#F4F4F0]"
-                  : "border-[#89917A] bg-[#89917A]/10 text-[#F4F4F0]"
+                  ? "border-line bg-page text-ink"
+                  : "border-accent bg-accent-fill/10 text-ink"
               }`}
               role="status"
             >
@@ -301,32 +338,33 @@ export function BookingFlow({
           )}
 
           <div>
-            <label htmlFor="addressLine" className="block mono-label text-[#F4F4F0] mb-2">
-              Street Address &amp; Access Notes *
+            <label htmlFor="addressLine" className="block mono-label text-ink mb-2">
+              Address and where to park
             </label>
             <input
               id="addressLine"
               name="addressLine"
+                autoComplete="street-address"
               type="text"
               required
-              placeholder="House number, street, or workplace building name"
+              placeholder="House number and street"
               value={addressLine}
               onChange={(e) => setAddressLine(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0] focus:border-[#F4F4F0]/40 focus:outline-none"
+              className="field"
             />
           </div>
         </section>
 
         {/* 2. BICYCLES & SERVICES */}
-        <section className="border border-[#3A3E40] bg-[#292C2D] p-7 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between border-b border-[#3A3E40] pb-4">
-            <h2 className="text-xl font-light text-[#F4F4F0]">2. Bicycles &amp; Requested Service</h2>
+        <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-line pb-4">
+            <h2 className="font-display text-xl text-ink">The bike</h2>
             <button
               type="button"
               onClick={addBike}
-              className="inline-flex items-center gap-1.5 mono-label text-[#89917A] hover:text-[#F4F4F0]"
+              className="inline-flex items-center gap-1.5 mono-label text-accent hover:text-ink"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Another Bike
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add a bike
             </button>
           </div>
 
@@ -336,15 +374,15 @@ export function BookingFlow({
               return (
                 <div
                   key={bike.id}
-                  className="border border-[#3A3E40] bg-[#202324] p-6 space-y-5"
+                  className="border border-line bg-page p-6 space-y-5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="mono-label text-[#F4F4F0]">Bicycle #{index + 1}</span>
+                    <span className="mono-label text-ink">Bike {index + 1}</span>
                     {bikes.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeBike(bike.id)}
-                        className="inline-flex items-center gap-1 mono-label text-[#A7AAA5] hover:text-[#89917A]"
+                        className="inline-flex items-center gap-1 mono-label text-muted hover:text-accent"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
                       </button>
@@ -353,8 +391,8 @@ export function BookingFlow({
 
                   {registeredBikes.length > 0 && (
                     <div>
-                      <label className="block mono-label text-[#89917A] mb-2">
-                        Link Registered Bike Passport (Optional)
+                      <label className="block mono-label text-accent mb-2">
+                        Use a saved bike
                       </label>
                       <select
                         value={bike.registeredBikeId ?? ""}
@@ -372,9 +410,9 @@ export function BookingFlow({
                             updateBike(bike.id, { registeredBikeId: undefined });
                           }
                         }}
-                        className="w-full border border-[#3A3E40] bg-[#292C2D] px-4 py-2.5 text-sm text-[#F4F4F0]"
+                        className="field"
                       >
-                        <option value="">Enter bicycle manually</option>
+                        <option value="">Enter it below</option>
                         {registeredBikes.map((rb) => (
                           <option key={rb.passportId} value={rb.passportId}>
                             {rb.passportId} — {rb.make} {rb.model}
@@ -386,15 +424,14 @@ export function BookingFlow({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block mono-label text-[#A7AAA5] mb-2">
-                        Bicycle Type *
-                      </label>
+                      <label htmlFor={`${bike.id}-type`} className="block mono-label mb-2">Type</label>
                       <select
+                        id={`${bike.id}-type`}
                         value={bike.bicycleType}
                         onChange={(e) =>
                           updateBike(bike.id, { bicycleType: e.target.value as BicycleType })
                         }
-                        className="w-full border border-[#3A3E40] bg-[#292C2D] px-4 py-3 text-sm text-[#F4F4F0]"
+                        className="field"
                       >
                         {BICYCLE_TYPE_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -405,33 +442,31 @@ export function BookingFlow({
                     </div>
 
                     <div>
-                      <label className="block mono-label text-[#A7AAA5] mb-2">
-                        Make &amp; Model *
-                      </label>
+                      <label htmlFor={`${bike.id}-model`} className="block mono-label mb-2">Make and model</label>
                       <input
+                        id={`${bike.id}-model`}
                         type="text"
                         required
-                        placeholder="e.g. Specialized Tarmac SL7"
+                        placeholder="Specialized Tarmac SL7"
                         value={bike.makeAndModel}
                         onChange={(e) => updateBike(bike.id, { makeAndModel: e.target.value })}
-                        className="w-full border border-[#3A3E40] bg-[#292C2D] px-4 py-3 text-sm text-[#F4F4F0]"
+                        className="field"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block mono-label text-[#A7AAA5] mb-2">
-                      Requested Service *
-                    </label>
-                    <select
+                    <label htmlFor={`${bike.id}-service`} className="block mono-label mb-2">Service</label>
+                      <select
+                        id={`${bike.id}-service`}
                       value={bike.serviceSlug}
                       onChange={(e) => updateBike(bike.id, { serviceSlug: e.target.value })}
-                      className="w-full border border-[#3A3E40] bg-[#292C2D] px-4 py-3 text-sm text-[#F4F4F0]"
+                      className="field"
                     >
-                      {services.map((s) => (
+                      {services.filter((s) => s.eligibleBicycleTypes.includes(bike.bicycleType)).map((s) => (
                         <option key={s.slug} value={s.slug}>
-                          {s.name} — {s.priceType === "from" ? "From " : ""}
-                          {formatGBP(s.pricePence)} (~{s.estimatedDurationMinutes}m)
+                          {s.name} – {priceLabel(s)}
+                          {s.estimatedDurationMinutes > 0 ? ` (${s.estimatedDurationMinutes} min)` : ""}
                         </option>
                       ))}
                     </select>
@@ -439,31 +474,35 @@ export function BookingFlow({
 
                   {selectedService && selectedService.optionalExtras.length > 0 && (
                     <div className="space-y-2 pt-2">
-                      <p className="mono-label text-[#A7AAA5]">Optional Extras</p>
+                      <p className="mono-label text-muted">{selectedService.pricePence === 0 ? "Pick your jobs" : "Extras"}</p>
                       <div className="space-y-2">
-                        {selectedService.optionalExtras.map((extra) => {
+                        {selectedService.optionalExtras.map((extra, i, all) => {
                           const checked = bike.extraIds.includes(extra.id);
                           return (
+                            <Fragment key={extra.id}>
+                            {extra.section && extra.section !== all[i - 1]?.section && (
+                              <p className="pt-3 font-semibold text-ink">{extra.section}</p>
+                            )}
                             <label
-                              key={extra.id}
-                              className="flex items-start gap-3 border border-[#3A3E40] bg-[#292C2D] p-3 text-sm cursor-pointer"
+                              className="flex items-start gap-3 border border-line bg-raised p-3 text-sm cursor-pointer"
                             >
                               <input
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => toggleExtra(bike.id, extra.id)}
-                                className="mt-1 accent-[#89917A]"
+                                className="mt-1 accent-accent"
                               />
                               <span className="flex-1">
-                                <span className="text-[#F4F4F0]">{extra.name}</span>
-                                <span className="block text-xs text-[#A7AAA5]">
+                                <span className="text-ink">{extra.name}</span>
+                                <span className="block text-xs text-muted">
                                   {extra.description}
                                 </span>
                               </span>
-                              <span className="font-mono text-xs text-[#F4F4F0]">
-                                {extra.pricePence > 0 ? `+${formatGBP(extra.pricePence)}` : "Note"}
+                              <span className="font-mono text-xs text-ink">
+                                {selectedService.pricePence === 0 ? "" : "+"}{formatGBP(extra.pricePence)}
                               </span>
                             </label>
+                            </Fragment>
                           );
                         })}
                       </div>
@@ -475,70 +514,52 @@ export function BookingFlow({
           </div>
 
           <div>
-            <label htmlFor="additionalNotes" className="block mono-label text-[#F4F4F0] mb-2">
-              Additional Issues, Symptoms or Component Notes
+            <label htmlFor="additionalNotes" className="block mono-label text-ink mb-2">
+              Anything we should know?
             </label>
             <textarea
               id="additionalNotes"
               rows={3}
-              placeholder="Describe creaks, shifting issues, brake rub, electronic groupset model, or parts you'd like us to inspect..."
+              placeholder="Noises, faults, or parts you've already bought"
               value={additionalNotes}
               onChange={(e) => setAdditionalNotes(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="photos" className="block mono-label text-[#F4F4F0] mb-2">
-              Optional Photographs (Reference filenames attached for dispatch)
-            </label>
-            <input
-              id="photos"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []).slice(0, 5);
-                setPhotoNames(files.map((f) => f.name));
-              }}
-              className="block w-full text-xs text-[#A7AAA5] file:mr-4 file:border file:border-[#F4F4F0]/40 file:bg-[#292C2D] file:px-4 file:py-2 file:mono-label file:text-[#F4F4F0]"
+              className="field"
             />
           </div>
         </section>
 
         {/* 3. PREFERRED APPOINTMENT & CUSTOMER DETAILS */}
-        <section className="border border-[#3A3E40] bg-[#292C2D] p-7 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between border-b border-[#3A3E40] pb-4">
-            <h2 className="text-xl font-light text-[#F4F4F0]">
-              3. Preferred Appointment &amp; Contact Details
+        <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-line pb-4">
+            <h2 className="font-display text-xl text-ink">
+              When suits you?
             </h2>
-            <span className="mono-label text-[#A7AAA5]">Dispatch Review</span>
           </div>
 
-          <p className="text-xs text-[#A7AAA5]">
-            We operate a genuine appointment-request workflow so dispatch can match technician
-            capability and route efficiency. Your slot is confirmed by email or phone.
+          <p className="text-xs text-muted">
+            Pick a day and a rough time. We'll confirm it by email or phone.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label htmlFor="preferredDate" className="block mono-label text-[#F4F4F0] mb-2">
-                Preferred Date *
+              <label htmlFor="preferredDate" className="block mono-label text-ink mb-2">
+                Day
               </label>
               <input
                 id="preferredDate"
                 name="preferredDate"
                 type="date"
+                min={tomorrow}
                 required
                 value={preferredDate}
                 onChange={(e) => setPreferredDate(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="field"
               />
             </div>
 
             <div>
-              <label htmlFor="preferredWindow" className="block mono-label text-[#F4F4F0] mb-2">
-                Preferred Arrival Window *
+              <label htmlFor="preferredWindow" className="block mono-label text-ink mb-2">
+                Time
               </label>
               <select
                 id="preferredWindow"
@@ -547,7 +568,7 @@ export function BookingFlow({
                 onChange={(e) =>
                   setPreferredWindow(e.target.value as "morning" | "midday" | "afternoon")
                 }
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="field"
               >
                 <option value="morning">Morning (08:30 – 11:30)</option>
                 <option value="midday">Midday (11:30 – 14:30)</option>
@@ -558,76 +579,106 @@ export function BookingFlow({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
-              <label htmlFor="customerName" className="block mono-label text-[#F4F4F0] mb-2">
-                Full Name *
+              <label htmlFor="customerName" className="block mono-label text-ink mb-2">
+                Name
               </label>
               <input
                 id="customerName"
                 name="customerName"
+                autoComplete="name"
                 type="text"
                 required
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="field"
               />
             </div>
             <div>
-              <label htmlFor="customerEmail" className="block mono-label text-[#F4F4F0] mb-2">
-                Email Address *
+              <label htmlFor="customerEmail" className="block mono-label text-ink mb-2">
+                Email
               </label>
               <input
                 id="customerEmail"
                 name="customerEmail"
+                autoComplete="email"
                 type="email"
                 required
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="field"
               />
             </div>
             <div>
-              <label htmlFor="customerPhone" className="block mono-label text-[#F4F4F0] mb-2">
-                Telephone *
+              <label htmlFor="customerPhone" className="block mono-label text-ink mb-2">
+                Phone
               </label>
               <input
                 id="customerPhone"
                 name="customerPhone"
+                autoComplete="tel"
                 type="tel"
                 required
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full border border-[#3A3E40] bg-[#202324] px-4 py-3 text-sm text-[#F4F4F0]"
+                className="field"
               />
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-[#3A3E40]">
-            <label className="flex items-start gap-3 text-xs text-[#F4F4F0] cursor-pointer">
+          <div className="border-t border-line pt-5">
+            <h3 className="font-display text-lg">Before you book</h3>
+            <dl className="mt-3 space-y-3">
+              {KEY_TERMS.map((t) => (
+                <div key={t.title}>
+                  <dt className="font-semibold text-ink">{t.title}</dt>
+                  <dd className="text-muted">{t.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="space-y-3 pt-4 border-t border-line">
+            <label className="flex items-start gap-3 text-ink cursor-pointer">
               <input
                 type="checkbox"
+                required
                 checked={acceptedAdditionalWorkPolicy}
                 onChange={(e) => setAcceptedAdditionalWorkPolicy(e.target.checked)}
-                className="mt-0.5 accent-[#89917A]"
+                className="mt-0.5 accent-accent"
               />
               <span>
-                I understand listed prices cover technician labour and inspection only; replacement
-                parts and additional work require my prior approval.
+                I understand the price is for labour. You'll ask me before fitting any parts or doing extra work.
               </span>
             </label>
 
-            <label className="flex items-start gap-3 text-xs text-[#F4F4F0] cursor-pointer">
+            <label className="flex items-start gap-3 text-ink cursor-pointer">
               <input
                 type="checkbox"
+                required
                 checked={acceptedTerms}
                 onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="mt-0.5 accent-[#89917A]"
+                className="mt-0.5 accent-accent"
               />
               <span>
                 I accept the{" "}
-                <Link href="/terms" className="underline hover:text-[#89917A]">
-                  Avorria Booking, Cancellation &amp; Safety Terms
-                </Link>
-                .
+                <Link href="/terms" target="_blank" className="underline hover:text-accent">
+                  booking terms
+                </Link>{" "}
+                (opens in a new tab).
+              </span>
+            </label>
+
+            <label className="flex items-start gap-3 text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                required
+                checked={requestedEarlyStart}
+                onChange={(e) => setRequestedEarlyStart(e.target.checked)}
+                className="mt-0.5 accent-accent"
+              />
+              <span>
+                If my visit is within 14 days of you confirming it, please start then. I understand I'll pay for
+                work done if I cancel partway, and can't cancel once it's finished.
               </span>
             </label>
           </div>
@@ -636,9 +687,9 @@ export function BookingFlow({
         {errorMessage && (
           <div
             role="alert"
-            className="border border-[#89917A] bg-[#89917A]/15 p-4 text-sm text-[#F4F4F0] flex items-start gap-3"
+            className="border border-accent bg-accent-fill/15 p-4 text-sm text-ink flex items-start gap-3"
           >
-            <AlertCircle className="h-4 w-4 text-[#89917A] mt-0.5 shrink-0" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 text-accent mt-0.5 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -646,45 +697,56 @@ export function BookingFlow({
 
       {/* STICKY QUOTE SUMMARY */}
       <aside className="lg:col-span-4">
-        <div className="sticky top-24 border border-[#3A3E40] bg-[#292C2D] p-7 space-y-6">
-          <div className="border-b border-[#3A3E40] pb-4">
-            <p className="mono-label text-[#89917A]">Indicative Quotation</p>
-            <h3 className="text-2xl font-light text-[#F4F4F0] mt-1">Booking Summary</h3>
+        <div className="sticky top-24 border border-line bg-raised p-7 space-y-6">
+          <div className="border-b border-line pb-4">
+            <p className="mono-label text-accent">Your quote</p>
+            
           </div>
 
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-[#A7AAA5]">Coverage Zone</span>
-              <span className="font-mono text-[#F4F4F0]">{quote.areaName}</span>
+              <span className="text-muted">Area</span>
+              <span className="font-mono text-ink">{postcode.trim() ? quote.areaName : "Enter postcode"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#A7AAA5]">Bikes</span>
-              <span className="font-mono text-[#F4F4F0]">{bikes.length}</span>
+              <span className="text-muted">Bikes</span>
+              <span className="font-mono text-ink">{bikes.length}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#A7AAA5]">Est. Workshop Time</span>
-              <span className="font-mono text-[#F4F4F0]">~{quote.estimatedDurationMinutes} mins</span>
+              <span className="text-muted">Time</span>
+              <span className="font-mono text-ink">About {quote.estimatedDurationMinutes} min</span>
             </div>
-            <div className="flex justify-between border-t border-[#3A3E40] pt-3">
-              <span className="text-[#A7AAA5]">Service Labour Subtotal</span>
-              <span className="font-mono text-[#F4F4F0]">{formatGBP(quote.subtotalPence)}</span>
+            <div className="flex justify-between border-t border-line pt-3">
+              <span className="text-muted">Labour</span>
+              <span className="font-mono text-ink">{formatGBP(quote.subtotalPence)}</span>
             </div>
+            {quote.callOutPence > 0 && (
+              <div>
+                <div className="flex justify-between">
+                  <span className="text-muted">Call-out</span>
+                  <span className="font-mono text-ink">{formatGBP(quote.callOutPence)}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Free once labour reaches {formatGBP(CALL_OUT_FREE_FROM_PENCE)}. One charge per visit, however many bikes.
+                </p>
+              </div>
+            )}
             <div className="flex justify-between">
-              <span className="text-[#A7AAA5]">Zone Travel Fee</span>
-              <span className="font-mono text-[#F4F4F0]">
+              <span className="text-muted">Travel</span>
+              <span className="font-mono text-ink">
                 {quote.travelFeePence === 0 ? "£0" : formatGBP(quote.travelFeePence)}
               </span>
             </div>
             {quote.travelWaivedReason && (
-              <p className="text-xs text-[#89917A]">{quote.travelWaivedReason}</p>
+              <p className="text-xs text-accent">{quote.travelWaivedReason}</p>
             )}
           </div>
 
           {entitlementSummary && (
-            <div className="border-t border-[#3A3E40] pt-4 space-y-3 text-xs">
+            <div className="border-t border-line pt-4 space-y-3 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#A7AAA5]">Verified Membership</span>
-                <span className="font-mono text-[#89917A]">
+                <span className="text-muted">Care plan</span>
+                <span className="font-mono text-accent">
                   {entitlementSummary.membershipTier.toUpperCase()}
                   {entitlementSummary.labourDiscountPercent > 0
                     ? ` (${entitlementSummary.labourDiscountPercent}% off)`
@@ -693,15 +755,15 @@ export function BookingFlow({
               </div>
               {entitlementSummary.activePlans.length > 0 && (
                 <div>
-                  <label className="block mono-label text-[#A7AAA5] mb-1.5">
-                    Redeem Included Service Plan Visit
+                  <label className="block mono-label text-muted mb-1.5">
+                    Use an included visit
                   </label>
                   <select
                     value={useEntitlementId}
                     onChange={(e) => setUseEntitlementId(e.target.value)}
-                    className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+                    className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
                   >
-                    <option value="">Do not redeem visit</option>
+                    <option value="">Not this time</option>
                     {entitlementSummary.activePlans.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.planName} ({p.remainingVisits} remaining)
@@ -714,15 +776,14 @@ export function BookingFlow({
           )}
 
           {!quote.meetsMinimumBooking && (
-            <div className="border border-[#89917A] bg-[#89917A]/10 p-3 text-xs text-[#F4F4F0]">
-              Minimum booking value for {quote.areaName} is not yet met (shortfall:{" "}
-              {formatGBP(quote.minimumShortfallPence)}). Add an extra or upgrade service tier.
+            <div className="border border-accent bg-accent-fill/10 p-3 text-xs text-ink">
+              The smallest booking we take in {quote.areaName} is {formatGBP(quote.minimumShortfallPence)} more than this. Add an extra or pick a bigger service.
             </div>
           )}
 
-          <div className="border-t border-[#3A3E40] pt-4 flex items-baseline justify-between">
-            <span className="mono-label text-[#F4F4F0]">Indicative Total</span>
-            <span className="text-3xl font-light text-[#F4F4F0]">
+          <div className="border-t border-line pt-4 flex items-baseline justify-between">
+            <span className="mono-label text-ink">Total before parts</span>
+            <span className="font-display text-3xl text-ink">
               {formatGBP(quote.totalPence)}
             </span>
           </div>
@@ -730,14 +791,15 @@ export function BookingFlow({
           <button
             type="submit"
             disabled={submitting || !quote.meetsMinimumBooking}
-            className="w-full bg-[#89917A] py-4 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? "Submitting Request..." : "Request Appointment"}
+            {submitting ? "Sending…" : "Request this visit"}
           </button>
 
-          <p className="text-xs text-[#A7AAA5] leading-relaxed">
-            No payment is collected now. Bookings are only confirmed after dispatch review.
+          <p className="text-sm text-muted">
+            Nothing to pay now. We'll confirm the day and time with you first. Our work is guaranteed for 30 days.
           </p>
+          <p className="text-sm text-muted">{CANCEL_SHORT}</p>
         </div>
       </aside>
     </form>

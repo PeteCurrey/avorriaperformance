@@ -75,58 +75,58 @@ export function AdminPortalClient({
 
   return (
     <div className="space-y-12">
-      <div className="border-b border-[#3A3E40] pb-8">
-        <p className="mono-label text-[#89917A]">Operational Control Centre &amp; Commercial Reporting</p>
-        <h1 className="font-editorial text-4xl text-[#F4F4F0] mt-1">AVORRIA Admin</h1>
+      <div className="border-b border-line pb-8">
+        <p className="mono-label text-accent">Operational Control Centre &amp; Commercial Reporting</p>
+        <h1 className="font-display text-4xl text-ink mt-1">AVORRIA Admin</h1>
       </div>
 
       {/* COMMERCIAL REPORTING — COLLECTED VS PROJECTED */}
       <section className="space-y-4">
-        <h2 className="mono-label text-[#89917A]">
+        <h2 className="mono-label text-accent">
           Commercial Reporting (Collected vs Projected Revenue Separated)
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Total Customers</p>
-            <p className="text-3xl font-light text-[#F4F4F0] mt-2">{metrics.totalCustomers}</p>
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Total Customers</p>
+            <p className="text-3xl font-light text-ink mt-2">{metrics.totalCustomers}</p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Active Registered Bikes</p>
-            <p className="text-3xl font-light text-[#F4F4F0] mt-2">{metrics.activeRegisteredBikes}</p>
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Active Registered Bikes</p>
+            <p className="text-3xl font-light text-ink mt-2">{metrics.activeRegisteredBikes}</p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Collected MRR / ARR</p>
-            <p className="text-2xl font-mono text-[#F4F4F0] mt-2">
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Collected MRR / ARR</p>
+            <p className="text-2xl font-mono text-ink mt-2">
               {formatGBP(metrics.collectedMrrPence)} / {formatGBP(metrics.collectedArrPence)}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Collected Fleet Revenue</p>
-            <p className="text-2xl font-mono text-[#89917A] mt-2">
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Collected Fleet Revenue</p>
+            <p className="text-2xl font-mono text-accent mt-2">
               {formatGBP(metrics.collectedFleetRevenuePence)}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Projected Fleet Contracts</p>
-            <p className="text-2xl font-mono text-[#F4F4F0] mt-2">
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Projected Fleet Contracts</p>
+            <p className="text-2xl font-mono text-ink mt-2">
               {formatGBP(metrics.projectedFleetContractPence)}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Projected Booking Pipeline</p>
-            <p className="text-2xl font-mono text-[#F4F4F0] mt-2">
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Projected Booking Pipeline</p>
+            <p className="text-2xl font-mono text-ink mt-2">
               {formatGBP(metrics.projectedBookingPipelinePence)}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Paid / Free Memberships</p>
-            <p className="text-2xl font-mono text-[#F4F4F0] mt-2">
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Paid / Free Memberships</p>
+            <p className="text-2xl font-mono text-ink mt-2">
               {metrics.activePaidMemberships} / {metrics.freeMemberships}
             </p>
           </div>
-          <div className="border border-[#3A3E40] bg-[#292C2D] p-6">
-            <p className="mono-label text-[#A7AAA5]">Commercial Enquiries</p>
-            <p className="text-3xl font-light text-[#F4F4F0] mt-2">
+          <div className="border border-line bg-raised p-6">
+            <p className="mono-label text-muted">Commercial Enquiries</p>
+            <p className="text-3xl font-light text-ink mt-2">
               {metrics.totalCommercialEnquiries}
             </p>
           </div>
@@ -134,8 +134,8 @@ export function AdminPortalClient({
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-7 space-y-4">
-          <h2 className="mono-label text-[#89917A]">Create &amp; Publish Event</h2>
+        <div className="lg:col-span-6 border border-line bg-raised p-7 space-y-4">
+          <h2 className="mono-label text-accent">Create &amp; Publish Event</h2>
           <form onSubmit={handleCreateEvent} className="space-y-3">
             <input
               type="text"
@@ -143,7 +143,7 @@ export function AdminPortalClient({
               placeholder="Event Title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -151,7 +151,7 @@ export function AdminPortalClient({
                 required
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="border border-line bg-page px-3 py-2.5 text-sm text-ink"
               />
               <input
                 type="text"
@@ -159,7 +159,7 @@ export function AdminPortalClient({
                 placeholder="Location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="border border-line bg-page px-3 py-2.5 text-sm text-ink"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ export function AdminPortalClient({
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
                 placeholder="Capacity"
-                className="border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="border border-line bg-page px-3 py-2.5 text-sm text-ink"
               />
               <input
                 type="number"
@@ -177,15 +177,15 @@ export function AdminPortalClient({
                 value={pricePence}
                 onChange={(e) => setPricePence(Number(e.target.value))}
                 placeholder="Price (pence)"
-                className="border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+                className="border border-line bg-page px-3 py-2.5 text-sm text-ink"
               />
             </div>
-            <label className="flex items-center gap-2 text-xs text-[#F4F4F0]">
+            <label className="flex items-center gap-2 text-xs text-ink">
               <input
                 type="checkbox"
                 checked={memberExclusive}
                 onChange={(e) => setMemberExclusive(e.target.checked)}
-                className="accent-[#89917A]"
+                className="accent-accent"
               />
               Members-Exclusive Event
             </label>
@@ -195,36 +195,36 @@ export function AdminPortalClient({
               placeholder="Event description..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-sm text-[#F4F4F0]"
+              className="w-full border border-line bg-page px-3 py-2.5 text-sm text-ink"
             />
             <button
               type="submit"
-              className="bg-[#89917A] px-6 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
             >
               Publish Event ({events.length} active)
             </button>
-            {msg && <p className="text-xs text-[#89917A]">{msg}</p>}
+            {msg && <p className="text-xs text-accent">{msg}</p>}
           </form>
         </div>
 
-        <div className="lg:col-span-6 border border-[#3A3E40] bg-[#292C2D] p-7 space-y-4">
-          <h2 className="mono-label text-[#89917A]">Security &amp; Operations Audit Log</h2>
+        <div className="lg:col-span-6 border border-line bg-raised p-7 space-y-4">
+          <h2 className="mono-label text-accent">Security &amp; Operations Audit Log</h2>
           <div className="space-y-2 max-h-80 overflow-y-auto text-xs">
             {auditLogs.length === 0 ? (
-              <p className="text-[#A7AAA5]">No audit events recorded yet.</p>
+              <p className="text-muted">No audit events recorded yet.</p>
             ) : (
               auditLogs.map((log) => (
-                <div key={log.id} className="border-b border-[#3A3E40] pb-2 flex justify-between gap-4">
-                  <span className="text-[#F4F4F0]">
-                    <span className="font-mono text-[#89917A]">{log.action}</span> · {log.entityType}:{" "}
+                <div key={log.id} className="border-b border-line pb-2 flex justify-between gap-4">
+                  <span className="text-ink">
+                    <span className="font-mono text-accent">{log.action}</span> · {log.entityType}:{" "}
                     {log.entityId}
                   </span>
-                  <span className="text-[#A7AAA5] shrink-0">{log.actorRole}</span>
+                  <span className="text-muted shrink-0">{log.actorRole}</span>
                 </div>
               ))
             )}
           </div>
-          <div className="pt-3 border-t border-[#3A3E40] text-xs text-[#A7AAA5]">
+          <div className="pt-3 border-t border-line text-xs text-muted">
             Bookings logged: {recentBookings.length} · Commercial enquiries logged:{" "}
             {recentEnquiries.length}
           </div>
