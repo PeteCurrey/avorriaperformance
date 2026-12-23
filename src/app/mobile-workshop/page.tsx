@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoBand, Points, WRAP } from "@/components/content/Blocks";
 import Image from "next/image";
 import Link from "next/link";
 import { PostcodeCheck } from "@/components/booking/PostcodeCheck";
@@ -55,7 +56,7 @@ export default function MobileWorkshopPage() {
               in good light, with the right tool within reach.
             </p>
           </div>
-          <div className="relative aspect-[16/9] overflow-hidden">
+          <div className="rounded-card relative aspect-[16/9] overflow-hidden">
             <Image
               src="/images/van-interior.jpg"
               alt="Inside the van from the rear doors: a bike in the stand, steel worktop, tool wall and drawers"
@@ -74,7 +75,7 @@ export default function MobileWorkshopPage() {
           <div className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2">
             {STATIONS.map((s) => (
               <div key={s.title}>
-                <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="rounded-card relative aspect-[4/3] overflow-hidden">
                   <Image src={s.image} alt={s.alt} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
                 </div>
                 <h3 className="font-display mt-5 text-xl">{s.title}</h3>
@@ -82,6 +83,29 @@ export default function MobileWorkshopPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <PhotoBand id="vanSunrise" title="It arrives ready to work">
+        <p>Open the side door and the stand, lights and tools are already set up. Nothing has to be carried into your house or garage.</p>
+      </PhotoBand>
+
+      <section>
+        <div className={`${WRAP} py-16 lg:py-20`}>
+          <h2 className="font-display mb-8 text-3xl sm:text-4xl">Good reasons to work in a van</h2>
+          <Points
+            items={[
+              { title: "You don't lose the bike", body: "No dropping off, no waiting days and no second trip to collect it." },
+              { title: "You can see the work", body: "Come and look. We'll show you the worn part next to a new one." },
+              { title: "One bike at a time", body: "Your bike is the only one in the stand, so parts and notes don't get mixed up." },
+              { title: "Weather doesn't matter", body: "Rain, wind and dark evenings stay outside." },
+              { title: "It suits big bikes", body: "Cargo bikes and e-bikes are awkward to transport. We come to where they already are." },
+              { title: "It suits several bikes", body: "A family's or a club's bikes can be done in one stop, with one call-out at most." },
+            ]}
+          />
+          <p className="mt-10 max-w-2xl border-l-4 border-livery pl-4 text-lg">
+            Some jobs don't belong in a van. Frame repairs, paint and damper rebuilds go to a specialist, and we say so before you book.
+          </p>
         </div>
       </section>
 
@@ -98,7 +122,7 @@ export default function MobileWorkshopPage() {
               ))}
             </dl>
           </div>
-          <div className="self-start bg-page p-6 sm:p-8">
+          <div className="rounded-card self-start bg-page p-6 sm:p-8">
             <h2 className="font-display mb-5 text-3xl">Bring it to your street</h2>
             <PostcodeCheck />
             <Link href="/book" className="mt-4 inline-block font-semibold underline underline-offset-4">

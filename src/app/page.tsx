@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { Photo } from "@/components/content/Blocks";
+import type { PhotoId } from "@/data/photos";
 import Link from "next/link";
 import { PostcodeCheck } from "@/components/booking/PostcodeCheck";
 import { CarePlans } from "@/components/care/CarePlans";
@@ -6,7 +8,7 @@ import { WorkshopDesk } from "@/components/desk/WorkshopDesk";
 import { SampleRecord } from "@/components/passport/SampleRecord";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SERVICE_AREAS } from "@/data/areas";
-import { CALL_OUT_NOTE, formatGBP, getServiceBySlug } from "@/data/services";
+import { CALL_OUT_NOTE, formatGBP, getServiceBySlug, priceLabel } from "@/data/services";
 import { isClaudeConfigured } from "@/lib/ai/claude";
 import { SITE_URL } from "@/lib/site";
 
@@ -17,6 +19,15 @@ const MENU = [
   { slug: "complete-service", note: "Bearings cleaned and regreased, drivetrain cleaned off the bike" },
   { slug: "performance-overhaul", note: "Stripped, rebuilt and set up for racing or big miles" },
   { slug: "suspension", note: "Fork and shock set-up, with oil and seal servicing available" },
+];
+
+const WORK: Array<{ slug: string; photo: PhotoId }> = [
+  { slug: "brake-bleeding", photo: "brakes" },
+  { slug: "drivetrain", photo: "chain" },
+  { slug: "wheel-and-bearing", photo: "wheel" },
+  { slug: "suspension", photo: "fork" },
+  { slug: "bike-setup", photo: "stem" },
+  { slug: "e-bike", photo: "ebike" },
 ];
 
 const VISIT = [
@@ -80,7 +91,7 @@ export default function HomePage() {
             <p className="mt-3 max-w-sm text-muted">
               Labour prices are fixed. Parts are quoted on the day and only fitted if you agree.
             </p>
-            <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden lg:block">
+            <div className="rounded-card relative mt-8 hidden aspect-[4/3] overflow-hidden lg:block">
               <Image
                 src="/images/service-safety-check.jpg"
                 alt="A mechanic using a torque wrench on a front axle inside the van"
@@ -115,6 +126,29 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section>
+        <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <h2 className="font-display text-3xl sm:text-4xl">Single jobs and specialist work</h2>
+          <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {WORK.map(({ slug, photo }) => {
+              const s = getServiceBySlug(slug)!;
+              return (
+                <li key={slug}>
+                  <Link href={s.routePath} className="group block">
+                    <Photo id={photo} className="aspect-[4/3]" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+                    <span className="mt-4 flex items-baseline justify-between gap-4">
+                      <span className="font-display text-xl underline-offset-4 group-hover:underline">{s.name}</span>
+                      <span className="shrink-0 font-semibold">{priceLabel(s)}</span>
+                    </span>
+                    <span className="mt-1 block text-muted">{s.shortTagline}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
       <section id="desk" className="theme-dark scroll-mt-16 bg-panel">
         <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
           <div className="mb-10 max-w-2xl">
@@ -131,7 +165,7 @@ export default function HomePage() {
       <section>
         <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-            <div className="relative aspect-[3/2] overflow-hidden lg:aspect-auto lg:min-h-[520px]">
+            <div className="rounded-card relative aspect-[3/2] overflow-hidden lg:aspect-auto lg:min-h-[520px]">
               <Image
                 src="/images/van-driveway.jpg"
                 alt="A mechanic working on a mountain bike in a stand beside the van, on a customer's driveway"

@@ -55,7 +55,7 @@ export function CommercialEnquiryForm() {
 
   if (reference) {
     return (
-      <div className="border border-line bg-raised p-6 sm:p-8 space-y-4">
+      <div className="rounded-card border border-line bg-raised p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-7 w-7 items-center justify-center bg-accent-fill text-on-fill">
             <Check className="h-4 w-4" aria-hidden="true" />
@@ -73,7 +73,7 @@ export function CommercialEnquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-line bg-raised p-6 sm:p-8 space-y-6" noValidate>
+    <form onSubmit={handleSubmit} className="rounded-card border border-line bg-raised p-6 sm:p-8 space-y-6" noValidate>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
           <label htmlFor="orgName" className="block mono-label text-ink mb-2">
@@ -211,7 +211,7 @@ export function CommercialEnquiryForm() {
       </div>
 
       {error && (
-        <div role="alert" className="border border-accent bg-accent-fill/15 p-3 text-ink flex items-center gap-2">
+        <div role="alert" className="rounded-card border border-accent bg-accent-fill/15 p-3 text-ink flex items-center gap-2">
           <AlertCircle className="h-4 w-4 text-accent" aria-hidden="true" />
           <span>{error}</span>
         </div>

@@ -266,21 +266,21 @@ export function AccountDashboardClient({
       {/* OVERVIEW */}
       {activeTab === "overview" && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Registered Bikes</p>
             <p className="text-3xl font-light text-ink mt-2">{passports.length}</p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Service Records</p>
             <p className="text-3xl font-light text-ink mt-2">{allServiceRecords.length}</p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Available Entitlements</p>
             <p className="text-3xl font-light text-accent mt-2">
               {entitlementSummary?.totalRemainingVisits ?? 0} visits
             </p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Membership Tier</p>
             <p className="text-xl font-mono text-accent mt-2">
               {membership?.tier ?? "avorria-free"}
@@ -309,7 +309,7 @@ export function AccountDashboardClient({
           </div>
 
           {showAddBike && (
-            <div className="border border-line bg-raised p-7 space-y-6">
+            <div className="rounded-card border border-line bg-raised p-7 space-y-6">
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <span className="mono-label text-accent">
                   Guided Bike Registration · Step {regStep} of 3
@@ -488,7 +488,7 @@ export function AccountDashboardClient({
               )}
 
               {regError && (
-                <div role="alert" className="border border-accent bg-panel p-3 text-xs text-ink">
+                <div role="alert" className="rounded-card border border-accent bg-panel p-3 text-xs text-ink">
                   {regError}
                 </div>
               )}
@@ -528,7 +528,7 @@ export function AccountDashboardClient({
             {passports.map((bike) => (
               <div
                 key={bike.passportId}
-                className="border border-line bg-raised p-7 flex flex-col sm:flex-row gap-6 justify-between"
+                className="rounded-card border border-line bg-raised p-7 flex flex-col sm:flex-row gap-6 justify-between"
               >
                 <div className="space-y-3 flex-1">
                   <div className="flex items-center gap-3">
@@ -581,7 +581,7 @@ export function AccountDashboardClient({
       {/* BOOKINGS */}
       {(activeTab === "overview" || activeTab === "bookings") && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="border border-line bg-raised p-7 space-y-4">
+          <div className="rounded-card border border-line bg-raised p-7 space-y-4">
             <p className="mono-label text-accent">Booking Requests &amp; Invoices</p>
             {bookings.length === 0 ? (
               <p className="text-sm text-muted">No booking requests submitted under {userEmail} yet.</p>
@@ -600,7 +600,7 @@ export function AccountDashboardClient({
             )}
           </div>
 
-          <div className="border border-line bg-raised p-7 space-y-4">
+          <div className="rounded-card border border-line bg-raised p-7 space-y-4">
             <p className="mono-label text-accent">Event Registrations</p>
             {eventRegistrations.length === 0 ? (
               <p className="text-sm text-muted">
@@ -626,14 +626,14 @@ export function AccountDashboardClient({
 
       {/* SERVICE HISTORY */}
       {activeTab === "service-history" && (
-        <section className="border border-line bg-raised p-7 space-y-4">
+        <section className="rounded-card border border-line bg-raised p-7 space-y-4">
           <p className="mono-label text-accent">Verified Service History Across All Bikes</p>
           {allServiceRecords.length === 0 ? (
             <p className="text-sm text-muted">No completed service records yet.</p>
           ) : (
             <div className="space-y-3">
               {allServiceRecords.map((rec) => (
-                <div key={rec.recordId} className="border border-line bg-page p-4 flex justify-between items-center">
+                <div key={rec.recordId} className="rounded-card border border-line bg-page p-4 flex justify-between items-center">
                   <div>
                     <span className="mono-label text-accent">{rec.passportId} · {rec.recordId}</span>
                     <p className="text-sm text-ink">{rec.bikeName} — {rec.serviceName}</p>
@@ -651,10 +651,10 @@ export function AccountDashboardClient({
 
       {/* MAINTENANCE */}
       {activeTab === "maintenance" && (
-        <section className="border border-line bg-raised p-7 space-y-4">
+        <section className="rounded-card border border-line bg-raised p-7 space-y-4">
           <p className="mono-label text-accent">Upcoming &amp; Overdue Maintenance</p>
           {passports.map((p) => (
-            <div key={p.passportId} className="border border-line bg-page p-4 space-y-2">
+            <div key={p.passportId} className="rounded-card border border-line bg-page p-4 space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-ink">{p.make} {p.model} ({p.passportId})</span>
                 <span className="mono-label text-accent">{p.maintenanceStatus}</span>
@@ -667,7 +667,7 @@ export function AccountDashboardClient({
 
       {/* EVENTS */}
       {activeTab === "events" && (
-        <section className="border border-line bg-raised p-7 space-y-4">
+        <section className="rounded-card border border-line bg-raised p-7 space-y-4">
           <div className="flex items-center justify-between">
             <p className="mono-label text-accent">Your Event Registrations</p>
             <Link href="/events" className="mono-label text-ink hover:text-accent">
@@ -691,7 +691,7 @@ export function AccountDashboardClient({
 
       {/* PAYMENTS & INVOICES */}
       {activeTab === "invoices" && (
-        <section className="border border-line bg-raised p-7 space-y-4">
+        <section className="rounded-card border border-line bg-raised p-7 space-y-4">
           <p className="mono-label text-accent">Payments, Invoices &amp; Billing History</p>
           {invoices.length === 0 ? (
             <p className="text-sm text-muted">
@@ -700,7 +700,7 @@ export function AccountDashboardClient({
           ) : (
             <div className="space-y-3">
               {invoices.map((inv) => (
-                <div key={inv.id} className="border border-line bg-page p-4 flex justify-between items-center text-sm">
+                <div key={inv.id} className="rounded-card border border-line bg-page p-4 flex justify-between items-center text-sm">
                   <div>
                     <span className="mono-label text-accent">{inv.id}</span>
                     <p className="text-ink">{inv.productName}</p>
@@ -719,7 +719,7 @@ export function AccountDashboardClient({
 
       {/* SERVICE PLANS */}
       {activeTab === "service-plans" && (
-        <section className="border border-line bg-raised p-7 space-y-5">
+        <section className="rounded-card border border-line bg-raised p-7 space-y-5">
           <div className="flex items-center justify-between">
             <p className="mono-label text-accent">Bike Care Service Plans</p>
             <Link href="/memberships" className="mono-label text-ink hover:text-accent">
@@ -728,7 +728,7 @@ export function AccountDashboardClient({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {SERVICE_PLANS.map((sp) => (
-              <div key={sp.slug} className="border border-line bg-page p-5 space-y-3">
+              <div key={sp.slug} className="rounded-card border border-line bg-page p-5 space-y-3">
                 <div className="flex justify-between">
                   <span className="text-base font-light text-ink">{sp.name}</span>
                   <span className="font-mono text-sm text-accent">
@@ -752,7 +752,7 @@ export function AccountDashboardClient({
       {/* MEMBERSHIP */}
       {(activeTab === "overview" || activeTab === "membership") && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="border border-line bg-raised p-7 space-y-4">
+          <div className="rounded-card border border-line bg-raised p-7 space-y-4">
             <div className="flex items-center justify-between">
               <span className="mono-label text-accent">Membership Status</span>
               <span className="mono-label text-ink">{membership?.tier ?? "avorria-free"}</span>
@@ -779,13 +779,13 @@ export function AccountDashboardClient({
               </button>
             </div>
             {billingMessage && (
-              <p className="text-xs text-accent border border-line bg-page p-3">
+              <p className="rounded-card text-xs text-accent border border-line bg-page p-3">
                 {billingMessage}
               </p>
             )}
           </div>
 
-          <div className="border border-line bg-raised p-7 space-y-4">
+          <div className="rounded-card border border-line bg-raised p-7 space-y-4">
             <div className="flex items-center justify-between">
               <span className="mono-label text-accent">Service Plan Entitlements</span>
               <span className="mono-label text-ink">{servicePlans.length} Active</span>
@@ -813,7 +813,7 @@ export function AccountDashboardClient({
 
       {/* ACCOUNT SETTINGS */}
       {activeTab === "settings" && (
-        <form onSubmit={handleSaveSettings} className="border border-line bg-raised p-7 max-w-xl space-y-4">
+        <form onSubmit={handleSaveSettings} className="rounded-card border border-line bg-raised p-7 max-w-xl space-y-4">
           <p className="mono-label text-accent">Profile &amp; Security Settings</p>
           <div>
             <label className="block mono-label text-muted mb-1.5">Full Name</label>

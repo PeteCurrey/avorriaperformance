@@ -60,7 +60,7 @@ export default async function EventDetailPage({
           <div className="flex flex-wrap items-center gap-3">
             <span className="mono-label text-accent">{evt.category}</span>
             {evt.memberExclusive && (
-              <span className="border border-accent px-2.5 py-0.5 mono-label text-accent">
+              <span className="rounded-card border border-accent px-2.5 py-0.5 mono-label text-accent">
                 Members Exclusive
               </span>
             )}
@@ -84,7 +84,7 @@ export default async function EventDetailPage({
           </div>
 
           {userReg && (
-            <div className="border border-accent bg-panel p-5 space-y-1 text-xs">
+            <div className="rounded-card border border-accent bg-panel p-5 space-y-1 text-xs">
               <p className="mono-label text-accent">Your Registration ({userReg.status})</p>
               {userReg.ticketCode && (
                 <p className="font-mono text-sm text-ink">
@@ -107,7 +107,7 @@ export default async function EventDetailPage({
           </div>
         </div>
 
-        <div className="lg:col-span-6 relative aspect-[16/10] border border-line bg-panel">
+        <div className="rounded-card overflow-hidden lg:col-span-6 relative aspect-[16/10] border border-line bg-panel">
           <Image
             src={evt.imageUrl}
             alt={evt.title}
@@ -119,17 +119,17 @@ export default async function EventDetailPage({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-12 text-sm">
-        <div className="border border-line bg-raised p-6 space-y-2">
+        <div className="rounded-card border border-line bg-raised p-6 space-y-2">
           <p className="mono-label text-accent">Experience &amp; Equipment</p>
           <p className="text-ink">{evt.skillRequirement ?? "Open to riders"}</p>
           <p className="text-xs text-muted">{evt.equipmentRequirement ?? "Standard helmet required for rides"}</p>
         </div>
-        <div className="border border-line bg-raised p-6 space-y-2">
+        <div className="rounded-card border border-line bg-raised p-6 space-y-2">
           <p className="mono-label text-accent">Accessibility &amp; Venue</p>
           <p className="text-ink">{evt.location}</p>
           <p className="text-xs text-muted">{evt.accessibilityNotes ?? "Contact Avorria for venue access details"}</p>
         </div>
-        <div className="border border-line bg-raised p-6 space-y-2">
+        <div className="rounded-card border border-line bg-raised p-6 space-y-2">
           <p className="mono-label text-accent flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Cancellation Policy
           </p>

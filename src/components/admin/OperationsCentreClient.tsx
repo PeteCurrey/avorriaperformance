@@ -150,37 +150,37 @@ export function OperationsCentreClient({
       </div>
 
       {msg && (
-        <div className="border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
+        <div className="rounded-card border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
           {msg}
         </div>
       )}
 
       {/* TODAY'S OPERATIONS & COMMERCIAL KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="border border-line bg-raised p-5">
+        <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Active Jobs</p>
           <p className="text-3xl font-light text-ink mt-2">{jobs.length}</p>
         </div>
-        <div className="border border-line bg-raised p-5">
+        <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">QC Pending</p>
           <p className="text-3xl font-light text-accent mt-2">{qcPending}</p>
         </div>
-        <div className="border border-line bg-raised p-5">
+        <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Safety Exceptions</p>
           <p className="text-3xl font-light text-ink mt-2">{safetyExceptions}</p>
         </div>
-        <div className="border border-line bg-raised p-5">
+        <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Booked Job Value</p>
           <p className="text-2xl font-mono text-ink mt-2">{formatGBP(bookedValue)}</p>
         </div>
-        <div className="border border-line bg-raised p-5">
+        <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Collected Job Revenue</p>
           <p className="text-2xl font-mono text-accent mt-2">{formatGBP(collectedValue)}</p>
         </div>
       </div>
 
       {/* AI OPERATIONS ADVISORY */}
-      <div className="border border-line bg-raised p-6 space-y-2 text-xs">
+      <div className="rounded-card border border-line bg-raised p-6 space-y-2 text-xs">
         <p className="mono-label text-accent">AI Operations Assistant (Advisory Only)</p>
         {aiBriefing.suggestions.map((s) => (
           <p key={s} className="text-ink">· {s}</p>
@@ -195,7 +195,7 @@ export function OperationsCentreClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleSchedule}
-          className="lg:col-span-5 border border-line bg-raised p-6 space-y-4"
+          className="rounded-card lg:col-span-5 border border-line bg-raised p-6 space-y-4"
         >
           <p className="mono-label text-accent">Workshop &amp; Mobile Resource Scheduling</p>
           <select
@@ -257,7 +257,7 @@ export function OperationsCentreClient({
         </form>
 
         {/* JOB QUEUE & QC */}
-        <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
+        <div className="rounded-card lg:col-span-7 border border-line bg-raised p-6 space-y-4">
           <div className="flex items-center justify-between">
             <p className="mono-label text-accent">Unified Engineering Job Queue</p>
             <select
@@ -275,7 +275,7 @@ export function OperationsCentreClient({
           </div>
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {filteredJobs.map((j) => (
-              <div key={j.id} className="border border-line bg-page p-4 space-y-2 text-xs">
+              <div key={j.id} className="rounded-card border border-line bg-page p-4 space-y-2 text-xs">
                 <div className="flex justify-between">
                   <span className="font-mono text-accent">
                     {j.jobReference} · {j.status.toUpperCase()}
@@ -315,7 +315,7 @@ export function OperationsCentreClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleAddSku}
-          className="lg:col-span-5 border border-line bg-raised p-6 space-y-3"
+          className="rounded-card lg:col-span-5 border border-line bg-raised p-6 space-y-3"
         >
           <p className="mono-label text-accent">Register Workshop Inventory SKU</p>
           <div className="grid grid-cols-2 gap-3">
@@ -375,7 +375,7 @@ export function OperationsCentreClient({
           </button>
         </form>
 
-        <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
+        <div className="rounded-card lg:col-span-7 border border-line bg-raised p-6 space-y-4">
           <p className="mono-label text-accent">
             Inventory ({inventory.length} SKUs) &amp; Purchase Requests ({purchaseRequests.length})
           </p>

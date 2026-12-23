@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Photo, Steps, WRAP } from "@/components/content/Blocks";
 import { PageHead } from "@/components/layout/PageHead";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { getCurrentSession } from "@/lib/auth";
@@ -51,6 +52,22 @@ export default async function BookPage({
         entitlementSummary={entitlementSummary}
       />
       </div>
+      <section className="border-t border-line bg-raised">
+        <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-20`}>
+          <Photo id="vanDriveway" className="aspect-[3/2] self-start" />
+          <div>
+            <h2 className="font-display mb-6 text-3xl">What happens next</h2>
+            <Steps
+              items={[
+                { title: "We check the day", body: "We group visits by area, then confirm your day and time by email or phone." },
+                { title: "We come to you", body: "Leave us a parking space. The van has its own power, light and tools." },
+                { title: "You approve any parts", body: "You see the reading and the price first. Nothing is fitted without a yes." },
+                { title: "You get the record", body: "What we measured, what we did and what's due next." },
+              ]}
+            />
+          </div>
+        </div>
+      </section>
     </>
   );
 }

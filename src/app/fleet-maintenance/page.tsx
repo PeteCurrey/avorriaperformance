@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PhotoBand, Points, WRAP } from "@/components/content/Blocks";
+import { SampleSummary } from "@/components/content/SampleSummary";
+import { WearGuide } from "@/components/content/WearGuide";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
@@ -24,8 +27,8 @@ export default function FleetMaintenancePage() {
       </PageHead>
       <section className="border-t border-line bg-raised">
         <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-20">
-          <div className="relative aspect-[4/3] self-start overflow-hidden">
-            <Image src="/images/service-drivetrain.jpg" alt="A mechanic checking chain wear with a gauge inside the van" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          <div className="rounded-card relative aspect-[4/3] self-start overflow-hidden">
+            <Image src="/images/service-ebike.jpg" alt="An electric mountain bike in the stand inside the van" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
           </div>
           <dl>
             {STEPS.map((s) => (
@@ -37,6 +40,34 @@ export default function FleetMaintenancePage() {
           </dl>
         </div>
       </section>
+      <section>
+        <div className={`${WRAP} py-16 lg:py-20`}>
+          <h2 className="font-display text-3xl sm:text-4xl">What wears first</h2>
+          <p className="mb-8 mt-3 max-w-2xl text-lg text-muted">Shared bikes get braked harder, shifted under load and left out in the rain. These three readings tell you most of what you need to know.</p>
+          <WearGuide />
+        </div>
+      </section>
+      <section className="border-t border-line bg-panel">
+        <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-20`}>
+          <div>
+            <h2 className="font-display mb-8 text-3xl sm:text-4xl">Which fleets it suits</h2>
+            <Points
+              columns={2}
+              items={[
+                { title: "Delivery and cargo", body: "High miles and heavy loads. Brakes and chains need looking at often." },
+                { title: "Hire bikes", body: "Quick turnarounds, mixed riders, and no room for a bike that isn't safe." },
+                { title: "Pool bikes", body: "Low miles but long gaps, so tyres, cables and batteries get forgotten." },
+                { title: "Schools and charities", body: "Mixed bikes of mixed ages. We tell you which are worth keeping." },
+              ]}
+            />
+          </div>
+          <SampleSummary />
+        </div>
+      </section>
+      <PhotoBand id="vanTrail" title="Not sure how many are roadworthy?">
+        <p>We can start with one visit to check and tag everything. Then you'll know what you have.</p>
+        <Link href="/business#enquiry" className="btn btn-primary mt-6">Get a fleet price</Link>
+      </PhotoBand>
     </>
   );
 }

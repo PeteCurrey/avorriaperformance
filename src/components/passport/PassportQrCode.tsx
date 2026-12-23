@@ -27,14 +27,14 @@ export function PassportQrCode({ passportId }: { passportId: string }) {
 
   if (!dataUrl) {
     return (
-      <div className="h-32 w-32 border border-line bg-panel flex items-center justify-center mono-label text-muted">
+      <div className="rounded-card h-32 w-32 border border-line bg-panel flex items-center justify-center mono-label text-muted">
         QR
       </div>
     );
   }
 
   return (
-    <div className="inline-flex flex-col items-center gap-2 border border-line bg-invert p-2.5">
+    <div className="rounded-card inline-flex flex-col items-center gap-2 border border-line bg-invert p-2.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={dataUrl}

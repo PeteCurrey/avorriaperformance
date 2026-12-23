@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Photo, PhotoBand, Steps, WRAP } from "@/components/content/Blocks";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
@@ -43,6 +44,42 @@ export default function AboutPage() {
           <Link href="/areas" className="btn btn-outline">See where we go</Link>
         </div>
       </div>
+      <section className="border-t border-line bg-raised">
+        <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:gap-20 lg:py-20`}>
+          <div>
+            <h2 className="font-display text-3xl sm:text-4xl">Why a van?</h2>
+            <p className="mt-4 text-lg text-muted">
+              Most bikes that need work don't get it. Not because people don't care, but because the shop is across town,
+              shut when they finish work, and booked up for a fortnight.
+            </p>
+            <p className="mt-4 text-lg text-muted">
+              So the bike gets ridden on a worn chain, and a small job turns into a big one. Bringing the workshop to the bike
+              takes away the reason to put it off.
+            </p>
+          </div>
+          <Photo id="vanDriveway" className="aspect-[3/2]" />
+        </div>
+      </section>
+      <section>
+        <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-20`}>
+          <Photo id="wheel" className="aspect-[4/3] self-start" />
+          <div>
+            <h2 className="font-display mb-6 text-3xl sm:text-4xl">How we make decisions</h2>
+            <Steps
+              items={[
+                { title: "Smallest job first", body: "If a clean and an adjustment will do it, we don't sell you a new part." },
+                { title: "Show, then ask", body: "You see the reading or the damage before we quote for it." },
+                { title: "Say when it's not for us", body: "Batteries, frame repairs and damper rebuilds need a specialist. We'd rather say so than have a go." },
+                { title: "Come back if it's wrong", body: "Our work is guaranteed for 30 days. Tell us and we'll put it right." },
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+      <PhotoBand id="roadRider" title="We're new, and starting small on purpose">
+        <p>Eight towns and cities first. If you're one of our early customers, tell us what we got right and what we didn't.</p>
+        <Link href="/contact" className="btn btn-primary mt-6">Talk to us</Link>
+      </PhotoBand>
     </>
   );
 }

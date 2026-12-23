@@ -86,45 +86,45 @@ export function AdminPortalClient({
           Commercial Reporting (Collected vs Projected Revenue Separated)
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Total Customers</p>
             <p className="text-3xl font-light text-ink mt-2">{metrics.totalCustomers}</p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Active Registered Bikes</p>
             <p className="text-3xl font-light text-ink mt-2">{metrics.activeRegisteredBikes}</p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Collected MRR / ARR</p>
             <p className="text-2xl font-mono text-ink mt-2">
               {formatGBP(metrics.collectedMrrPence)} / {formatGBP(metrics.collectedArrPence)}
             </p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Collected Fleet Revenue</p>
             <p className="text-2xl font-mono text-accent mt-2">
               {formatGBP(metrics.collectedFleetRevenuePence)}
             </p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Projected Fleet Contracts</p>
             <p className="text-2xl font-mono text-ink mt-2">
               {formatGBP(metrics.projectedFleetContractPence)}
             </p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Projected Booking Pipeline</p>
             <p className="text-2xl font-mono text-ink mt-2">
               {formatGBP(metrics.projectedBookingPipelinePence)}
             </p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Paid / Free Memberships</p>
             <p className="text-2xl font-mono text-ink mt-2">
               {metrics.activePaidMemberships} / {metrics.freeMemberships}
             </p>
           </div>
-          <div className="border border-line bg-raised p-6">
+          <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Commercial Enquiries</p>
             <p className="text-3xl font-light text-ink mt-2">
               {metrics.totalCommercialEnquiries}
@@ -134,7 +134,7 @@ export function AdminPortalClient({
       </section>
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-6 border border-line bg-raised p-7 space-y-4">
+        <div className="rounded-card lg:col-span-6 border border-line bg-raised p-7 space-y-4">
           <h2 className="mono-label text-accent">Create &amp; Publish Event</h2>
           <form onSubmit={handleCreateEvent} className="space-y-3">
             <input
@@ -207,7 +207,7 @@ export function AdminPortalClient({
           </form>
         </div>
 
-        <div className="lg:col-span-6 border border-line bg-raised p-7 space-y-4">
+        <div className="rounded-card lg:col-span-6 border border-line bg-raised p-7 space-y-4">
           <h2 className="mono-label text-accent">Security &amp; Operations Audit Log</h2>
           <div className="space-y-2 max-h-80 overflow-y-auto text-xs">
             {auditLogs.length === 0 ? (
