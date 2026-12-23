@@ -41,14 +41,15 @@ export default function AboutPage() {
         </div>
 
         <div className="space-y-4">
-          <p className="mono-label text-[#A7AAA5]">Engineering Ethos</p>
+          <p className="mono-label text-[#A7AAA5]">Why Avorria · Standards &amp; Trust</p>
           <h2 className="text-2xl font-light text-[#F4F4F0]">
-            Consistency, transparency and documented provenance.
+            Clear pricing, honest scope, and documented work.
           </h2>
           <p className="text-sm text-[#A7AAA5] leading-relaxed">
-            Every bicycle serviced by Avorria receives calibrated torque verification, clean
-            workshop procedures, explicit customer approval for any additional parts, and a
-            structured Digital Bike Passport record.
+            Every bicycle serviced by Avorria receives calibrated torque checks, clean
+            workshop procedures, explicit customer approval before any extra parts are fitted, and a
+            structured Digital Bike Passport record. We operate with full transparency—without
+            inflated claims or hidden workshop charges.
           </p>
         </div>
       </div>

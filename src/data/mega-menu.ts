@@ -54,7 +54,7 @@ export const AVORRIA_MEGA_MENU: MegaMenuCategory[] = [
           {
             label: "Performance Overhaul",
             href: "/services/performance-overhaul",
-            detail: "Flagship bare-frame rebuild & telemetry sign-off",
+            detail: "Flagship bare-frame rebuild & full digital service report",
           },
         ],
       },
@@ -194,7 +194,7 @@ export const AVORRIA_MEGA_MENU: MegaMenuCategory[] = [
       },
     ],
     feature: {
-      eyebrow: "Digital Provenance",
+      eyebrow: "Digital Service Record",
       title: "Every Service Verified & Logged",
       body: "A permanent, QR-linked engineering record for every bicycle — protecting resale value, warranty history, and maintenance intervals.",
       href: "/passport",
@@ -314,7 +314,7 @@ export const AVORRIA_MEGA_MENU: MegaMenuCategory[] = [
     ],
     feature: {
       eyebrow: "Connected Ecosystem",
-      title: "Unified Operations & Telemetry",
+      title: "Unified Operations & Service Records",
       body: "From roadside dispatch to digital Bike Passports and executive financial control — built on one integrated AVORRIA platform.",
       href: "/account",
       cta: "Open Account",

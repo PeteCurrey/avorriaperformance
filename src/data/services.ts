@@ -365,7 +365,7 @@ export const SERVICE_CATALOGUE: ServiceItem[] = [
       "Frame preparation, thread chasing/facing check and bearing seating",
       "Internal routing, hydraulic hose sizing and full bleed",
       "Groupset installation, firmware update and precision indexing",
-      "Torque-verified cockpit and wheelset installation",
+      "Calibrated torque cockpit and wheelset installation",
       "Complete Digital Bike Passport build specification record",
     ],
     serviceExclusions: [

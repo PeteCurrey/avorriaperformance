@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import {
@@ -46,7 +47,9 @@ import { hashPassword } from "@/lib/auth";
 import { MEMBERSHIP_PLANS } from "@/data/memberships";
 import { SERVICE_PLANS } from "@/data/service-plans";
 
-const RUNTIME_DIR = path.join(process.cwd(), "data", "runtime");
+const RUNTIME_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "avorria-runtime")
+  : path.join(process.cwd(), "data", "runtime");
 const DB_FILE = path.join(RUNTIME_DIR, "ecosystem.json");
 
 export interface EcosystemDatabase {
@@ -617,7 +620,11 @@ export async function readEcosystemDb(): Promise<EcosystemDatabase> {
     };
   } catch {
     const seed = buildSeedDatabase();
-    await fs.writeFile(DB_FILE, JSON.stringify(seed, null, 2), "utf8");
+    try {
+      await fs.writeFile(DB_FILE, JSON.stringify(seed, null, 2), "utf8");
+    } catch {
+      // Read-only filesystem fallback: return seeded data without failing SSR
+    }
     return seed;
   }
 }

@@ -14,10 +14,10 @@ import {
 } from "@/components/motion/MotionPrimitives";
 
 const RIDER_PLATFORMS = [
-  { discipline: "Road & Endurance", focus: "Electronic shifting, aero cockpits & hydraulic modulation" },
+  { discipline: "Road & Endurance", focus: "Electronic shifting, integrated cockpits & crisp disc braking" },
   { discipline: "Gravel & All-Road", focus: "Wet-weather drivetrain care, tubeless sealing & bearing protection" },
   { discipline: "Trail & Enduro MTB", focus: "Suspension sag, damping baselines, lower-leg & pivot care" },
-  { discipline: "Time Trial & Aero", focus: "Exact geometry coordinates, waxed chains & zero-drag tolerances" },
+  { discipline: "Time Trial & Aero", focus: "Exact fit coordinates, waxed chains & smooth bearing setup" },
   { discipline: "E-Bike & Utility", focus: "High-torque drivetrain durability & heavy-duty braking systems" },
 ];
 
@@ -221,11 +221,11 @@ export default function HomePage() {
             <div data-reveal className="lg:col-span-6 space-y-6">
               <p className="mono-label text-[#89917A]">02 / The Rider</p>
               <h2 className="font-editorial text-3xl sm:text-5xl leading-[1.06] text-[#F4F4F0]">
-                Engineered for riders who notice every watt and tolerance.
+                Built for riders who care how their bike feels on every ride.
               </h2>
               <p className="text-sm sm:text-base text-[#A7AAA5] leading-relaxed">
                 From Peak District gritstone climbs to fast tarmac loops and technical descents,
-                modern bicycles demand methodical, torque-verified care rather than rushed shop
+                modern bicycles deserve unhurried, thorough mechanical care rather than rushed shop
                 turnarounds.
               </p>
 
@@ -530,9 +530,9 @@ export default function HomePage() {
                 Avorria Care &amp; Digital Bike Passport.
               </h2>
               <p className="text-sm sm:text-base text-[#A7AAA5] leading-relaxed">
-                Every bicycle we work on builds a permanent digital provenance: Build Records,
-                Performance Reports, wear tolerances and preventative interval tracking—paired with
-                optional Avorria Care memberships and AI Bike Doctor triage.
+                Every bicycle we work on receives a permanent Digital Bike Passport: Build Records,
+                service reports, component wear notes and clear maintenance reminders—paired with
+                optional Avorria Care memberships and AI Bike Doctor guidance.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link

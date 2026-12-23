@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import {
@@ -9,7 +10,9 @@ import {
 } from "@/types/domain";
 import { calculateBookingQuote, normalisePostcode } from "@/lib/booking-calculator";
 
-const RUNTIME_DIR = path.join(process.cwd(), "data", "runtime");
+const RUNTIME_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "avorria-runtime")
+  : path.join(process.cwd(), "data", "runtime");
 const BOOKINGS_FILE = path.join(RUNTIME_DIR, "bookings.json");
 const ENQUIRIES_FILE = path.join(RUNTIME_DIR, "enquiries.json");
 

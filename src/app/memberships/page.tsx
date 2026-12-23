@@ -146,7 +146,7 @@ export default function MembershipsPage() {
                 Structured provenance for every bicycle you own.
               </h2>
               <p className="text-sm text-[#A7AAA5]">
-                Sample telemetry below is illustrative. Live records are generated from completed
+                Sample service records below are illustrative. Live records are generated from completed
                 bookings and custom builds inside your Avorria account.
               </p>
             </div>

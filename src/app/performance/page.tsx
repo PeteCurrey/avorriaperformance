@@ -92,7 +92,7 @@ export default function PerformancePage() {
                 data-hero-item
                 className="font-editorial text-4xl sm:text-6xl leading-[1.02] text-[#F4F4F0]"
               >
-                Measurement-led bicycle engineering.
+                Specialist bicycle setup and suspension care.
               </h1>
               <p data-hero-item className="text-base sm:text-lg text-[#A7AAA5] leading-relaxed">
                 The Performance Lab is Avorria’s specialist engineering division—dedicated to
