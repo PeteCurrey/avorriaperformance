@@ -33,7 +33,7 @@ export function ServiceCatalogueClient({ services }: { services: ServiceItem[] }
             type="button"
             aria-pressed={bike === b.id}
             onClick={() => setBike(b.id)}
-            className={`min-h-11 rounded-[3px] border px-4 font-semibold transition-colors ${
+            className={`min-h-11 rounded-[3px] border px-4 transition-colors ${
               bike === b.id ? "border-ink bg-invert text-page" : "border-line bg-raised hover:border-ink"
             }`}
           >

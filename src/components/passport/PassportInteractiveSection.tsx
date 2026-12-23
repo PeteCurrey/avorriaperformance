@@ -136,7 +136,7 @@ export function PassportInteractiveSection({
           <button
             type="button"
             onClick={handleAcceptTransfer}
-            className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert shrink-0"
+            className="bg-accent-fill px-6 py-3 mono-label text-on-fill hover:bg-invert shrink-0"
           >
             Consent &amp; Accept Ownership
           </button>
@@ -231,7 +231,7 @@ export function PassportInteractiveSection({
             />
             <button
               type="submit"
-              className="sm:col-span-3 bg-accent-fill py-2.5 mono-label text-on-fill font-medium hover:bg-invert"
+              className="sm:col-span-3 bg-accent-fill py-2.5 mono-label text-on-fill hover:bg-invert"
             >
               Add Component to Inventory
             </button>
@@ -307,7 +307,7 @@ export function PassportInteractiveSection({
             />
             <button
               type="submit"
-              className="bg-accent-fill py-2 mono-label text-on-fill font-medium hover:bg-invert"
+              className="bg-accent-fill py-2 mono-label text-on-fill hover:bg-invert"
             >
               Add Interval
             </button>

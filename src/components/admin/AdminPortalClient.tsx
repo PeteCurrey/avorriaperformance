@@ -88,11 +88,11 @@ export function AdminPortalClient({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Total Customers</p>
-            <p className="text-3xl font-light text-ink mt-2">{metrics.totalCustomers}</p>
+            <p className="text-3xl text-ink mt-2">{metrics.totalCustomers}</p>
           </div>
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Active Registered Bikes</p>
-            <p className="text-3xl font-light text-ink mt-2">{metrics.activeRegisteredBikes}</p>
+            <p className="text-3xl text-ink mt-2">{metrics.activeRegisteredBikes}</p>
           </div>
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Collected MRR / ARR</p>
@@ -126,7 +126,7 @@ export function AdminPortalClient({
           </div>
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Commercial Enquiries</p>
-            <p className="text-3xl font-light text-ink mt-2">
+            <p className="text-3xl text-ink mt-2">
               {metrics.totalCommercialEnquiries}
             </p>
           </div>
@@ -199,7 +199,7 @@ export function AdminPortalClient({
             />
             <button
               type="submit"
-              className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
+              className="bg-accent-fill px-6 py-3 mono-label text-on-fill hover:bg-invert"
             >
               Publish Event ({events.length} active)
             </button>

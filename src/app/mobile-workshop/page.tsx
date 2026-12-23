@@ -116,7 +116,7 @@ export default function MobileWorkshopPage() {
             <dl className="mt-6">
               {ON_SITE.map((n) => (
                 <div key={n.title} className="border-t border-line py-4">
-                  <dt className="text-lg font-semibold">{n.title}</dt>
+                  <dt className="text-lg">{n.title}</dt>
                   <dd className="text-muted">{n.body}</dd>
                 </div>
               ))}
@@ -125,7 +125,7 @@ export default function MobileWorkshopPage() {
           <div className="rounded-card self-start bg-page p-6 sm:p-8">
             <h2 className="font-display mb-5 text-3xl">Bring it to your street</h2>
             <PostcodeCheck />
-            <Link href="/book" className="mt-4 inline-block font-semibold underline underline-offset-4">
+            <Link href="/book" className="mt-4 inline-block underline underline-offset-4">
               Go straight to booking
             </Link>
           </div>

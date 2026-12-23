@@ -159,15 +159,15 @@ export function OperationsCentreClient({
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Active Jobs</p>
-          <p className="text-3xl font-light text-ink mt-2">{jobs.length}</p>
+          <p className="text-3xl text-ink mt-2">{jobs.length}</p>
         </div>
         <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">QC Pending</p>
-          <p className="text-3xl font-light text-accent mt-2">{qcPending}</p>
+          <p className="text-3xl text-accent mt-2">{qcPending}</p>
         </div>
         <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Safety Exceptions</p>
-          <p className="text-3xl font-light text-ink mt-2">{safetyExceptions}</p>
+          <p className="text-3xl text-ink mt-2">{safetyExceptions}</p>
         </div>
         <div className="rounded-card border border-line bg-raised p-5">
           <p className="mono-label text-muted">Booked Job Value</p>
@@ -250,7 +250,7 @@ export function OperationsCentreClient({
           </div>
           <button
             type="submit"
-            className="w-full bg-accent-fill py-3 mono-label text-on-fill font-medium hover:bg-invert"
+            className="w-full bg-accent-fill py-3 mono-label text-on-fill hover:bg-invert"
           >
             Reserve Engineer &amp; Resource
           </button>
@@ -292,7 +292,7 @@ export function OperationsCentreClient({
                     <button
                       type="button"
                       onClick={() => handleQualityReview(j.id, "approved")}
-                      className="bg-accent-fill px-3 py-1.5 mono-label text-on-fill font-medium"
+                      className="bg-accent-fill px-3 py-1.5 mono-label text-on-fill"
                     >
                       Approve QC
                     </button>
@@ -369,7 +369,7 @@ export function OperationsCentreClient({
           </div>
           <button
             type="submit"
-            className="w-full bg-accent-fill py-2.5 mono-label text-on-fill font-medium"
+            className="w-full bg-accent-fill py-2.5 mono-label text-on-fill"
           >
             Add Inventory SKU
           </button>

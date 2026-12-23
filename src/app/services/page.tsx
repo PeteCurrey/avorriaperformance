@@ -69,13 +69,13 @@ export default function ServicesPage() {
             <table className="w-full min-w-[720px] text-left">
               <thead>
                 <tr className="border-b border-ink align-bottom">
-                  <th scope="col" className="py-3 pr-4 font-semibold">What's done</th>
+                  <th scope="col" className="py-3 pr-4">What's done</th>
                   {LEVELS.map((slug) => {
                     const s = getServiceBySlug(slug)!;
                     return (
-                      <th key={slug} scope="col" className="w-[14%] px-2 py-3 text-center text-[15px] font-semibold leading-snug">
+                      <th key={slug} scope="col" className="w-[14%] px-2 py-3 text-center text-[15px] leading-snug">
                         <Link href={s.routePath} className="underline-offset-4 hover:underline">{s.name}</Link>
-                        <span className="block font-normal text-muted">{priceLabel(s)}</span>
+                        <span className="block text-muted">{priceLabel(s)}</span>
                       </th>
                     );
                   })}
@@ -84,7 +84,7 @@ export default function ServicesPage() {
               <tbody>
                 {COMPARE.map(([label, from]) => (
                   <tr key={label} className="border-b border-line">
-                    <th scope="row" className="py-3 pr-4 font-normal">{label}</th>
+                    <th scope="row" className="py-3 pr-4">{label}</th>
                     {LEVELS.map((slug, i) => (
                       <td key={slug} className="px-2 text-center">
                         {i + 1 >= from ? (

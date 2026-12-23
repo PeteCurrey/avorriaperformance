@@ -19,7 +19,7 @@ export function SampleRecord() {
           {WEAR.map((w) => (
             <li key={w.part}>
               <div className="flex justify-between gap-4 text-[15px]">
-                <span className="font-semibold">{w.part}</span>
+                <span>{w.part}</span>
                 <span className="font-mono">{w.reading}</span>
               </div>
               <div className="mt-1.5 h-2 bg-panel" aria-hidden="true">
@@ -31,7 +31,7 @@ export function SampleRecord() {
         </ul>
       </div>
       <figcaption className="border-t border-line px-6 py-5">
-        <p className="font-semibold">Next: chain and rear pads</p>
+        <p>Next: chain and rear pads</p>
         <p className="text-[15px] text-muted">
           Changing the chain now protects a cassette that costs several times more.
         </p>

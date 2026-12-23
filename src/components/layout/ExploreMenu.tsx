@@ -20,7 +20,7 @@ function SectionLinks({ section, pathname, onNavigate }: { section: MegaMenuSect
         href={section.lead.href}
         onClick={onNavigate}
         aria-current={pathname === section.lead.href ? "page" : undefined}
-        className="group inline-flex items-center gap-3 py-1 text-lg font-semibold text-accent hover:text-ink lg:text-xl"
+        className="group inline-flex items-center gap-3 py-1 text-lg text-accent hover:text-ink lg:text-xl"
       >
         {section.lead.label}
         <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
@@ -34,8 +34,8 @@ function SectionLinks({ section, pathname, onNavigate }: { section: MegaMenuSect
               aria-current={pathname === link.href ? "page" : undefined}
               className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 py-3 aria-[current=page]:text-accent"
             >
-              <span className="font-semibold underline-offset-4 group-hover:underline">{link.label}</span>
-              {link.price && <span className="text-[15px] font-semibold">{link.price}</span>}
+              <span className="underline-offset-4 group-hover:underline">{link.label}</span>
+              {link.price && <span className="text-[15px]">{link.price}</span>}
               <span className="col-span-2 text-[15px] text-muted">{link.detail}</span>
             </Link>
           </li>
@@ -154,7 +154,7 @@ export function ExploreMenu({ open, pathname, sections, onNavigate }: ExploreMen
             />
           ))}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-panel to-transparent px-6 pb-6 pt-28">
-            <figcaption className="text-lg font-medium">{active.image.caption}</figcaption>
+            <figcaption className="text-lg">{active.image.caption}</figcaption>
           </div>
         </figure>
       </nav>

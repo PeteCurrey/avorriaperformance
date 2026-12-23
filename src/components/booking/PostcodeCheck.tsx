@@ -48,7 +48,7 @@ export function PostcodeCheck() {
               ? "There's no travel charge."
               : `Travel is ${formatGBP(result.travelFeePence)}.`}{" "}
             {CALL_OUT_NOTE}{" "}
-            <Link href={`/book?postcode=${encodeURIComponent(postcode.trim())}`} className="font-semibold underline underline-offset-4">
+            <Link href={`/book?postcode=${encodeURIComponent(postcode.trim())}`} className="underline underline-offset-4">
               Choose a date
             </Link>
           </p>
@@ -59,7 +59,7 @@ export function PostcodeCheck() {
         {result && !result.area && isUkPostcode && (
           <p>
             We're not in your area yet.{" "}
-            <Link href="/areas" className="font-semibold underline underline-offset-4">
+            <Link href="/areas" className="underline underline-offset-4">
               See where we go
             </Link>
           </p>

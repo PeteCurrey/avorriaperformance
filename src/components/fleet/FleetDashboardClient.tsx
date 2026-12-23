@@ -304,7 +304,7 @@ export function FleetDashboardClient({
         <button
           type="button"
           onClick={downloadCsv}
-          className="inline-flex items-center gap-2 bg-accent-fill px-5 py-3 mono-label text-on-fill font-medium hover:bg-invert"
+          className="inline-flex items-center gap-2 bg-accent-fill px-5 py-3 mono-label text-on-fill hover:bg-invert"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" /> Export Fleet CSV
         </button>
@@ -319,7 +319,7 @@ export function FleetDashboardClient({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 mono-label border transition-colors ${
               tab === t.id
-                ? "border-accent bg-accent-fill text-on-fill font-medium"
+                ? "border-accent bg-accent-fill text-on-fill "
                 : "border-line bg-raised text-muted hover:text-ink"
             }`}
           >
@@ -340,17 +340,17 @@ export function FleetDashboardClient({
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Total Fleet Assets</p>
-              <p className="text-3xl font-light text-ink mt-2">{bikes.length}</p>
+              <p className="text-3xl text-ink mt-2">{bikes.length}</p>
             </div>
             <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Bikes Requiring Attention</p>
-              <p className="text-3xl font-light text-accent mt-2">
+              <p className="text-3xl text-accent mt-2">
                 {bikes.filter((b) => b.maintenanceStatus !== "optimal").length}
               </p>
             </div>
             <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Open Service Requests</p>
-              <p className="text-3xl font-light text-ink mt-2">{requests.length}</p>
+              <p className="text-3xl text-ink mt-2">{requests.length}</p>
             </div>
             <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Collected Spend / Contract</p>
@@ -367,7 +367,7 @@ export function FleetDashboardClient({
                 <button
                   type="button"
                   onClick={handleRunFleetAi}
-                  className="bg-accent-fill px-4 py-2 mono-label text-on-fill font-medium hover:bg-invert"
+                  className="bg-accent-fill px-4 py-2 mono-label text-on-fill hover:bg-invert"
                 >
                   Generate Fleet Briefing
                 </button>
@@ -434,7 +434,7 @@ export function FleetDashboardClient({
                   <span className="mono-label text-accent">
                     {b.fleetAssetCode ?? b.passportId} · {(b.fleetStatus ?? "active").toUpperCase()}
                   </span>
-                  <h3 className="text-xl font-light text-ink">
+                  <h3 className="text-xl text-ink">
                     {b.year} {b.make} {b.model}
                   </h3>
                   <p className="text-xs text-muted">
@@ -474,7 +474,7 @@ export function FleetDashboardClient({
               <button
                 type="button"
                 onClick={handleCsvCommit}
-                className="bg-accent-fill px-5 py-2 mono-label text-on-fill font-medium hover:bg-invert"
+                className="bg-accent-fill px-5 py-2 mono-label text-on-fill hover:bg-invert"
               >
                 Commit Import &amp; Generate Passports
               </button>
@@ -541,7 +541,7 @@ export function FleetDashboardClient({
               />
               <button
                 type="submit"
-                className="w-full bg-accent-fill py-3 mono-label text-on-fill font-medium hover:bg-invert"
+                className="w-full bg-accent-fill py-3 mono-label text-on-fill hover:bg-invert"
               >
                 Log Defect
               </button>
@@ -631,7 +631,7 @@ export function FleetDashboardClient({
             </label>
             <button
               type="submit"
-              className="w-full bg-accent-fill py-3 mono-label text-on-fill font-medium hover:bg-invert"
+              className="w-full bg-accent-fill py-3 mono-label text-on-fill hover:bg-invert"
             >
               Submit Service Request
             </button>
@@ -661,7 +661,7 @@ export function FleetDashboardClient({
             {locations.map((loc) => (
               <div key={loc.id} className="rounded-card border border-line bg-raised p-6 space-y-1">
                 <span className="mono-label text-accent">{loc.postcode}</span>
-                <h3 className="text-xl font-light text-ink">{loc.name}</h3>
+                <h3 className="text-xl text-ink">{loc.name}</h3>
                 <p className="text-xs text-muted">{loc.address}</p>
                 <p className="text-xs text-ink pt-1">
                   Assigned Bikes: {bikes.filter((b) => b.fleetLocationId === loc.id).length}
@@ -701,7 +701,7 @@ export function FleetDashboardClient({
               />
               <button
                 type="submit"
-                className="w-full bg-accent-fill py-2.5 mono-label text-on-fill font-medium"
+                className="w-full bg-accent-fill py-2.5 mono-label text-on-fill"
               >
                 Add Location
               </button>
@@ -756,7 +756,7 @@ export function FleetDashboardClient({
                 </span>
                 <span className="mono-label text-ink">{c.status.toUpperCase()}</span>
               </div>
-              <p className="text-2xl font-light text-ink">
+              <p className="text-2xl text-ink">
                 {formatGBP(c.agreedPricePence)} / {c.billingFrequency} ({c.contractedBikeQuantity} bikes)
               </p>
               <p className="text-xs text-muted">
@@ -842,7 +842,7 @@ export function FleetDashboardClient({
             </select>
             <button
               type="submit"
-              className="w-full bg-accent-fill py-2.5 mono-label text-on-fill font-medium"
+              className="w-full bg-accent-fill py-2.5 mono-label text-on-fill"
             >
               Add User
             </button>

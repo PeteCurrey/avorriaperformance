@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Work_Sans } from "next/font/google";
 import "./globals.css";
 import { MEGA_MENU } from "@/data/mega-menu";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SITE_URL } from "@/lib/site";
 
-const archivo = Archivo({
+const workSans = Work_Sans({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  weight: ["200", "300"],
+  variable: "--font-work-sans",
   display: "swap",
 });
 
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" className={archivo.variable}>
+    <html lang="en-GB" className={workSans.variable}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"

@@ -45,7 +45,7 @@ export default function BusinessPage() {
               <Photo id={w.photo} className="aspect-[16/9]" />
               <h3 className="font-display mt-5 text-2xl">{w.title}</h3>
               <p className="mt-2 max-w-lg text-lg text-muted">{w.body}</p>
-              {w.href && <Link href={w.href} className="mt-3 inline-block font-semibold underline underline-offset-4">How it works</Link>}
+              {w.href && <Link href={w.href} className="mt-3 inline-block underline underline-offset-4">How it works</Link>}
             </li>
           ))}
         </ul>

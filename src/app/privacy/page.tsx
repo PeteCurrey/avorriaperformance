@@ -40,7 +40,7 @@ export default function PrivacyPage() {
       <h1 className="font-display text-4xl sm:text-5xl">Privacy</h1>
       {SECTIONS.map((s) => (
         <section key={s.h} className="mt-8">
-          <h2 className="text-xl font-semibold">{s.h}</h2>
+          <h2 className="text-2xl">{s.h}</h2>
           <p className="mt-2 text-muted">{s.p}</p>
         </section>
       ))}

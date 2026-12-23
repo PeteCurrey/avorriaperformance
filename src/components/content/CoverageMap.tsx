@@ -37,7 +37,7 @@ export function CoverageMap({ current }: { current?: string }) {
             <Link key={a.slug} href={`/areas/${a.slug}`} aria-label={`${a.name}, ${free ? "no travel charge" : `${formatGBP(a.travelFeePence)} travel`}`} aria-current={on ? "page" : undefined} className="group">
               <circle cx={x} cy={y} r="34" fill="var(--color-livery)" opacity={on ? 0.5 : 0.16} className="transition-opacity group-hover:opacity-50" />
               <circle cx={x} cy={y} r={on ? 8 : 6} fill={free ? "var(--accent)" : "var(--panel)"} stroke="var(--accent)" strokeWidth="2.5" />
-              <text x={x + (spot.left ? -16 : 16)} y={y + 1} textAnchor={spot.left ? "end" : "start"} fill="var(--ink)" fontSize="18" fontWeight="600" className="group-hover:underline">{a.name}</text>
+              <text x={x + (spot.left ? -16 : 16)} y={y + 1} textAnchor={spot.left ? "end" : "start"} fill="var(--ink)" fontSize="18" className="group-hover:underline">{a.name}</text>
               <text x={x + (spot.left ? -16 : 16)} y={y + 20} textAnchor={spot.left ? "end" : "start"} fill="var(--muted)" fontSize="14">{free ? "Free travel" : `${formatGBP(a.travelFeePence)} travel`}</text>
             </Link>
           );

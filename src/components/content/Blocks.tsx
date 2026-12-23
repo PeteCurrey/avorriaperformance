@@ -53,7 +53,7 @@ export function Steps({ items }: { items: Item[] }) {
         <li key={x.title} className="grid grid-cols-[2.25rem_1fr] border-t border-line py-5">
           <span className="font-display text-xl text-accent" aria-hidden="true">{i + 1}</span>
           <div>
-            <h3 className="text-lg font-semibold">{x.title}</h3>
+            <h3 className="text-xl">{x.title}</h3>
             <p className="mt-1 text-muted">{x.body}</p>
           </div>
         </li>
@@ -67,7 +67,7 @@ export function QuestionList({ items }: { items: Array<{ q: string; a: string }>
     <dl>
       {items.map((x) => (
         <div key={x.q} className="border-t border-line py-5">
-          <dt className="text-lg font-semibold">{x.q}</dt>
+          <dt className="text-lg">{x.q}</dt>
           <dd className="mt-1 text-muted">{x.a}</dd>
         </div>
       ))}
