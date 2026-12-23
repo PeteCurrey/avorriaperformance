@@ -51,7 +51,7 @@ export default function WorkplacePage() {
         <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-20`}>
           <div>
             <h2 className="font-display text-3xl sm:text-4xl">How a day could run</h2>
-            <p className="mt-3 text-lg text-muted">One technician can do about ten checks in a full day, or seven Essential Services.</p>
+            <p className="mt-3 text-lg text-muted">As a guide, one technician can do about eight checks in a full day, or six Essential Services. It depends on what we find.</p>
             <dl className="mt-6">
               {DAY.map(([time, what]) => (
                 <div key={time} className="grid grid-cols-[5rem_1fr] border-t border-line py-4">
