@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { clientIp } from "@/lib/client-ip";
 import { saveIntake } from "@/lib/intake";
+import { notifyMessage } from "@/lib/notify";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
   const reference = `AV-MSG-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
   try {
     await saveIntake("enquiry", reference, { source: "contact", ...parsed.data });
+    await notifyMessage(reference, parsed.data);
     return NextResponse.json({ reference }, { status: 201 });
   } catch {
     return NextResponse.json(

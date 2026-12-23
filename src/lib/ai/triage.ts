@@ -91,7 +91,7 @@ const RULES: Array<{ match: RegExp; slug: string; causes: TriageResult["causes"]
   },
   {
     match: /creak|knock|grind|bearing|bottom bracket|headset|pedal/i,
-    slug: "complete-service",
+    slug: "essential-check",
     causes: [
       { cause: "Dry or worn bottom bracket or headset bearings", check: "Note whether it happens only when pedalling, or when coasting too." },
       { cause: "A dry or loose contact point, such as seatpost, bolts or pedals", check: "Stand up on the pedals. If the noise stops, look at the saddle and seatpost." },
@@ -129,7 +129,11 @@ export function triageByRules(input: TriageInput): TriageResult {
     bookable: true,
     service: serviceFor(
       unsafe && !rule ? "essential-check" : (rule?.slug ?? "essential-check"),
-      rule ? "Covers the most likely causes above." : "A full safety check that will find the fault.",
+      rule?.slug === "essential-check"
+        ? "We find the cause first, then quote for the smallest job that fixes it."
+        : rule
+          ? "Covers the most likely causes above."
+          : "A full safety check that will find the fault.",
     ),
   };
 }

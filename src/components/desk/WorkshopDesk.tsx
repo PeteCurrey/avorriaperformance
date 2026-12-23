@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, X } from "lucide-react";
-import { formatGBP } from "@/data/services";
+import { CALL_OUT_FREE_FROM_PENCE, CALL_OUT_NOTE, formatGBP } from "@/data/services";
 import type { TriageResult } from "@/lib/ai/triage";
 import { saveDeskNote } from "@/lib/desk-note";
 
@@ -202,7 +202,8 @@ export function WorkshopDesk({ aiEnabled }: { aiEnabled: boolean }) {
                 <p className="font-display text-xl">{formatGBP(result.service.pricePence)}</p>
               </div>
               <p className="mt-1 text-muted">
-                {result.service.reason} About {result.service.minutes} minutes, parts extra.
+                {result.service.reason} About {result.service.minutes} minutes, parts extra.{" "}
+                {result.service.pricePence < CALL_OUT_FREE_FROM_PENCE && CALL_OUT_NOTE}
               </p>
               <button type="button" onClick={() => book(result)} className="btn btn-primary mt-4">
                 Book this visit

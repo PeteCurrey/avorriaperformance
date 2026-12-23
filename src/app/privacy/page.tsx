@@ -22,7 +22,7 @@ const SECTIONS = [
   },
   {
     h: "Who else handles it",
-    p: "Our website is hosted by Vercel and booking details are stored with Supabase. They process data on our behalf.",
+    p: "Our website is hosted by Vercel, booking details are stored with Supabase and our emails are sent by Resend. They process data on our behalf.",
   },
   {
     h: "How long we keep it",

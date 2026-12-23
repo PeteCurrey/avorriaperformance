@@ -34,7 +34,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     labourDiscountPercent: 10,
     includedAnnualChecks: 0,
     features: [
-      "No travel charge anywhere we cover",
+      "No call-out or travel charge anywhere we cover",
       "10% off any other labour",
       "Booked ahead of non-members",
       "We suggest the date for each visit, so you don't have to remember",
@@ -54,7 +54,7 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     labourDiscountPercent: 15,
     includedAnnualChecks: 1,
     features: [
-      "No travel charge anywhere we cover",
+      "No call-out or travel charge anywhere we cover",
       "15% off any other labour, including suspension",
       "First call on new slots",
       "Pre-event check timed around your calendar",

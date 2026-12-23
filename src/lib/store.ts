@@ -21,6 +21,7 @@ export async function createBookingRecord(
     zone: quote.zone,
     areaName: quote.areaName,
     estimatedSubtotalPence: quote.subtotalPence,
+    callOutPence: quote.callOutPence,
     travelFeePence: quote.travelFeePence,
     estimatedTotalPence: quote.totalPence,
     estimatedDurationMinutes: quote.estimatedDurationMinutes,

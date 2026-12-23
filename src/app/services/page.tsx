@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { ServiceCatalogueClient } from "@/components/services/ServiceCatalogueClient";
-import { getPublishedServices } from "@/data/services";
+import { CALL_OUT_NOTE, getPublishedServices } from "@/data/services";
 
 export const metadata: Metadata = {
   title: "Services and prices",
   description:
-    "Every Avorria Performance service with its labour price, from a £39 check to a full overhaul, suspension, bike fit, builds and e-bikes.",
+    "Every Avorria Performance service with its labour price, from a £40 check to a full overhaul, suspension, bike fit, builds and e-bikes.",
   alternates: { canonical: "/services" },
 };
 
@@ -16,7 +16,7 @@ export default function ServicesPage() {
     <>
       <PageHead
         title="Every service, with its price"
-        intro="These are labour prices. If the bike needs parts, we show you the cost first and only fit them if you agree."
+        intro={`These are labour prices. ${CALL_OUT_NOTE} If the bike needs parts, we show you the cost first and only fit them if you agree.`}
       />
       <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
         <ServiceCatalogueClient services={getPublishedServices()} />

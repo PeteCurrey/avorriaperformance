@@ -3,12 +3,8 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { getAsset } from "@/data/assets";
-import { formatGBP } from "@/data/services";
+import { CALL_OUT_FREE_FROM_PENCE, CALL_OUT_NOTE, formatGBP, priceLabel } from "@/data/services";
 import type { ServiceItem } from "@/types/domain";
-
-export function priceLabel(s: ServiceItem) {
-  return `${s.priceType === "from" ? "From " : ""}${formatGBP(s.pricePence)}`;
-}
 
 export function ServiceDetail({
   service,
@@ -19,6 +15,8 @@ export function ServiceDetail({
   parent: { label: string; href: string };
   related: ServiceItem[];
 }) {
+  const byJob = service.pricePence === 0;
+  const sections = [...new Set(service.optionalExtras.map((x) => x.section))];
   const asset = getAsset(service.imageAssetId);
 
   return (
@@ -30,17 +28,44 @@ export function ServiceDetail({
           <p className="mt-5 max-w-lg text-lg text-muted">{service.description}</p>
           <p className="mt-8 flex items-baseline gap-3">
             <span className="font-display text-4xl">{priceLabel(service)}</span>
-            <span className="text-muted">labour, about {service.estimatedDurationMinutes} minutes</span>
+            {service.estimatedDurationMinutes > 0 && (
+              <span className="text-muted">labour, about {service.estimatedDurationMinutes} minutes</span>
+            )}
           </p>
           <Link href={`/book?service=${service.slug}`} className="btn btn-primary mt-6">
             Book this service
           </Link>
-          <p className="mt-4 text-sm text-muted">Parts are extra. We show you the price and only fit them if you agree.</p>
+          <p className="mt-4 text-sm text-muted">Parts are extra. We show you the price and only fit them if you agree.
+            {service.pricePence < CALL_OUT_FREE_FROM_PENCE && ` ${CALL_OUT_NOTE}`}
+          </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden">
           <Image src={asset.src} alt={asset.alt} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
         </div>
       </section>
+
+      {byJob && (
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-[1360px] gap-x-16 gap-y-12 px-5 py-14 sm:px-8 md:grid-cols-2 lg:px-12 lg:py-20">
+            {sections.map((section) => (
+              <div key={section}>
+                <h2 className="font-display text-2xl">{section}</h2>
+                <ul className="mt-5">
+                  {service.optionalExtras.filter((x) => x.section === section).map((x) => (
+                    <li key={x.id} className="flex justify-between gap-4 border-t border-line py-3">
+                      <span>
+                        {x.name}
+                        {x.description && <span className="block text-sm text-muted">{x.description}</span>}
+                      </span>
+                      <span className="shrink-0 font-semibold">{formatGBP(x.pricePence)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="border-t border-line bg-raised">
         <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.3fr_1fr] lg:gap-20 lg:px-12 lg:py-20">
@@ -56,7 +81,7 @@ export function ServiceDetail({
             </ul>
           </div>
           <div className="space-y-12">
-            {service.optionalExtras.length > 0 && (
+            {service.optionalExtras.length > 0 && !byJob && (
               <div>
                 <h2 className="font-display text-2xl">Add to it</h2>
                 <ul className="mt-5">

@@ -32,7 +32,9 @@ export default async function ServiceDetailPage({ params }: Props) {
           name: service.name,
           description: service.description,
           provider: { "@type": "LocalBusiness", name: "Avorria Performance" },
-          offers: { "@type": "Offer", price: (service.pricePence / 100).toFixed(2), priceCurrency: "GBP" },
+          ...(service.pricePence > 0 && {
+            offers: { "@type": "Offer", price: (service.pricePence / 100).toFixed(2), priceCurrency: "GBP" },
+          }),
         }}
       />
       <ServiceDetail

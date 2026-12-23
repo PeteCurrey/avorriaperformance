@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { saveIntake } from "@/lib/intake";
+import { notifyCareInterest } from "@/lib/notify";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/client-ip";
 import { ukPostcodeRegex } from "@/lib/validation";
@@ -25,6 +26,7 @@ export async function POST(request: NextRequest) {
   const reference = `AV-CARE-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
   try {
     await saveIntake("care_interest", reference, parsed.data);
+    await notifyCareInterest(reference, parsed.data);
     return NextResponse.json({ reference }, { status: 201 });
   } catch {
     return NextResponse.json(

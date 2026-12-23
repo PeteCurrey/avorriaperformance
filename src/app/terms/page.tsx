@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CALL_OUT_NOTE } from "@/data/services";
 import { PageHead } from "@/components/layout/PageHead";
 
 export const metadata: Metadata = {
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   { title: "Booking", body: "You send a request with a preferred day. The visit is booked once we confirm the day and time with you. Some areas have a travel charge or a smallest booking, shown before you send the request." },
-  { title: "Changing or cancelling", body: "Change or cancel for free with at least 24 hours' notice. If you cancel later than that, or aren't there when we arrive, we may charge a call-out fee." },
+  { title: "Call-out charge", body: `${CALL_OUT_NOTE} It's one charge per visit, however many bikes, and it's in the total you see before you send the request. Any travel charge for your area is separate.` },
+  { title: "Changing or cancelling", body: "Change or cancel for free with at least 24 hours' notice. If you cancel later than that, or aren't there when we arrive, we may charge a cancellation fee." },
   { title: "Payment", body: "We don't take payment or a deposit when you book online. If a custom build or a special parts order needs a deposit, we'll tell you the amount and terms before you pay." },
   { title: "Parts and extra work", body: "We tell you the price of any part or extra work first, and only go ahead if you agree." },
   { title: "Our guarantee", body: "We guarantee our work for 30 days. That doesn't cover normal wear, crash damage, misuse or work done by someone else. Parts carry their maker's warranty. None of this affects your legal rights." },

@@ -1,7 +1,9 @@
 import crypto from "crypto";
 import { z } from "zod/v4";
 import { askClaude, isClaudeConfigured } from "@/lib/ai/claude";
-import { getPublishedServices } from "@/data/services";
+import { formatGBP, getPublishedServices, getServiceBySlug } from "@/data/services";
+
+const priceOf = (slug: string) => formatGBP(getServiceBySlug(slug)!.pricePence);
 import { AiAssistantType, AiDiagnosticResult } from "@/types/domain";
 import { AuthorisedAiContext } from "@/lib/ai/context-retriever";
 
@@ -97,7 +99,7 @@ export class DeterministicGroundedProvider implements AiProvider {
           aiEstimatesAndCauses: ["Rider weight required to estimate baseline sag targets."],
           possibleCauses: ["Rider weight not supplied"],
           recommendedNextSteps: [
-            "Enter rider weight in kg and terrain/style, or book an Avorria Suspension Setup (£49)",
+            `Enter rider weight in kg and terrain/style, or book an Avorria Suspension Setup (${priceOf("suspension")})`,
           ],
           recommendedServiceSlug: "suspension",
           escalateToTechnician: true,
@@ -126,7 +128,7 @@ export class DeterministicGroundedProvider implements AiProvider {
         ],
         recommendedNextSteps: [
           `Measure static sag in full kit (${forkSagPct} F / ${shockSagPct} R)`,
-          "Book an Avorria Suspension Setup (£49) or Lower-Leg Service (£89) to record verified settings to your Passport",
+          `Book an Avorria Suspension Setup (${priceOf("suspension")}) or a fork or shock service to record verified settings to your Passport`,
         ],
         recommendedServiceSlug: "suspension",
         safetyWarning:
@@ -157,7 +159,7 @@ export class DeterministicGroundedProvider implements AiProvider {
         compatibilityNote: "Compatibility unverified — technician confirmation required",
         recommendedNextSteps: [
           "Share the exact part numbers you are considering",
-          "Request an Avorria Custom Build (£249) or workshop compatibility check before ordering",
+          `Request an Avorria Custom Build (from ${priceOf("custom-builds")}) or workshop compatibility check before ordering`,
         ],
         recommendedServiceSlug: "custom-builds",
         escalateToTechnician: true,
@@ -185,7 +187,7 @@ export class DeterministicGroundedProvider implements AiProvider {
           "Time-based or mileage-based wear progression",
         ],
         recommendedNextSteps: [
-          ...(bike?.recommendedActions ?? ["Book an Essential Service (£79) or Complete Service (£129)"]),
+          ...(bike?.recommendedActions ?? [`Book an Essential Service (${priceOf("essential-service")}) or Complete Service (${priceOf("complete-service")})`]),
           "Confirm any parts replacement with your Avorria technician prior to fitting",
         ],
         recommendedServiceSlug:

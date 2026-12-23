@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { lookupPostcodeArea, type PostcodeLookupResult } from "@/lib/booking-calculator";
-import { formatGBP } from "@/data/services";
+import { CALL_OUT_NOTE, formatGBP } from "@/data/services";
 
 export function PostcodeCheck() {
   const [postcode, setPostcode] = useState("");
@@ -47,6 +47,7 @@ export function PostcodeCheck() {
             {result.travelFeePence === 0
               ? "There's no travel charge."
               : `Travel is ${formatGBP(result.travelFeePence)}.`}{" "}
+            {CALL_OUT_NOTE}{" "}
             <Link href={`/book?postcode=${encodeURIComponent(postcode.trim())}`} className="font-semibold underline underline-offset-4">
               Choose a date
             </Link>

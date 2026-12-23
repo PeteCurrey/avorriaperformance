@@ -81,8 +81,8 @@ describe("Directive 004 — Memberships, Service Plans, Entitlements & Stripe Li
       postcode: "S10 3AB",
       bikes: [{ bicycleType: "road", serviceSlug: "complete-service", extraIds: [] }],
     });
-    expect(discounted.memberDiscountPence).toBe(Math.round((12900 * 10) / 100));
-    expect(discounted.finalTotalPence).toBe(12900 - discounted.memberDiscountPence);
+    expect(discounted.memberDiscountPence).toBe(Math.round((17100 * 10) / 100));
+    expect(discounted.finalTotalPence).toBe(17100 - discounted.memberDiscountPence);
 
     // 4. Failed payment revokes verified benefit status
     const failEvent = JSON.stringify({
@@ -198,7 +198,7 @@ describe("Directive 004 — Memberships, Service Plans, Entitlements & Stripe Li
       bikes: [{ bicycleType: "road", serviceSlug: "essential-service", extraIds: [] }],
       useEntitlementId: ent!.id,
     });
-    expect(pricing.entitlementCreditPence).toBe(7900);
+    expect(pricing.entitlementCreditPence).toBe(5600);
     expect(pricing.finalTotalPence).toBe(0);
 
     // Admin config check preserves existing contract price

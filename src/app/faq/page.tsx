@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CALL_OUT_NOTE } from "@/data/services";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 const FAQS = [
   { q: "How does a visit work?", a: "We park, you hand over the bike, and we work on it in the van. Before we leave, we show you what we found and save it to the bike's Passport." },
   { q: "Are parts included?", a: "No. The price covers labour, plus grease, oil and cleaning. If something needs replacing, we show you the reading and the price, and only fit it if you agree." },
+  { q: "Is there a call-out charge?", a: `${CALL_OUT_NOTE} It's one charge per visit, so booking two bikes together often avoids it. Some areas also have a travel charge. Your quote shows both before you book.` },
   { q: "Do I have to be there?", a: "At the start and end, yes, and reachable in between in case we need a yes on a part." },
   { q: "Why do you ask for a preferred day instead of showing free slots?", a: "We group visits by area so we spend the day fixing bikes, not driving. We'll confirm your day and time by email or phone." },
   { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },

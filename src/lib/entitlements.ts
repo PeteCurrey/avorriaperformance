@@ -229,10 +229,8 @@ export function calculateServerSideBookingPricing(
     useEntitlementId?: string;
   },
 ) {
-  const baseQuote = calculateBookingQuote(
-    params.postcode,
-    params.bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds })),
-  );
+  const lines = params.bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds }));
+  let baseQuote = calculateBookingQuote(params.postcode, lines);
 
   let memberDiscountPence = 0;
   let entitlementCreditPence = 0;
@@ -270,6 +268,13 @@ export function calculateServerSideBookingPricing(
     }
   }
 
+  if (params.userId) {
+    const { verifiedMembershipPayment } = getUserEntitlementSummary(db, params.userId);
+    if (verifiedMembershipPayment || appliedEntitlementId) {
+      baseQuote = calculateBookingQuote(params.postcode, lines, { waiveVisitCharges: true });
+    }
+  }
+
   const finalSubtotalPence = Math.max(
     0,
     baseQuote.subtotalPence - entitlementCreditPence - memberDiscountPence,
@@ -283,6 +288,6 @@ export function calculateServerSideBookingPricing(
     appliedBenefitLabel,
     appliedEntitlementId,
     finalSubtotalPence,
-    finalTotalPence: finalSubtotalPence + baseQuote.travelFeePence,
+    finalTotalPence: finalSubtotalPence + baseQuote.callOutPence + baseQuote.travelFeePence,
   };
 }

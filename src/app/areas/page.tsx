@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PostcodeCheck } from "@/components/booking/PostcodeCheck";
 import { PageHead } from "@/components/layout/PageHead";
 import { getPublishedAreas } from "@/data/areas";
-import { formatGBP } from "@/data/services";
+import { CALL_OUT_NOTE, formatGBP } from "@/data/services";
 
 export const metadata: Metadata = {
   title: "Areas we cover",
@@ -16,7 +16,7 @@ export default function AreasPage() {
   const areas = getPublishedAreas();
   return (
     <>
-      <PageHead title="Where we go, and what travel costs" intro="We're starting with eight towns and cities. We'll add more once these run well." />
+      <PageHead title="Where we go, and what travel costs" intro={`We're starting with eight towns and cities. ${CALL_OUT_NOTE} Travel, where there is any, is on top.`} />
       <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div className="max-w-xl"><PostcodeCheck /></div>

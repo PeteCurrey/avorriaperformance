@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { priceLabel } from "@/components/services/ServiceDetail";
 import { getAsset } from "@/data/assets";
-import { getServiceBySlug } from "@/data/services";
+import { CALL_OUT_FREE_FROM_PENCE, CALL_OUT_NOTE, getServiceBySlug, priceLabel } from "@/data/services";
 
 export const metadata: Metadata = {
   title: "Specialist work",
@@ -46,6 +45,7 @@ export default function PerformancePage() {
                   <span className="font-display text-2xl">{priceLabel(s)}</span>{" "}
                   <span className="text-muted">about {s.estimatedDurationMinutes} minutes</span>
                 </p>
+                {s.pricePence < CALL_OUT_FREE_FROM_PENCE && <p className="mt-2 text-sm text-muted">{CALL_OUT_NOTE}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link href={`/book?service=${slug}`} className="btn btn-primary">Book</Link>
                   <Link href={s.routePath} className="btn btn-outline">What's included</Link>

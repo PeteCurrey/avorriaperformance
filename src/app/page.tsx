@@ -6,13 +6,14 @@ import { WorkshopDesk } from "@/components/desk/WorkshopDesk";
 import { SampleRecord } from "@/components/passport/SampleRecord";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SERVICE_AREAS } from "@/data/areas";
-import { formatGBP, getServiceBySlug } from "@/data/services";
+import { CALL_OUT_NOTE, formatGBP, getServiceBySlug } from "@/data/services";
 import { isClaudeConfigured } from "@/lib/ai/claude";
 import { SITE_URL } from "@/lib/site";
 
 const MENU = [
   { slug: "essential-check", note: "Safety check before an event, or after a winter in the shed" },
-  { slug: "essential-service", note: "Gears, brakes and bearings adjusted, drivetrain cleaned" },
+  { slug: "essential-service", note: "Gears, brakes and bearings adjusted, chain lubed" },
+  { slug: "standard-service", note: "Everything above, plus a full degrease and both wheels trued" },
   { slug: "complete-service", note: "Bearings cleaned and regreased, drivetrain cleaned off the bike" },
   { slug: "performance-overhaul", note: "Stripped, rebuilt and set up for racing or big miles" },
   { slug: "suspension", note: "Fork and shock set-up, with oil and seal servicing available" },
@@ -65,7 +66,7 @@ export default function HomePage() {
           <div>
             <p className="mb-5 max-w-md text-lg">
               We service road, mountain, gravel and e-bikes at your home or work. Labour from{" "}
-              {formatGBP(getServiceBySlug("essential-check")!.pricePence)}, priced before you book.
+              {formatGBP(getServiceBySlug("essential-check")!.pricePence)}, plus a call-out on smaller visits. You see the total before you book.
             </p>
             <PostcodeCheck />
           </div>
@@ -105,6 +106,7 @@ export default function HomePage() {
                 );
               })}
             </ul>
+            <p className="mt-4 text-muted">Labour prices. {CALL_OUT_NOTE}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/book" className="btn btn-primary">Book a visit</Link>
               <Link href="/services" className="btn btn-outline">See every service</Link>

@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { priceLabel } from "@/components/services/ServiceDetail";
 import { getAreaBySlug, getPublishedAreas } from "@/data/areas";
-import { formatGBP, getPublishedServices } from "@/data/services";
+import { CALL_OUT_NOTE, formatGBP, getPublishedServices, priceLabel } from "@/data/services";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,6 +39,8 @@ export default async function AreaDetailPage({ params }: Props) {
         <dl className="self-start bg-raised p-6 sm:p-8">
           <dt className="mono-label text-muted">Travel</dt>
           <dd className="font-display mt-1 text-2xl">{area.leadTimeDescription}</dd>
+          <dt className="mono-label mt-6 text-muted">Call-out</dt>
+          <dd className="mt-1 text-lg">{CALL_OUT_NOTE}</dd>
           <dt className="mono-label mt-6 text-muted">Smallest booking</dt>
           <dd className="font-display mt-1 text-2xl">{formatGBP(area.minimumBookingPence)}</dd>
           <dt className="mono-label mt-6 text-muted">Postcodes</dt>

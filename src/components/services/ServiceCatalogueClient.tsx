@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { priceLabel } from "@/components/services/ServiceDetail";
+import { priceLabel } from "@/data/services";
 import type { BicycleType, ServiceItem } from "@/types/domain";
 
 const BIKES: Array<{ id: "all" | BicycleType; label: string }> = [
@@ -15,8 +15,8 @@ const BIKES: Array<{ id: "all" | BicycleType; label: string }> = [
 ];
 
 const GROUPS = [
-  { title: "Full services", slugs: ["essential-check", "essential-service", "complete-service", "performance-overhaul"] },
-  { title: "Single jobs", slugs: ["brake-bleeding", "drivetrain", "wheel-and-bearing", "bike-assembly"] },
+  { title: "Full services", slugs: ["essential-check", "essential-service", "standard-service", "complete-service", "performance-overhaul"] },
+  { title: "Single jobs", slugs: ["repairs", "brake-bleeding", "drivetrain", "wheel-and-bearing", "bike-assembly"] },
   { title: "Specialist work", slugs: ["suspension", "bike-setup", "custom-builds", "e-bike"] },
 ];
 
@@ -62,7 +62,7 @@ export function ServiceCatalogueClient({ services }: { services: ServiceItem[] }
                   </div>
                   <div className="text-right">
                     <span className="font-display text-xl">{priceLabel(s)}</span>
-                    <span className="block text-sm text-muted">{s.estimatedDurationMinutes} min</span>
+                    {s.estimatedDurationMinutes > 0 && <span className="block text-sm text-muted">{s.estimatedDurationMinutes} min</span>}
                   </div>
                   <Link
                     href={`/book?service=${s.slug}`}

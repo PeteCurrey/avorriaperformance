@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { takeDeskNote } from "@/lib/desk-note";
 import Link from "next/link";
 import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
-import { getPublishedServices, formatGBP } from "@/data/services";
+import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel } from "@/data/services";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
 import { BicycleType } from "@/types/domain";
 import { VerifiedEntitlementSummary } from "@/lib/entitlements";
@@ -57,13 +57,15 @@ export function BookingFlow({
   const defaultSlug =
     services.find((s) => s.slug === initialServiceSlug)?.slug ?? "essential-service";
 
+  const defaultTypes = services.find((s) => s.slug === defaultSlug)!.eligibleBicycleTypes;
+
   const [postcode, setPostcode] = useState(initialPostcode);
   const [serviceLocation, setServiceLocation] = useState<"home" | "workplace" | "other">("home");
   const [addressLine, setAddressLine] = useState("");
   const [bikes, setBikes] = useState<BikeDraft[]>([
     {
       id: "bike-1",
-      bicycleType: "road",
+      bicycleType: defaultTypes.includes("road") ? "road" : defaultTypes[0],
       makeAndModel: "",
       serviceSlug: defaultSlug,
       extraIds: [],
@@ -96,8 +98,9 @@ export function BookingFlow({
       calculateBookingQuote(
         postcode,
         bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds })),
+        { waiveVisitCharges: Boolean(entitlementSummary?.verifiedMembershipPayment || useEntitlementId) },
       ),
-    [postcode, bikes],
+    [postcode, bikes, entitlementSummary, useEntitlementId],
   );
 
   const [tomorrow, setTomorrow] = useState<string>();
@@ -130,7 +133,12 @@ export function BookingFlow({
       prev.map((b) => {
         if (b.id !== id) return b;
         const next = { ...b, ...patch };
-        if (patch.serviceSlug && patch.serviceSlug !== b.serviceSlug) {
+        const fits = (slug: string) =>
+          services.find((s) => s.slug === slug)?.eligibleBicycleTypes.includes(next.bicycleType);
+        if (!fits(next.serviceSlug)) {
+          next.serviceSlug = ["essential-service", "e-bike"].find(fits) ?? "essential-check";
+        }
+        if (next.serviceSlug !== b.serviceSlug) {
           next.extraIds = [];
         }
         return next;
@@ -143,11 +151,15 @@ export function BookingFlow({
       prev.map((b) => {
         if (b.id !== bikeId) return b;
         const exists = b.extraIds.includes(extraId);
+        const extras = services.find((s) => s.slug === b.serviceSlug)?.optionalExtras ?? [];
+        const group = extras.find((e) => e.id === extraId)?.group;
+        // Alternatives (one wheel or both) replace each other.
+        const kept = b.extraIds.filter((id) => !group || extras.find((e) => e.id === id)?.group !== group);
         return {
           ...b,
           extraIds: exists
             ? b.extraIds.filter((x) => x !== extraId)
-            : [...b.extraIds, extraId],
+            : [...kept, extraId],
         };
       }),
     );
@@ -223,7 +235,7 @@ export function BookingFlow({
             <p className="mt-1 text-ink">{confirmation.areaName}</p>
           </div>
           <div>
-            <p className="mono-label text-muted">Labour and travel</p>
+            <p className="mono-label text-muted">Total before parts</p>
             <p className="mt-1 font-mono text-ink">
               {formatGBP(confirmation.estimatedTotalPence)}
             </p>
@@ -439,10 +451,10 @@ export function BookingFlow({
                       onChange={(e) => updateBike(bike.id, { serviceSlug: e.target.value })}
                       className="field"
                     >
-                      {services.map((s) => (
+                      {services.filter((s) => s.eligibleBicycleTypes.includes(bike.bicycleType)).map((s) => (
                         <option key={s.slug} value={s.slug}>
-                          {s.name} – {s.priceType === "from" ? "From " : ""}
-                          {formatGBP(s.pricePence)} ({s.estimatedDurationMinutes} min)
+                          {s.name} – {priceLabel(s)}
+                          {s.estimatedDurationMinutes > 0 ? ` (${s.estimatedDurationMinutes} min)` : ""}
                         </option>
                       ))}
                     </select>
@@ -450,13 +462,16 @@ export function BookingFlow({
 
                   {selectedService && selectedService.optionalExtras.length > 0 && (
                     <div className="space-y-2 pt-2">
-                      <p className="mono-label text-muted">Extras</p>
+                      <p className="mono-label text-muted">{selectedService.pricePence === 0 ? "Pick your jobs" : "Extras"}</p>
                       <div className="space-y-2">
-                        {selectedService.optionalExtras.map((extra) => {
+                        {selectedService.optionalExtras.map((extra, i, all) => {
                           const checked = bike.extraIds.includes(extra.id);
                           return (
+                            <Fragment key={extra.id}>
+                            {extra.section && extra.section !== all[i - 1]?.section && (
+                              <p className="pt-3 font-semibold text-ink">{extra.section}</p>
+                            )}
                             <label
-                              key={extra.id}
                               className="flex items-start gap-3 border border-line bg-raised p-3 text-sm cursor-pointer"
                             >
                               <input
@@ -472,9 +487,10 @@ export function BookingFlow({
                                 </span>
                               </span>
                               <span className="font-mono text-xs text-ink">
-                                {extra.pricePence > 0 ? `+${formatGBP(extra.pricePence)}` : "Note"}
+                                {selectedService.pricePence === 0 ? "" : "+"}{formatGBP(extra.pricePence)}
                               </span>
                             </label>
+                            </Fragment>
                           );
                         })}
                       </div>
@@ -666,6 +682,17 @@ export function BookingFlow({
               <span className="text-muted">Labour</span>
               <span className="font-mono text-ink">{formatGBP(quote.subtotalPence)}</span>
             </div>
+            {quote.callOutPence > 0 && (
+              <div>
+                <div className="flex justify-between">
+                  <span className="text-muted">Call-out</span>
+                  <span className="font-mono text-ink">{formatGBP(quote.callOutPence)}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Free once labour reaches {formatGBP(CALL_OUT_FREE_FROM_PENCE)}. One charge per visit, however many bikes.
+                </p>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-muted">Travel</span>
               <span className="font-mono text-ink">

@@ -26,6 +26,8 @@ const ALL_ROUTES = [
   "/passport",
   "/services/essential-check",
   "/services/essential-service",
+  "/services/standard-service",
+  "/services/repairs",
   "/services/complete-service",
   "/services/performance-overhaul",
   "/services/brake-bleeding",

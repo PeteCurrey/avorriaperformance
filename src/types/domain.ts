@@ -27,6 +27,12 @@ export interface ServiceExtra {
   name: string;
   pricePence: number;
   description: string;
+  /** Adds to the visit length. */
+  minutes?: number;
+  /** Extras sharing a group are alternatives: only one can be picked or charged. */
+  group?: string;
+  /** Heading to show the extra under when a list is long. */
+  section?: string;
 }
 
 export interface ServiceItem {
@@ -201,6 +207,7 @@ export interface BookingRecord {
   zone: CoverageZone;
   areaName: string;
   estimatedSubtotalPence: number;
+  callOutPence: number;
   travelFeePence: number;
   estimatedTotalPence: number;
   estimatedDurationMinutes: number;

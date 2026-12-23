@@ -49,7 +49,7 @@ describe("API routes integration", () => {
     const data = await goodRes.json();
     expect(data.reference).toMatch(/^AV-/);
     expect(data.paymentStatus).toBe("not_charged_prelaunch");
-    expect(data.estimatedTotalPence).toBe(12900);
+    expect(data.estimatedTotalPence).toBe(17100);
   });
 
   it("POST /api/enquiries validates and persists commercial enquiry", async () => {
