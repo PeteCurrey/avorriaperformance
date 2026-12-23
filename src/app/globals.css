@@ -48,6 +48,12 @@
     background-color: #89917A;
     color: #161819;
   }
+
+  /* Subtle 4px architectural corner radius for all cards across all pages */
+  :is(div, article, aside, a, button).border[class*="border-[#3A3E40]"]:not(header *):not(table):not(thead):not(tr):not(th):not(td),
+  :is(div, article, aside, a, button).border[class*="border-[#89917A]"]:not(header *):not(table):not(thead):not(tr):not(th):not(td) {
+    border-radius: 4px;
+  }
 }
 
 .font-editorial {

@@ -110,8 +110,8 @@ export default function HomePage() {
       <JsonLd data={localBusinessSchema} />
 
       {/* 01 — THE BRAND (CYCLING-LED HERO) */}
-      <section className="relative min-h-[88vh] lg:min-h-[92vh] flex items-end border-b border-[#3A3E40] bg-[#161819] overflow-hidden">
-        <HeroEntrance className="relative w-full min-h-[88vh] lg:min-h-[92vh] flex items-end">
+      <section className="relative min-h-[88vh] lg:min-h-[92vh] flex items-center border-b border-[#3A3E40] bg-[#161819] overflow-hidden">
+        <HeroEntrance className="relative w-full min-h-[88vh] lg:min-h-[92vh] flex items-center">
           <div data-hero-bg className="absolute inset-0 -top-6 -bottom-6">
             <Image
               src={heroAsset.src}
@@ -131,7 +131,7 @@ export default function HomePage() {
             className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#161819]/85 via-[#161819]/35 to-transparent"
           />
 
-          <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 pt-32 pb-12 sm:px-8 lg:px-12 lg:pb-16">
+          <div className="relative z-10 mx-auto w-full max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:items-end">
               <div className="lg:col-span-8 space-y-6">
                 <div data-hero-item className="flex items-center gap-3">
