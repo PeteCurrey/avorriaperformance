@@ -5,6 +5,7 @@ import {
   CommercialEnquiryInput,
   CommercialEnquiryRecord,
 } from "@/types/domain";
+import { TERMS_VERSION } from "@/data/terms";
 import { calculateBookingQuote, normalisePostcode } from "@/lib/booking-calculator";
 import { saveIntake } from "@/lib/intake";
 
@@ -21,6 +22,7 @@ export async function createBookingRecord(
     zone: quote.zone,
     areaName: quote.areaName,
     estimatedSubtotalPence: quote.subtotalPence,
+    termsVersion: TERMS_VERSION,
     callOutPence: quote.callOutPence,
     travelFeePence: quote.travelFeePence,
     estimatedTotalPence: quote.totalPence,

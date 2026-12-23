@@ -5,6 +5,7 @@ import { takeDeskNote } from "@/lib/desk-note";
 import Link from "next/link";
 import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
 import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel } from "@/data/services";
+import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
 import { BicycleType } from "@/types/domain";
 import { VerifiedEntitlementSummary } from "@/lib/entitlements";
@@ -36,6 +37,11 @@ const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
   { value: "time-trial", label: "Time Trial / Triathlon" },
   { value: "cargo-utility", label: "Cargo / Utility" },
 ];
+
+/** The form is much taller than the confirmation, so bring the confirmation into view when it appears. */
+function showConfirmation(el: HTMLElement | null) {
+  el?.scrollIntoView({ block: "start" });
+}
 
 export function BookingFlow({
   initialServiceSlug,
@@ -80,6 +86,7 @@ export function BookingFlow({
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [requestedEarlyStart, setRequestedEarlyStart] = useState(false);
   const [acceptedAdditionalWorkPolicy, setAcceptedAdditionalWorkPolicy] = useState(false);
   const [useEntitlementId, setUseEntitlementId] = useState<string>("");
 
@@ -193,6 +200,7 @@ export function BookingFlow({
           customerPhone,
           photoNames: [],
           acceptedTerms,
+          requestedEarlyStart,
           acceptedAdditionalWorkPolicy,
           useEntitlementId: useEntitlementId || undefined,
         }),
@@ -215,7 +223,7 @@ export function BookingFlow({
 
   if (confirmation) {
     return (
-      <div className="border border-line bg-raised p-8 sm:p-12 max-w-3xl space-y-6">
+      <div ref={showConfirmation} className="scroll-mt-28 border border-line bg-raised p-8 sm:p-12 max-w-3xl space-y-6">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-8 w-8 items-center justify-center bg-accent-fill text-on-fill">
             <Check className="h-4 w-4" aria-hidden="true" />
@@ -228,6 +236,10 @@ export function BookingFlow({
         </h2>
 
         <p className="text-sm text-muted leading-relaxed">{confirmation.message}</p>
+        <p className="text-sm text-muted leading-relaxed">
+          {CANCEL_SHORT}{" "}
+          <Link href="/terms#cancelling" className="underline hover:text-accent">How cancelling works</Link>
+        </p>
 
         <div className="border-t border-b border-line py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div>
@@ -613,7 +625,19 @@ export function BookingFlow({
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-line">
+          <div className="border-t border-line pt-5">
+            <h3 className="font-display text-lg">Before you book</h3>
+            <dl className="mt-3 space-y-3">
+              {KEY_TERMS.map((t) => (
+                <div key={t.title}>
+                  <dt className="font-semibold text-ink">{t.title}</dt>
+                  <dd className="text-muted">{t.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="space-y-3 pt-4 border-t border-line">
             <label className="flex items-start gap-3 text-ink cursor-pointer">
               <input
                 type="checkbox"
@@ -637,10 +661,24 @@ export function BookingFlow({
               />
               <span>
                 I accept the{" "}
-                <Link href="/terms" className="underline hover:text-accent">
+                <Link href="/terms" target="_blank" className="underline hover:text-accent">
                   booking terms
-                </Link>
-                .
+                </Link>{" "}
+                (opens in a new tab).
+              </span>
+            </label>
+
+            <label className="flex items-start gap-3 text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                required
+                checked={requestedEarlyStart}
+                onChange={(e) => setRequestedEarlyStart(e.target.checked)}
+                className="mt-0.5 accent-accent"
+              />
+              <span>
+                If my visit is within 14 days of you confirming it, please start then. I understand I'll pay for
+                work done if I cancel partway, and can't cancel once it's finished.
               </span>
             </label>
           </div>
@@ -761,6 +799,7 @@ export function BookingFlow({
           <p className="text-sm text-muted">
             Nothing to pay now. We'll confirm the day and time with you first. Our work is guaranteed for 30 days.
           </p>
+          <p className="text-sm text-muted">{CANCEL_SHORT}</p>
         </div>
       </aside>
     </form>

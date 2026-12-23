@@ -197,6 +197,8 @@ export interface BookingRequestInput {
   customerPhone: string;
   photoNames?: string[];
   acceptedTerms: boolean;
+  /** Express request to start inside the 14-day cancellation period (2013 Regulations, reg. 36). */
+  requestedEarlyStart: boolean;
   acceptedAdditionalWorkPolicy: boolean;
 }
 
@@ -207,6 +209,7 @@ export interface BookingRecord {
   zone: CoverageZone;
   areaName: string;
   estimatedSubtotalPence: number;
+  termsVersion: string;
   callOutPence: number;
   travelFeePence: number;
   estimatedTotalPence: number;

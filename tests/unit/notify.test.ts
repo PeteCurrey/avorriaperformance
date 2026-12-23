@@ -9,6 +9,7 @@ const record = {
   zone: "core",
   areaName: "Sheffield",
   estimatedSubtotalPence: 12900,
+  termsVersion: "2026-12-23",
   callOutPence: 1500,
   travelFeePence: 0,
   estimatedTotalPence: 12900,
@@ -26,6 +27,7 @@ const record = {
     customerEmail: "alex@example.com",
     customerPhone: "07700900123",
     acceptedTerms: true,
+    requestedEarlyStart: true,
     acceptedAdditionalWorkPolicy: true,
   },
 } as unknown as BookingRecord;
@@ -52,6 +54,9 @@ describe("booking alerts", () => {
   it("alerts the owner with everything needed and confirms to the customer", async () => {
     expect(await notifyBooking(record)).toEqual({ ownerAlerted: true, customerEmailed: true });
     const [owner, customer] = sent();
+    for (const s of ["we charge £20", "within 14 days of the day we confirm", "To cancel, tell us"]) {
+      expect(customer.text).toContain(s);
+    }
     expect(owner.to).toEqual(["owner@example.com"]);
     expect(owner.reply_to).toBe("alex@example.com");
     for (const s of ["07700900123", "14 Oakbrook Road", "Friday 15 January 2027", "Complete Service", "£129", "Side gate", "Call-out: £15"]) {

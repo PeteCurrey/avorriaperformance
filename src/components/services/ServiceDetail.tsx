@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { getAsset } from "@/data/assets";
+import { CANCEL_SHORT } from "@/data/terms";
 import { CALL_OUT_FREE_FROM_PENCE, CALL_OUT_NOTE, formatGBP, priceLabel } from "@/data/services";
 import type { ServiceItem } from "@/types/domain";
 
@@ -36,7 +37,8 @@ export function ServiceDetail({
             Book this service
           </Link>
           <p className="mt-4 text-sm text-muted">Parts are extra. We show you the price and only fit them if you agree.
-            {service.pricePence < CALL_OUT_FREE_FROM_PENCE && ` ${CALL_OUT_NOTE}`}
+            {service.pricePence < CALL_OUT_FREE_FROM_PENCE && ` ${CALL_OUT_NOTE}`}{" "}
+            {CANCEL_SHORT} <Link href="/terms" className="underline">Booking terms</Link>
           </p>
         </div>
         <div className="relative aspect-[4/3] overflow-hidden">

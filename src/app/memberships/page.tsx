@@ -25,6 +25,10 @@ const QUESTIONS = [
     a: `No, because not every bike has it. A fork and shock service is booked separately, and Care members get their labour discount on it. Set-up is ${formatGBP(getServiceBySlug("suspension")!.pricePence)} at the normal price.`,
   },
   {
+    q: "How long do I sign up for?",
+    a: "Twelve months, paid monthly, one bike per plan. Care isn't on sale yet, and you'll see the full terms, including how to cancel, before you pay anything.",
+  },
+  {
     q: "Do I need Care to use Avorria?",
     a: "No. You can book any single visit, and every bike gets its Passport either way.",
   },

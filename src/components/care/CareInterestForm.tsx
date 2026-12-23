@@ -72,7 +72,7 @@ export function CareInterestForm() {
         </button>
         {error && <p role="alert" className="mt-3 border-l-4 border-red-600 pl-3">{error}</p>}
         <p className="mt-3 text-sm text-muted">
-          No payment now. We'll only use this to contact you about Care.{" "}
+          No payment and no commitment. We'll show you the full terms before you're asked to pay. We'll only use this to contact you about Care.{" "}
           <Link href="/privacy" className="underline">Privacy</Link>
         </p>
       </div>

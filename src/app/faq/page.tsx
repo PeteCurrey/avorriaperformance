@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CALL_OUT_NOTE } from "@/data/services";
+import { CANCEL_SHORT } from "@/data/terms";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -18,7 +19,7 @@ const FAQS = [
   { q: "Why do you ask for a preferred day instead of showing free slots?", a: "We group visits by area so we spend the day fixing bikes, not driving. We'll confirm your day and time by email or phone." },
   { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },
   { q: "What if something isn't right afterwards?", a: "Our work is guaranteed for 30 days. Tell us and we'll put it right. Parts carry their maker's warranty." },
-  { q: "Can I change or cancel?", a: "Yes, free of charge with at least 24 hours' notice." },
+  { q: "Can I change or cancel?", a: `${CANCEL_SHORT} You also have 14 days after we confirm to change your mind for any reason, with no late fee. The booking terms explain both.` },
   { q: "Do you work on e-bikes?", a: "Yes: brakes, drivetrain, wheels and motor mounts. We don't open or repair batteries." },
   { q: "Where do you go?", a: "Sheffield, Rotherham, Doncaster, Barnsley, Chesterfield, Worksop, Nottingham and Derby." },
 ];

@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { formatGBP, getServiceBySlug } from "@/data/services";
+import { TERMS_SECTIONS } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { isDemoMode } from "@/lib/runtime-mode";
 import type { BookingRecord, CommercialEnquiryInput } from "@/types/domain";
@@ -187,7 +188,9 @@ export function notifyBooking(record: BookingRecord) {
       lines: [
         "Thanks, we've got your request. Your visit isn't booked until we confirm the day and time by email or phone.",
         "Nothing has been charged. Parts are extra, and we don't fit any without your yes.",
-        "Need to change something? Reply to this email.",
+        ...TERMS_SECTIONS.filter((t) => t.id === "cancelling" || t.id === "14-days").map((t) => `${t.title}\n${t.body.join("\n")}`),
+        "You agreed to our booking terms and asked us to start work inside the 14 days if your visit falls in them. The full terms are on the Booking terms page of our website.",
+        "Need to change or cancel? Reply to this email.",
         "If you didn't ask for this, please ignore it.",
       ],
       rows: [

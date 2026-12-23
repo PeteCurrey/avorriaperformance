@@ -22,7 +22,7 @@ export function CarePlans() {
               </div>
               <p className="sm:text-right">
                 <span className="font-display text-4xl">{formatGBP(plan.monthlyPricePence)}</span>
-                <span className="block text-sm text-muted">a month per bike</span>
+                <span className="block text-sm text-muted">a month per bike, for 12 months</span>
               </p>
             </div>
 
