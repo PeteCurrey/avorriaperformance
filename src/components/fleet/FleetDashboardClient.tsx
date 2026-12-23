@@ -329,7 +329,7 @@ export function FleetDashboardClient({
       </nav>
 
       {statusMsg && (
-        <div className="border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
+        <div className="rounded-card border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
           {statusMsg}
         </div>
       )}
@@ -338,21 +338,21 @@ export function FleetDashboardClient({
       {tab === "overview" && (
         <div className="space-y-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="border border-line bg-raised p-6">
+            <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Total Fleet Assets</p>
               <p className="text-3xl font-light text-ink mt-2">{bikes.length}</p>
             </div>
-            <div className="border border-line bg-raised p-6">
+            <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Bikes Requiring Attention</p>
               <p className="text-3xl font-light text-accent mt-2">
                 {bikes.filter((b) => b.maintenanceStatus !== "optimal").length}
               </p>
             </div>
-            <div className="border border-line bg-raised p-6">
+            <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Open Service Requests</p>
               <p className="text-3xl font-light text-ink mt-2">{requests.length}</p>
             </div>
-            <div className="border border-line bg-raised p-6">
+            <div className="rounded-card border border-line bg-raised p-6">
               <p className="mono-label text-muted">Collected Spend / Contract</p>
               <p className="text-xl font-mono text-ink mt-2">
                 {formatGBP(fleet.collectedSpendPence)} / {formatGBP(fleet.annualContractPence)}
@@ -361,7 +361,7 @@ export function FleetDashboardClient({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
+            <div className="rounded-card lg:col-span-7 border border-line bg-raised p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <p className="mono-label text-accent">Fleet AI Intelligence Briefing</p>
                 <button
@@ -396,7 +396,7 @@ export function FleetDashboardClient({
               )}
             </div>
 
-            <div className="lg:col-span-5 border border-line bg-raised p-6 space-y-3">
+            <div className="rounded-card lg:col-span-5 border border-line bg-raised p-6 space-y-3">
               <p className="mono-label text-accent flex items-center gap-2">
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" /> Operational Notifications
               </p>
@@ -428,7 +428,7 @@ export function FleetDashboardClient({
             {filteredBikes.map((b) => (
               <div
                 key={b.passportId}
-                className="border border-line bg-raised p-6 flex flex-col sm:flex-row justify-between gap-4"
+                className="rounded-card border border-line bg-raised p-6 flex flex-col sm:flex-row justify-between gap-4"
               >
                 <div className="space-y-2">
                   <span className="mono-label text-accent">
@@ -453,7 +453,7 @@ export function FleetDashboardClient({
           </div>
 
           {/* CSV BULK ONBOARDING */}
-          <div className="border border-line bg-raised p-6 space-y-4">
+          <div className="rounded-card border border-line bg-raised p-6 space-y-4">
             <p className="mono-label text-accent flex items-center gap-2">
               <Upload className="h-3.5 w-3.5" aria-hidden="true" /> Bulk Fleet CSV Onboarding
             </p>
@@ -499,7 +499,7 @@ export function FleetDashboardClient({
           <div className="lg:col-span-6">
             <form
               onSubmit={handleReportDefect}
-              className="border border-line bg-raised p-6 space-y-4"
+              className="rounded-card border border-line bg-raised p-6 space-y-4"
             >
               <h2 className="mono-label text-accent">Report Fleet Defect</h2>
               <select
@@ -548,7 +548,7 @@ export function FleetDashboardClient({
             </form>
           </div>
 
-          <div className="lg:col-span-6 border border-line bg-raised p-6 space-y-3">
+          <div className="rounded-card lg:col-span-6 border border-line bg-raised p-6 space-y-3">
             <h3 className="mono-label text-muted">Recent Defect Log ({totalDowntime}h downtime)</h3>
             {defects.map((d) => (
               <div key={d.id} className="border-b border-line pb-3 text-xs space-y-1">
@@ -571,7 +571,7 @@ export function FleetDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
             onSubmit={handleSubmitServiceRequest}
-            className="lg:col-span-6 border border-line bg-raised p-6 space-y-4"
+            className="rounded-card lg:col-span-6 border border-line bg-raised p-6 space-y-4"
           >
             <h2 className="mono-label text-accent">Submit Individual or Grouped Service Request</h2>
             <select
@@ -637,7 +637,7 @@ export function FleetDashboardClient({
             </button>
           </form>
 
-          <div className="lg:col-span-6 border border-line bg-raised p-6 space-y-3">
+          <div className="rounded-card lg:col-span-6 border border-line bg-raised p-6 space-y-3">
             <p className="mono-label text-accent">Submitted Service Requests ({requests.length})</p>
             {requests.map((r) => (
               <div key={r.id} className="border-b border-line pb-3 text-xs space-y-1">
@@ -659,7 +659,7 @@ export function FleetDashboardClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 space-y-4">
             {locations.map((loc) => (
-              <div key={loc.id} className="border border-line bg-raised p-6 space-y-1">
+              <div key={loc.id} className="rounded-card border border-line bg-raised p-6 space-y-1">
                 <span className="mono-label text-accent">{loc.postcode}</span>
                 <h3 className="text-xl font-light text-ink">{loc.name}</h3>
                 <p className="text-xs text-muted">{loc.address}</p>
@@ -672,7 +672,7 @@ export function FleetDashboardClient({
           <div className="lg:col-span-5 space-y-6">
             <form
               onSubmit={handleCreateLocation}
-              className="border border-line bg-raised p-6 space-y-3"
+              className="rounded-card border border-line bg-raised p-6 space-y-3"
             >
               <p className="mono-label text-accent">Add Operational Location</p>
               <input
@@ -709,7 +709,7 @@ export function FleetDashboardClient({
 
             <form
               onSubmit={handleTransferAsset}
-              className="border border-line bg-raised p-6 space-y-3"
+              className="rounded-card border border-line bg-raised p-6 space-y-3"
             >
               <p className="mono-label text-accent">Transfer Bike Between Locations</p>
               <select
@@ -749,7 +749,7 @@ export function FleetDashboardClient({
       {tab === "contracts" && (
         <div className="space-y-4">
           {contracts.map((c) => (
-            <div key={c.id} className="border border-line bg-raised p-7 space-y-3">
+            <div key={c.id} className="rounded-card border border-line bg-raised p-7 space-y-3">
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="mono-label text-accent">
                   {c.contractReference} · {c.structure.replace("_", " ")}
@@ -772,20 +772,20 @@ export function FleetDashboardClient({
 
       {/* REPORTS */}
       {tab === "reports" && (
-        <div className="border border-line bg-raised p-7 space-y-4">
+        <div className="rounded-card border border-line bg-raised p-7 space-y-4">
           <p className="mono-label text-accent">Fleet Condition &amp; Compliance Summary</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div className="border border-line bg-page p-4">
+            <div className="rounded-card border border-line bg-page p-4">
               <p className="text-muted">Optimal Condition</p>
               <p className="font-mono text-xl text-ink">
                 {bikes.filter((b) => b.maintenanceStatus === "optimal").length} / {bikes.length}
               </p>
             </div>
-            <div className="border border-line bg-page p-4">
+            <div className="rounded-card border border-line bg-page p-4">
               <p className="text-muted">Logged Downtime</p>
               <p className="font-mono text-xl text-ink">{totalDowntime} hrs</p>
             </div>
-            <div className="border border-line bg-page p-4">
+            <div className="rounded-card border border-line bg-page p-4">
               <p className="text-muted">Collected Expenditure</p>
               <p className="font-mono text-xl text-accent">
                 {formatGBP(fleet.collectedSpendPence)}
@@ -798,7 +798,7 @@ export function FleetDashboardClient({
       {/* USERS & SETTINGS */}
       {tab === "users-settings" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-6 border border-line bg-raised p-6 space-y-3">
+          <div className="rounded-card lg:col-span-6 border border-line bg-raised p-6 space-y-3">
             <p className="mono-label text-accent">Organisation Members ({members.length})</p>
             {members.map((m) => (
               <div key={m.id} className="border-b border-line pb-2 flex justify-between text-xs">
@@ -811,7 +811,7 @@ export function FleetDashboardClient({
           </div>
           <form
             onSubmit={handleAddMember}
-            className="lg:col-span-6 border border-line bg-raised p-6 space-y-3"
+            className="rounded-card lg:col-span-6 border border-line bg-raised p-6 space-y-3"
           >
             <p className="mono-label text-accent">Add Organisation User</p>
             <input

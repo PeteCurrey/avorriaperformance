@@ -223,7 +223,7 @@ export function BookingFlow({
 
   if (confirmation) {
     return (
-      <div ref={showConfirmation} className="scroll-mt-28 border border-line bg-raised p-8 sm:p-12 max-w-3xl space-y-6">
+      <div ref={showConfirmation} className="rounded-card scroll-mt-28 border border-line bg-raised p-8 sm:p-12 max-w-3xl space-y-6">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-8 w-8 items-center justify-center bg-accent-fill text-on-fill">
             <Check className="h-4 w-4" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function BookingFlow({
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div className="lg:col-span-8 space-y-10">
         {/* 1. LOCATION & POSTCODE */}
-        <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+        <section className="rounded-card border border-line bg-raised p-7 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-line pb-4">
             <h2 className="font-display text-xl text-ink">Where's the bike?</h2>
           </div>
@@ -326,7 +326,7 @@ export function BookingFlow({
 
           {postcode.trim().length >= 2 && (
             <div
-              className={`border px-4 py-3 ${
+              className={`rounded-card border px-4 py-3 ${
                 postcodeLookup.matched
                   ? "border-line bg-page text-ink"
                   : "border-accent bg-accent-fill/10 text-ink"
@@ -356,7 +356,7 @@ export function BookingFlow({
         </section>
 
         {/* 2. BICYCLES & SERVICES */}
-        <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+        <section className="rounded-card border border-line bg-raised p-7 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-line pb-4">
             <h2 className="font-display text-xl text-ink">The bike</h2>
             <button
@@ -374,7 +374,7 @@ export function BookingFlow({
               return (
                 <div
                   key={bike.id}
-                  className="border border-line bg-page p-6 space-y-5"
+                  className="rounded-card border border-line bg-page p-6 space-y-5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="mono-label text-ink">Bike {index + 1}</span>
@@ -484,7 +484,7 @@ export function BookingFlow({
                               <p className="pt-3 font-semibold text-ink">{extra.section}</p>
                             )}
                             <label
-                              className="flex items-start gap-3 border border-line bg-raised p-3 text-sm cursor-pointer"
+                              className="rounded-card flex items-start gap-3 border border-line bg-raised p-3 text-sm cursor-pointer"
                             >
                               <input
                                 type="checkbox"
@@ -529,7 +529,7 @@ export function BookingFlow({
         </section>
 
         {/* 3. PREFERRED APPOINTMENT & CUSTOMER DETAILS */}
-        <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+        <section className="rounded-card border border-line bg-raised p-7 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-line pb-4">
             <h2 className="font-display text-xl text-ink">
               When suits you?
@@ -687,7 +687,7 @@ export function BookingFlow({
         {errorMessage && (
           <div
             role="alert"
-            className="border border-accent bg-accent-fill/15 p-4 text-sm text-ink flex items-start gap-3"
+            className="rounded-card border border-accent bg-accent-fill/15 p-4 text-sm text-ink flex items-start gap-3"
           >
             <AlertCircle className="h-4 w-4 text-accent mt-0.5 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>
@@ -697,7 +697,7 @@ export function BookingFlow({
 
       {/* STICKY QUOTE SUMMARY */}
       <aside className="lg:col-span-4">
-        <div className="sticky top-24 border border-line bg-raised p-7 space-y-6">
+        <div className="rounded-card sticky top-24 border border-line bg-raised p-7 space-y-6">
           <div className="border-b border-line pb-4">
             <p className="mono-label text-accent">Your quote</p>
             
@@ -776,7 +776,7 @@ export function BookingFlow({
           )}
 
           {!quote.meetsMinimumBooking && (
-            <div className="border border-accent bg-accent-fill/10 p-3 text-xs text-ink">
+            <div className="rounded-card border border-accent bg-accent-fill/10 p-3 text-xs text-ink">
               The smallest booking we take in {quote.areaName} is {formatGBP(quote.minimumShortfallPence)} more than this. Add an extra or pick a bigger service.
             </div>
           )}

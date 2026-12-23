@@ -90,7 +90,7 @@ export function IntelligenceCentreClient({
       {/* Period & VAT Filter Bar */}
       <form
         onSubmit={applyFilters}
-        className="grid gap-4 border border-line bg-page p-5 sm:grid-cols-4 sm:items-end"
+        className="rounded-card grid gap-4 border border-line bg-page p-5 sm:grid-cols-4 sm:items-end"
       >
         <div>
           <label className="block font-mono text-[10px] text-muted">
@@ -137,7 +137,7 @@ export function IntelligenceCentreClient({
       </form>
 
       {error && (
-        <div className="border border-red-500/40 bg-red-950/30 p-4 font-mono text-xs text-red-200">
+        <div className="rounded-card border border-red-500/40 bg-red-950/30 p-4 font-mono text-xs text-red-200">
           {error}
         </div>
       )}
@@ -150,7 +150,7 @@ export function IntelligenceCentreClient({
           </h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="border border-line bg-page p-5">
+          <div className="rounded-card border border-line bg-page p-5">
             <p className="font-mono text-[10px] text-muted">
               Bookings Created Today
             </p>
@@ -158,7 +158,7 @@ export function IntelligenceCentreClient({
               {report.today.bookingsCount}
             </p>
           </div>
-          <div className="border border-line bg-page p-5">
+          <div className="rounded-card border border-line bg-page p-5">
             <p className="font-mono text-[10px] text-muted">
               Completed Engineering Jobs
             </p>
@@ -166,7 +166,7 @@ export function IntelligenceCentreClient({
               {report.today.completedJobsCount}
             </p>
           </div>
-          <div className="border border-line bg-page p-5">
+          <div className="rounded-card border border-line bg-page p-5">
             <p className="font-mono text-[10px] text-muted">
               Collected Payments Today
             </p>
@@ -214,7 +214,7 @@ export function IntelligenceCentreClient({
         <h2 className="font-mono text-xs text-accent">
           Commercial Channel Breakdown
         </h2>
-        <div className="overflow-x-auto border border-line bg-page">
+        <div className="rounded-card overflow-x-auto border border-line bg-page">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-panel font-mono text-[10px] text-muted">
               <tr>
@@ -269,7 +269,7 @@ export function IntelligenceCentreClient({
       {/* OPERATIONS & INVENTORY */}
       <section className="grid gap-8 lg:grid-cols-2">
         {/* Workshop Profitability */}
-        <div className="space-y-4 border border-line bg-page p-6">
+        <div className="rounded-card space-y-4 border border-line bg-page p-6">
           <h2 className="font-mono text-xs text-accent">
             Workshop &amp; Engineering Profitability
           </h2>
@@ -316,7 +316,7 @@ export function IntelligenceCentreClient({
               {ws.engineerUtilisation.map((eng) => (
                 <div
                   key={eng.engineerId}
-                  className="flex items-center justify-between border border-line bg-panel px-3 py-2"
+                  className="rounded-card flex items-center justify-between border border-line bg-panel px-3 py-2"
                 >
                   <span>{eng.engineerName}</span>
                   <span className="font-mono text-muted">
@@ -336,7 +336,7 @@ export function IntelligenceCentreClient({
               {ws.resourceUtilisation.map((res) => (
                 <div
                   key={res.resourceId}
-                  className="flex items-center justify-between border border-line bg-panel px-3 py-2"
+                  className="rounded-card flex items-center justify-between border border-line bg-panel px-3 py-2"
                 >
                   <span>
                     {res.resourceName}{" "}
@@ -352,7 +352,7 @@ export function IntelligenceCentreClient({
         </div>
 
         {/* Inventory Profitability */}
-        <div className="space-y-4 border border-line bg-page p-6">
+        <div className="rounded-card space-y-4 border border-line bg-page p-6">
           <h2 className="font-mono text-xs text-accent">
             Inventory Valuation &amp; Exposure
           </h2>
@@ -401,7 +401,7 @@ export function IntelligenceCentreClient({
             <p className="mb-2 font-mono text-[10px] text-muted">
               SKU Margin Ledger (Admin Confidential)
             </p>
-            <div className="max-h-64 overflow-y-auto border border-line bg-panel">
+            <div className="rounded-card max-h-64 overflow-y-auto border border-line bg-panel">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-line font-mono text-[10px] text-muted">
                   <tr>
@@ -440,7 +440,7 @@ export function IntelligenceCentreClient({
 
       {/* CUSTOMERS & AI COMMERCIAL ANALYST */}
       <section className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-4 border border-line bg-page p-6">
+        <div className="rounded-card space-y-4 border border-line bg-page p-6">
           <h2 className="font-mono text-xs text-accent">
             Customer &amp; Retention Intelligence
           </h2>
@@ -467,21 +467,21 @@ export function IntelligenceCentreClient({
           </div>
         </div>
 
-        <div className="space-y-4 border border-line bg-page p-6">
+        <div className="rounded-card space-y-4 border border-line bg-page p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-mono text-xs text-accent">
               Governed AI Commercial Analyst
             </h2>
-            <span className="border border-accent/50 px-2 py-0.5 font-mono text-[10px] text-accent">
+            <span className="rounded-card border border-accent/50 px-2 py-0.5 font-mono text-[10px] text-accent">
               Read-Only
             </span>
           </div>
-          <p className="border border-line bg-panel p-3 font-mono text-[11px] text-muted">
+          <p className="rounded-card border border-line bg-panel p-3 font-mono text-[11px] text-muted">
             {analyst.governanceNotice}
           </p>
           <div className="space-y-3">
             {analyst.insights.map((item) => (
-              <div key={item.title} className="border border-line bg-panel p-4">
+              <div key={item.title} className="rounded-card border border-line bg-panel p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-medium text-ink">{item.title}</h3>
                   <span className="font-mono text-[10px] text-accent">
@@ -503,7 +503,7 @@ export function IntelligenceCentreClient({
         <h2 className="font-mono text-xs text-accent">
           Auditable KPI Definitions &amp; Data Sources
         </h2>
-        <div className="overflow-x-auto border border-line bg-page">
+        <div className="rounded-card overflow-x-auto border border-line bg-page">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-panel font-mono text-[10px] text-muted">
               <tr>
@@ -540,7 +540,7 @@ function MetricCard({
   accent?: boolean;
 }) {
   return (
-    <div className="border border-line bg-panel p-4">
+    <div className="rounded-card border border-line bg-panel p-4">
       <p className="font-mono text-[10px] text-muted">{label}</p>
       <p className={`mt-2 text-2xl font-normal ${accent ? "text-accent" : "text-ink"}`}>
         {value}

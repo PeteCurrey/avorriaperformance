@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoBand, Points, WRAP } from "@/components/content/Blocks";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
@@ -35,7 +36,7 @@ export default function PerformancePage() {
           const asset = getAsset(image);
           return (
             <section key={slug} className="grid gap-8 border-b border-line py-14 last:border-0 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
-              <div className={`relative aspect-[3/2] overflow-hidden ${i % 2 ? "lg:order-2" : ""}`}>
+              <div className={`rounded-card relative aspect-[3/2] overflow-hidden ${i % 2 ? "lg:order-2" : ""}`}>
                 <Image src={asset.src} alt={asset.alt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               </div>
               <div>
@@ -55,6 +56,22 @@ export default function PerformancePage() {
           );
         })}
       </div>
+      <section className="border-t border-line bg-raised">
+        <div className={`${WRAP} py-16 lg:py-20`}>
+          <h2 className="font-display mb-8 text-3xl sm:text-4xl">What you leave with</h2>
+          <Points
+            items={[
+              { title: "Numbers, not feelings", body: "Sag, pressures, clicks, saddle height and reach, all written down." },
+              { title: "A baseline", body: "If you change something and don't like it, you can go straight back." },
+              { title: "Something to copy", body: "Your settings carry over to the next bike, fork or saddle." },
+            ]}
+          />
+        </div>
+      </section>
+      <PhotoBand id="trailRider" title="Not sure if it's set-up or a fault?">
+        <p>Describe how it rides and the desk will point you to the right one.</p>
+        <Link href="/ai-bike-doctor" className="btn btn-primary mt-6">Ask the desk</Link>
+      </PhotoBand>
     </>
   );
 }

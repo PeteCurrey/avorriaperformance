@@ -31,7 +31,7 @@ export function CareInterestForm() {
 
   if (reference) {
     return (
-      <div role="status" className="border-l-4 border-livery bg-raised p-6">
+      <div role="status" className="rounded-card border-l-4 border-livery bg-raised p-6">
         <p className="font-display text-xl">You're on the list</p>
         <p className="mt-1 text-muted">
           We'll email you before Care opens in your area. Your reference is {reference}.

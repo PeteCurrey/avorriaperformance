@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto max-w-[520px] px-5 py-16 sm:py-24">
-      <div className="border border-line bg-raised p-8 space-y-6">
+      <div className="rounded-card border border-line bg-raised p-8 space-y-6">
         <p className="mono-label text-accent">Account Security</p>
         <h1 className="font-display text-3xl text-ink">Password Recovery</h1>
 

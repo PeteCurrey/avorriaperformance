@@ -170,7 +170,7 @@ export function AiAssistantPanel({
 
   if (!authenticated) {
     return (
-      <div className="border border-line bg-raised p-8 space-y-5">
+      <div className="rounded-card border border-line bg-raised p-8 space-y-5">
         <p className="mono-label text-accent">Personalised Bike Intelligence</p>
         <h2 className="text-2xl font-light text-ink">
           Sign in to access your Bike Passport AI Assistant.
@@ -193,7 +193,7 @@ export function AiAssistantPanel({
   return (
     <div className="space-y-8">
       {/* USAGE METER & CYCLING PROFILE BAR */}
-      <div className="border border-line bg-raised p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-card border border-line bg-raised p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="mono-label text-accent">
             {quota ? `${quota.tier.toUpperCase()} AI ALLOWANCE` : "AI ENTITLEMENT"}
@@ -206,7 +206,7 @@ export function AiAssistantPanel({
         </div>
         <div className="flex items-center gap-3">
           {selectedBike && (
-            <span className="border border-accent px-3 py-1 mono-label text-accent">
+            <span className="rounded-card border border-accent px-3 py-1 mono-label text-accent">
               Active Bike: {selectedBike.make} {selectedBike.model}
             </span>
           )}
@@ -223,7 +223,7 @@ export function AiAssistantPanel({
       {showProfile && (
         <form
           onSubmit={handleSaveProfile}
-          className="border border-line bg-raised p-6 grid grid-cols-1 sm:grid-cols-4 gap-4"
+          className="rounded-card border border-line bg-raised p-6 grid grid-cols-1 sm:grid-cols-4 gap-4"
         >
           <input
             type="text"
@@ -266,7 +266,7 @@ export function AiAssistantPanel({
       )}
 
       {/* MAIN ASSISTANT WORKSPACE */}
-      <div className="border border-line bg-raised p-7 sm:p-8 space-y-6">
+      <div className="rounded-card border border-line bg-raised p-7 sm:p-8 space-y-6">
         <div className="flex flex-wrap gap-2 border-b border-line pb-5">
           {MODES.map((m) => (
             <button
@@ -390,7 +390,7 @@ export function AiAssistantPanel({
           )}
 
           {error && (
-            <div role="alert" className="border border-accent bg-panel p-3 text-xs text-ink">
+            <div role="alert" className="rounded-card border border-accent bg-panel p-3 text-xs text-ink">
               {error}
             </div>
           )}
@@ -416,20 +416,20 @@ export function AiAssistantPanel({
             <p className="text-sm text-ink leading-relaxed">{result.summary}</p>
 
             {result.compatibilityNote && (
-              <div className="border border-accent bg-panel p-3 text-xs text-accent font-mono">
+              <div className="rounded-card border border-accent bg-panel p-3 text-xs text-accent font-mono">
                 {result.compatibilityNote}
               </div>
             )}
 
             {result.safetyWarning && (
-              <div className="border border-accent bg-panel p-4 flex items-start gap-3 text-xs text-ink">
+              <div className="rounded-card border border-accent bg-panel p-4 flex items-start gap-3 text-xs text-ink">
                 <AlertTriangle className="h-4 w-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{result.safetyWarning}</span>
               </div>
             )}
 
             {result.confirmedFactsFromRecord.length > 0 && (
-              <div className="border border-line bg-page p-5 space-y-2">
+              <div className="rounded-card border border-line bg-page p-5 space-y-2">
                 <p className="mono-label text-accent flex items-center gap-2">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verified AVORRIA Record
                 </p>
@@ -481,7 +481,7 @@ export function AiAssistantPanel({
 
       {/* STRUCTURED RECOMMENDATIONS & CONVERSATION HISTORY */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
+        <div className="rounded-card lg:col-span-7 border border-line bg-raised p-6 space-y-4">
           <p className="mono-label text-accent">
             Structured Recommendations ({activeRecs.length} Active)
           </p>
@@ -493,7 +493,7 @@ export function AiAssistantPanel({
           ) : (
             <div className="space-y-3">
               {activeRecs.map((rec) => (
-                <div key={rec.id} className="border border-line bg-page p-4 space-y-2">
+                <div key={rec.id} className="rounded-card border border-line bg-page p-4 space-y-2">
                   <div className="flex justify-between items-center text-xs">
                     <span className="mono-label text-accent">
                       {rec.priority.replace("_", " ")} · {rec.sourceProvenance.replace("_", " ")}
@@ -531,14 +531,14 @@ export function AiAssistantPanel({
           )}
         </div>
 
-        <div className="lg:col-span-5 border border-line bg-raised p-6 space-y-4">
+        <div className="rounded-card lg:col-span-5 border border-line bg-raised p-6 space-y-4">
           <p className="mono-label text-accent">Recent Conversations ({conversations.length})</p>
           {conversations.length === 0 ? (
             <p className="text-xs text-muted">No saved conversations yet.</p>
           ) : (
             <div className="space-y-2.5">
               {conversations.slice(0, 6).map((c) => (
-                <div key={c.id} className="border border-line bg-page p-3 text-xs space-y-1">
+                <div key={c.id} className="rounded-card border border-line bg-page p-3 text-xs space-y-1">
                   <p className="text-ink truncate">{c.title}</p>
                   <p className="text-muted">
                     {c.bikeLabel} · {c.messages.length} messages

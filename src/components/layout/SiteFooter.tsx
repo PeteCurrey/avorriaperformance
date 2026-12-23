@@ -43,7 +43,7 @@ const GROUPS = [
 
 export function SiteFooter() {
   return (
-    <footer className="theme-dark bg-panel">
+    <footer data-behind-menu className="theme-dark bg-panel">
       <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
           <div>

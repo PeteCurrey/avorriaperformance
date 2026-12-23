@@ -54,7 +54,7 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto max-w-[540px] px-5 py-16 sm:py-24">
-      <div className="border border-line bg-raised p-8 sm:p-10 space-y-6">
+      <div className="rounded-card border border-line bg-raised p-8 sm:p-10 space-y-6">
         <div className="space-y-2">
           <p className="mono-label text-accent">AVORRIA Digital Ecosystem</p>
           <h1 className="font-display text-3xl text-ink">
@@ -141,7 +141,7 @@ export function LoginForm() {
           </div>
 
           {error && (
-            <div role="alert" className="border border-accent bg-panel p-3 text-xs text-ink">
+            <div role="alert" className="rounded-card border border-accent bg-panel p-3 text-xs text-ink">
               {error}
             </div>
           )}

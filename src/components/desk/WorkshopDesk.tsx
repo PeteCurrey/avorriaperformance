@@ -73,7 +73,7 @@ export function WorkshopDesk({ aiEnabled }: { aiEnabled: boolean }) {
   }
 
   return (
-    <div className="grid border border-line bg-page lg:grid-cols-2">
+    <div className="rounded-card grid overflow-hidden border border-line bg-page lg:grid-cols-2">
       <form onSubmit={submit} className="space-y-5 p-6 sm:p-8">
         <div>
           <label htmlFor="desk-description" className="mono-label block">

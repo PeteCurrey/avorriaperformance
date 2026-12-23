@@ -1,9 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Photo, Points, WRAP } from "@/components/content/Blocks";
+import { CoverageMap } from "@/components/content/CoverageMap";
+import type { PhotoId } from "@/data/photos";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { getAreaBySlug, getPublishedAreas } from "@/data/areas";
 import { CALL_OUT_NOTE, formatGBP, getPublishedServices, priceLabel } from "@/data/services";
+
+const PHOTO: Record<string, [PhotoId, PhotoId]> = {
+  sheffield: ["vanDriveway", "brakes"],
+  rotherham: ["vanSunrise", "gears"],
+  doncaster: ["roadRider", "chain"],
+  barnsley: ["vanMoorland", "wheel"],
+  chesterfield: ["trailRider", "torque"],
+  worksop: ["vanTrail", "roadBike"],
+  nottingham: ["riders", "stem"],
+  derby: ["vanPaddock", "ebike"],
+};
+
+const VISIT = [
+  { title: "Before", body: "You pick a day and see the labour price. We confirm the time by email or phone." },
+  { title: "On the day", body: "We need a normal parking space with room to open the side door. The van has its own power and light." },
+  { title: "While we work", body: "Get on with your day, but stay reachable. We'll call if a part needs your yes." },
+  { title: "Afterwards", body: "We show you what we found, and the readings go in the bike's Passport." },
+];
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +45,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AreaDetailPage({ params }: Props) {
   const area = getAreaBySlug((await params).slug);
   if (!area) notFound();
-  const services = getPublishedServices().slice(0, 4);
+  const services = getPublishedServices().slice(0, 6);
+
+  const photos = PHOTO[area.slug] ?? ["vanRoad", "vanInterior"];
 
   return (
     <>
@@ -35,8 +58,9 @@ export default async function AreaDetailPage({ params }: Props) {
           <p className="mt-5 max-w-xl text-lg">{area.summary}</p>
           <p className="mt-3 max-w-xl text-lg text-muted">{area.localContext} {area.workshopNotes}</p>
           <Link href="/book" className="btn btn-primary mt-8">Book in {area.name}</Link>
+          <Photo id={photos[0]} className="mt-10 aspect-[16/9]" priority />
         </div>
-        <dl className="self-start bg-raised p-6 sm:p-8">
+        <dl className="rounded-card self-start bg-raised p-6 sm:p-8">
           <dt className="mono-label text-muted">Travel</dt>
           <dd className="font-display mt-1 text-2xl">{area.leadTimeDescription}</dd>
           <dt className="mono-label mt-6 text-muted">Call-out</dt>
@@ -62,6 +86,27 @@ export default async function AreaDetailPage({ params }: Props) {
             ))}
           </ul>
           <Link href="/services" className="btn btn-outline mt-8">See every service</Link>
+        </div>
+      </section>
+      <section>
+        <div className={`${WRAP} grid gap-12 py-14 lg:grid-cols-2 lg:gap-20 lg:py-20`}>
+          <div>
+            <h2 className="font-display text-3xl">Where we work in {area.name}</h2>
+            <ul className="mt-6">
+              {area.popularCorridors.map((x) => (
+                <li key={x} className="border-t border-line py-3 text-lg">{x.replace("&", "and")}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-muted">Not on the list? If your postcode starts with one of ours, we come to you.</p>
+            <Photo id={photos[1]} className="mt-10 aspect-[3/2]" />
+          </div>
+          <CoverageMap current={area.slug} />
+        </div>
+      </section>
+      <section className="border-t border-line bg-panel">
+        <div className={`${WRAP} py-14 lg:py-20`}>
+          <h2 className="font-display mb-8 text-3xl">What to expect</h2>
+          <Points items={VISIT} columns={4} />
         </div>
       </section>
     </>

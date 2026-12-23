@@ -8,7 +8,7 @@ const WEAR = [
 /** Illustrative Bike Passport entry. Labelled as a sample wherever it appears. */
 export function SampleRecord() {
   return (
-    <figure className="border border-line bg-raised shadow-[0_24px_60px_-30px_rgb(27_29_31/0.45)]">
+    <figure className="rounded-card overflow-hidden border border-line bg-raised shadow-[0_24px_60px_-30px_rgb(27_29_31/0.45)]">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-6 py-5">
         <p className="font-display text-xl">Gravel bike, 56 cm</p>
         <p className="text-sm text-muted">Sample record</p>

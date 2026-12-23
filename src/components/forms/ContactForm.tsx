@@ -31,7 +31,7 @@ export function ContactForm() {
 
   if (reference) {
     return (
-      <div role="status" className="border-l-4 border-livery bg-raised p-6">
+      <div role="status" className="rounded-card border-l-4 border-livery bg-raised p-6">
         <p className="font-display text-xl">Thanks, we've got your message</p>
         <p className="mt-1 text-muted">We'll reply by email. Your reference is {reference}.</p>
       </div>
@@ -39,7 +39,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 bg-raised p-6 sm:p-8">
+    <form onSubmit={submit} className="rounded-card space-y-5 bg-raised p-6 sm:p-8">
       <div>
         <label htmlFor="contact-name" className="mono-label block">Name</label>
         <input id="contact-name" name="name" required autoComplete="name" className="field mt-2" />

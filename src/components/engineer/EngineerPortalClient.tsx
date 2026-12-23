@@ -80,14 +80,14 @@ export function EngineerPortalClient({
       </div>
 
       {feedback && (
-        <div className="border border-accent bg-accent-fill/15 p-4 text-sm text-ink">
+        <div className="rounded-card border border-accent bg-accent-fill/15 p-4 text-sm text-ink">
           {feedback}
         </div>
       )}
 
       <div className="space-y-8">
         {jobs.map((job) => (
-          <div key={job.id} className="border border-line bg-raised p-5 sm:p-7 space-y-6">
+          <div key={job.id} className="rounded-card border border-line bg-raised p-5 sm:p-7 space-y-6">
             <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="mono-label text-accent">
@@ -177,7 +177,7 @@ export function EngineerPortalClient({
               {job.inspections.map((ins) => (
                 <div
                   key={ins.id}
-                  className="border border-line bg-page p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-card border border-line bg-page p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div>
                     <span className="mono-label text-muted">
@@ -216,7 +216,7 @@ export function EngineerPortalClient({
 
             {/* REQUEST ADDITIONAL CUSTOMER WORK (VARIATION) */}
             {job.status !== "completed" && job.status !== "closed" && (
-              <div className="border border-line bg-page p-4 space-y-3">
+              <div className="rounded-card border border-line bg-page p-4 space-y-3">
                 <p className="mono-label text-accent">
                   Request Customer Approval for Additional Work
                 </p>

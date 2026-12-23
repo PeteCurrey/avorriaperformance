@@ -155,3 +155,24 @@ test("the Care list and contact forms accept a request", async ({ page }) => {
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Thanks, we've got your message")).toBeVisible();
 });
+
+test("full-screen menu opens, holds the page still, and closes", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.locator("header .explore-btn");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+
+  await toggle.click();
+  const menu = page.locator("#site-menu");
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  await menu.getByRole(wide ? "tab" : "button", { name: "Business" }).click();
+  await menu.getByRole("link", { name: /Workplace days/ }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/workplace$/);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { PostcodeCheck } from "@/components/booking/PostcodeCheck";
+import { Photo, PhotoBand, Points, WRAP } from "@/components/content/Blocks";
+import { CoverageMap } from "@/components/content/CoverageMap";
 import { PageHead } from "@/components/layout/PageHead";
 import { getPublishedAreas } from "@/data/areas";
 import { CALL_OUT_NOTE, formatGBP } from "@/data/services";
@@ -18,11 +19,12 @@ export default function AreasPage() {
     <>
       <PageHead title="Where we go, and what travel costs" intro={`We're starting with eight towns and cities. ${CALL_OUT_NOTE} Travel, where there is any, is on top.`} />
       <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-          <div className="max-w-xl"><PostcodeCheck /></div>
-          <div className="relative aspect-[16/9] overflow-hidden">
-            <Image src="/images/van-moorland.jpg" alt="The Avorria van parked beside a moorland road with its side door open" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <div className="max-w-xl"><PostcodeCheck /></div>
+            <Photo id="vanMoorland" className="mt-8 aspect-[3/2]" priority />
           </div>
+          <CoverageMap />
         </div>
         {["South Yorkshire", "East Midlands"].map((region) => (
           <section key={region} className="mt-14 grid gap-6 lg:grid-cols-[1fr_2.4fr] lg:gap-12">
@@ -41,6 +43,22 @@ export default function AreasPage() {
           </section>
         ))}
       </div>
+      <section className="border-t border-line bg-raised">
+        <div className={`${WRAP} py-14 lg:py-20`}>
+          <h2 className="font-display mb-8 text-3xl">How the charges work</h2>
+          <Points
+            items={[
+              { title: "Travel", body: "Free near our base. Further out it's £10 or £15, whatever the job. In Doncaster, Barnsley and Worksop it's waived at £150 of labour, or for two or more bikes." },
+              { title: "Call-out", body: `${CALL_OUT_NOTE} It's one charge per visit, so doing two bikes together often clears it.` },
+              { title: "Smallest booking", body: "Further from base there's a higher minimum, so a long drive is worth it for both of us. Each area page shows its own." },
+            ]}
+          />
+        </div>
+      </section>
+      <PhotoBand id="vanRoad" title="Not in your area yet?">
+        <p>We're adding places one at a time, once each one runs well. Tell us where you are and we'll know where to look next.</p>
+        <Link href="/contact" className="btn btn-primary mt-6">Ask for your area</Link>
+      </PhotoBand>
     </>
   );
 }

@@ -53,12 +53,12 @@ export default async function DynamicPassportPage({
         ]}
       />
 
-      <div className="border border-line bg-raised">
+      <div className="rounded-card overflow-hidden border border-line bg-raised">
         <div className="border-b border-line bg-panel p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <span className="mono-label text-accent">{passport.passportId}</span>
-              <span className="border border-line px-2.5 py-0.5 mono-label text-muted">
+              <span className="rounded-card border border-line px-2.5 py-0.5 mono-label text-muted">
                 {isPrivileged ? "Authenticated Owner / Tech View" : "Public QR View (Redacted)"}
               </span>
             </div>
@@ -129,7 +129,7 @@ export default async function DynamicPassportPage({
           ) : (
             <div className="space-y-6">
               {passport.records.map((rec) => (
-                <div key={rec.recordId} className="border border-line bg-page p-6 space-y-4">
+                <div key={rec.recordId} className="rounded-card border border-line bg-page p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                     <div>
                       <span className="mono-label text-accent">{rec.recordId}</span>
@@ -147,7 +147,7 @@ export default async function DynamicPassportPage({
                   </ul>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                     {rec.measurements.map((m) => (
-                      <div key={m.label} className="border border-line bg-raised p-3 text-xs">
+                      <div key={m.label} className="rounded-card border border-line bg-raised p-3 text-xs">
                         <p className="text-muted">{m.label}</p>
                         <p className="font-mono text-ink mt-1">{m.value}</p>
                       </div>

@@ -3,33 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
 import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
-
-const NAV = [
-  { href: "/services", label: "Services" },
-  { href: "/memberships", label: "Care plans" },
-  { href: "/mobile-workshop", label: "The workshop" },
-  { href: "/ai-bike-doctor", label: "Ask the desk" },
-  { href: "/business", label: "Business" },
-];
-
-const MORE = [
-  { href: "/performance", label: "Suspension, set-up and builds" },
-  { href: "/passport", label: "Bike Passport" },
-  { href: "/areas", label: "Areas we cover" },
-  { href: "/events", label: "Events" },
-  { href: "/about", label: "About" },
-  { href: "/faq", label: "Questions" },
-  { href: "/contact", label: "Contact" },
-];
+import { ExploreMenu } from "@/components/layout/ExploreMenu";
+import type { MegaMenuSection } from "@/data/mega-menu";
 
 /** Pages that open on a dark section. Before scrolling, the header takes that section's colour. */
 const DARK_TOP = ["/memberships", "/mobile-workshop", "/ai-bike-doctor", "/business", "/performance"];
 
-export function SiteHeader() {
+export function SiteHeader({ menu }: { menu: MegaMenuSection[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  /** The menu and its photos load the first time it is opened. */
+  const [loaded, setLoaded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -49,92 +34,65 @@ export function SiteHeader() {
       setOpen(false);
       toggleRef.current?.focus();
     };
+    const behind = document.querySelectorAll<HTMLElement>("[data-behind-menu]");
+    behind.forEach((el) => (el.inert = true));
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
+      behind.forEach((el) => (el.inert = false));
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
-  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-
-  const atTop = !scrolled && !open;
-  const surface = !atTop
-    ? "border-line bg-page"
-    : pathname === "/"
-      ? "theme-dark border-transparent bg-transparent"
-      : DARK_TOP.includes(pathname)
-        ? "theme-dark border-transparent bg-panel"
-        : "border-transparent bg-page";
+  const surface = open
+    ? "theme-dark border-line bg-panel"
+    : scrolled
+      ? "border-line bg-page"
+      : pathname === "/"
+        ? "theme-dark border-transparent bg-transparent"
+        : DARK_TOP.includes(pathname)
+          ? "theme-dark border-transparent bg-panel"
+          : "border-transparent bg-page";
 
   return (
     <header className={`sticky top-0 z-50 border-b transition-colors duration-200 ${surface}`}>
       <div className="mx-auto flex h-[68px] max-w-[1360px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
-        <Link href="/" aria-label="Avorria Performance home" className="shrink-0">
+        <Link href="/" onClick={() => setOpen(false)} aria-label="Avorria Performance home" className="shrink-0">
           <AvorriaWordmark className="h-[18px] sm:h-5" />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className="border-b-2 border-transparent py-2 text-[15px] font-medium hover:border-current aria-[current=page]:border-livery"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Link href="/book" className="btn btn-primary min-h-11 whitespace-nowrap px-4 text-[15px] sm:px-5">
-            Book a visit
-          </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             ref={toggleRef}
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              setLoaded(true);
+              setOpen((v) => !v);
+            }}
             aria-expanded={open}
-            aria-controls="site-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            className="inline-flex h-11 w-11 items-center justify-center lg:hidden"
+            aria-controls={loaded ? "site-menu" : undefined}
+            aria-label={open ? "Close menu" : "Explore menu"}
+            className="explore-btn btn btn-outline min-h-11 px-3 text-[15px] sm:px-5"
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <span className="hidden min-w-[3.6rem] text-left sm:inline">{open ? "Close" : "Explore"}</span>
+            <span className="explore-bars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
+          <Link
+            href="/book"
+            onClick={() => setOpen(false)}
+            className="btn btn-primary min-h-11 whitespace-nowrap px-4 text-[15px] sm:px-5"
+          >
+            Book a visit
+          </Link>
         </div>
       </div>
 
-      {open && (
-        <nav
-          id="site-menu"
-          aria-label="Menu"
-          className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-page px-5 py-6 sm:px-8 lg:hidden"
-        >
-          <ul>
-            {NAV.map((item) => (
-              <li key={item.href} className="border-b border-line">
-                <Link href={item.href} className="font-display block py-4 text-2xl">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ul className="mt-6">
-            {MORE.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="block py-2.5 text-muted">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {loaded && <ExploreMenu key={pathname} open={open} pathname={pathname} sections={menu} onNavigate={() => setOpen(false)} />}
     </header>
   );
 }

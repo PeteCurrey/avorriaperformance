@@ -12,7 +12,7 @@ export function CarePlans() {
         const separately = visits.reduce((sum, v) => sum + v.pence, 0);
         const yearly = plan.monthlyPricePence * 12;
         return (
-          <section key={id} aria-labelledby={`plan-${id}`} className="flex flex-col border border-line bg-raised p-6 sm:p-8">
+          <section key={id} aria-labelledby={`plan-${id}`} className="rounded-card flex flex-col border border-line bg-raised p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h3 id={`plan-${id}`} className="font-display text-2xl">
@@ -22,7 +22,8 @@ export function CarePlans() {
               </div>
               <p className="sm:text-right">
                 <span className="font-display text-4xl">{formatGBP(plan.monthlyPricePence)}</span>
-                <span className="block text-sm text-muted">a month per bike, for 12 months</span>
+                <span className="block text-sm text-muted">a month per bike</span>
+                <span className="block text-sm text-muted">12-month term</span>
               </p>
             </div>
 

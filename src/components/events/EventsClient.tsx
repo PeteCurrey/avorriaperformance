@@ -69,7 +69,7 @@ export function EventsClient({
   return (
     <div className="space-y-8">
       {/* DISCOVERY FILTERS */}
-      <div className="flex flex-col sm:flex-row gap-4 border border-line bg-raised p-5">
+      <div className="rounded-card flex flex-col sm:flex-row gap-4 border border-line bg-raised p-5">
         <select
           aria-label="Filter by category"
           value={categoryFilter}
@@ -92,19 +92,19 @@ export function EventsClient({
       </div>
 
       {statusMsg && (
-        <div className="border border-accent bg-accent-fill/15 p-4 text-sm text-ink">
+        <div className="rounded-card border border-accent bg-accent-fill/15 p-4 text-sm text-ink">
           {statusMsg}
         </div>
       )}
       {errorMsg && (
-        <div role="alert" className="border border-accent bg-panel p-4 text-sm text-ink">
+        <div role="alert" className="rounded-card border border-accent bg-panel p-4 text-sm text-ink">
           {errorMsg}
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {filtered.map((evt) => (
-          <div key={evt.id} className="border border-line bg-raised flex flex-col justify-between">
+          <div key={evt.id} className="rounded-card overflow-hidden border border-line bg-raised flex flex-col justify-between">
             <div>
               <Link href={`/events/${evt.slug}`} className="block relative aspect-[16/9] border-b border-line">
                 <Image
@@ -119,7 +119,7 @@ export function EventsClient({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="mono-label text-accent">{evt.category}</span>
                   {evt.memberExclusive && (
-                    <span className="border border-accent px-2.5 py-0.5 mono-label text-accent">
+                    <span className="rounded-card border border-accent px-2.5 py-0.5 mono-label text-accent">
                       Members Exclusive
                     </span>
                   )}

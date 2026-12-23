@@ -126,7 +126,7 @@ export function PassportInteractiveSection({
   return (
     <div className="space-y-10">
       {pendingTransferForUser && (
-        <div className="border border-accent bg-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-card border border-accent bg-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="mono-label text-accent">Pending Ownership Transfer</p>
             <p className="text-sm text-ink mt-1">
@@ -144,7 +144,7 @@ export function PassportInteractiveSection({
       )}
 
       {statusMessage && (
-        <div className="border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
+        <div className="rounded-card border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
           {statusMessage}
         </div>
       )}
@@ -160,7 +160,7 @@ export function PassportInteractiveSection({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {components.map((c) => (
-              <div key={c.id} className="border border-line bg-page p-4 space-y-1.5">
+              <div key={c.id} className="rounded-card border border-line bg-page p-4 space-y-1.5">
                 <div className="flex justify-between items-center">
                   <span className="mono-label text-accent">{c.category}</span>
                   <span className="mono-label text-muted">{c.wearStatus}</span>
@@ -179,7 +179,7 @@ export function PassportInteractiveSection({
         {canEdit && (
           <form
             onSubmit={handleAddComponent}
-            className="border border-line bg-page p-5 grid grid-cols-1 sm:grid-cols-3 gap-3"
+            className="rounded-card border border-line bg-page p-5 grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
             <select
               value={category}
@@ -246,7 +246,7 @@ export function PassportInteractiveSection({
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {schedules.map((s) => (
-            <div key={s.id} className="border border-line bg-page p-4 space-y-1.5">
+            <div key={s.id} className="rounded-card border border-line bg-page p-4 space-y-1.5">
               <div className="flex justify-between items-center">
                 <span className="mono-label text-accent">{s.intervalType.replace("_", " ")}</span>
                 <span className="mono-label text-ink">{s.status.toUpperCase()}</span>
@@ -262,7 +262,7 @@ export function PassportInteractiveSection({
         {canEdit && (
           <form
             onSubmit={handleAddSchedule}
-            className="border border-line bg-page p-5 grid grid-cols-1 sm:grid-cols-4 gap-3"
+            className="rounded-card border border-line bg-page p-5 grid grid-cols-1 sm:grid-cols-4 gap-3"
           >
             <input
               type="text"
