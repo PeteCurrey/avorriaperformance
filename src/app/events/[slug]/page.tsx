@@ -55,39 +55,39 @@ export default async function EventDetailPage({
         ]}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-[#3A3E40]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-line">
         <div className="lg:col-span-6 space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="mono-label text-[#89917A]">{evt.category}</span>
+            <span className="mono-label text-accent">{evt.category}</span>
             {evt.memberExclusive && (
-              <span className="border border-[#89917A] px-2.5 py-0.5 mono-label text-[#89917A]">
+              <span className="border border-accent px-2.5 py-0.5 mono-label text-accent">
                 Members Exclusive
               </span>
             )}
           </div>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">{evt.title}</h1>
-          <p className="text-[#A7AAA5] leading-relaxed">{evt.description}</p>
+          <h1 className="font-display text-4xl sm:text-5xl text-ink">{evt.title}</h1>
+          <p className="text-muted leading-relaxed">{evt.description}</p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-b border-[#3A3E40] py-5 text-xs text-[#F4F4F0]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-b border-line py-5 text-xs text-ink">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#89917A]" aria-hidden="true" />
+              <Calendar className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{new Date(evt.eventDate).toLocaleString("en-GB")}</span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[#89917A]" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{evt.venue ?? evt.location}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-[#89917A]" aria-hidden="true" />
+              <Users className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>{spotsRemaining} / {evt.capacity} spots left</span>
             </div>
           </div>
 
           {userReg && (
-            <div className="border border-[#89917A] bg-[#161819] p-5 space-y-1 text-xs">
-              <p className="mono-label text-[#89917A]">Your Registration ({userReg.status})</p>
+            <div className="border border-accent bg-panel p-5 space-y-1 text-xs">
+              <p className="mono-label text-accent">Your Registration ({userReg.status})</p>
               {userReg.ticketCode && (
-                <p className="font-mono text-sm text-[#F4F4F0]">
+                <p className="font-mono text-sm text-ink">
                   QR Ticket Code: {userReg.ticketCode}
                 </p>
               )}
@@ -95,19 +95,19 @@ export default async function EventDetailPage({
           )}
 
           <div className="flex flex-wrap gap-4 items-center">
-            <span className="text-2xl font-light text-[#F4F4F0]">
+            <span className="text-2xl font-light text-ink">
               {evt.pricePence === 0 ? "Free Entry" : formatGBP(evt.pricePence)}
             </span>
             <Link
               href={session ? "/events" : "/login"}
-              className="bg-[#89917A] px-7 py-3.5 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+              className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill font-medium hover:bg-invert"
             >
               {session ? "Manage Registration on Calendar" : "Sign In to Register"}
             </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-6 relative aspect-[16/10] border border-[#3A3E40] bg-[#161819]">
+        <div className="lg:col-span-6 relative aspect-[16/10] border border-line bg-panel">
           <Image
             src={evt.imageUrl}
             alt={evt.title}
@@ -119,21 +119,21 @@ export default async function EventDetailPage({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-12 text-sm">
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-2">
-          <p className="mono-label text-[#89917A]">Experience &amp; Equipment</p>
-          <p className="text-[#F4F4F0]">{evt.skillRequirement ?? "Open to riders"}</p>
-          <p className="text-xs text-[#A7AAA5]">{evt.equipmentRequirement ?? "Standard helmet required for rides"}</p>
+        <div className="border border-line bg-raised p-6 space-y-2">
+          <p className="mono-label text-accent">Experience &amp; Equipment</p>
+          <p className="text-ink">{evt.skillRequirement ?? "Open to riders"}</p>
+          <p className="text-xs text-muted">{evt.equipmentRequirement ?? "Standard helmet required for rides"}</p>
         </div>
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-2">
-          <p className="mono-label text-[#89917A]">Accessibility &amp; Venue</p>
-          <p className="text-[#F4F4F0]">{evt.location}</p>
-          <p className="text-xs text-[#A7AAA5]">{evt.accessibilityNotes ?? "Contact Avorria for venue access details"}</p>
+        <div className="border border-line bg-raised p-6 space-y-2">
+          <p className="mono-label text-accent">Accessibility &amp; Venue</p>
+          <p className="text-ink">{evt.location}</p>
+          <p className="text-xs text-muted">{evt.accessibilityNotes ?? "Contact Avorria for venue access details"}</p>
         </div>
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-2">
-          <p className="mono-label text-[#89917A] flex items-center gap-1.5">
+        <div className="border border-line bg-raised p-6 space-y-2">
+          <p className="mono-label text-accent flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Cancellation Policy
           </p>
-          <p className="text-xs text-[#A7AAA5]">
+          <p className="text-xs text-muted">
             {evt.cancellationPolicy ?? "Standard 48-hour cancellation policy applies."}
           </p>
         </div>

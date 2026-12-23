@@ -35,7 +35,7 @@ export function lookupPostcodeArea(rawPostcode: string): PostcodeLookupResult {
       zone: "out-of-area",
       travelFeePence: 0,
       minimumBookingPence: 0,
-      message: "Enter a valid UK postcode to check mobile workshop coverage.",
+      message: "Enter a UK postcode.",
     };
   }
 
@@ -43,15 +43,15 @@ export function lookupPostcodeArea(rawPostcode: string): PostcodeLookupResult {
     if (area.postcodePrefixes.includes(outward)) {
       const feeText =
         area.travelFeePence === 0
-          ? "No travel charge (Zone A)."
-          : `£${(area.travelFeePence / 100).toFixed(0)} travel contribution (${area.zone.toUpperCase()}).`;
+          ? "No travel charge."
+          : `£${(area.travelFeePence / 100).toFixed(0)} travel.`;
       return {
         matched: true,
         area,
         zone: area.zone,
         travelFeePence: area.travelFeePence,
         minimumBookingPence: area.minimumBookingPence,
-        message: `${area.name} (${area.region}) covered — ${feeText}`,
+        message: `We cover ${area.name}. ${feeText}`,
       };
     }
   }
@@ -63,7 +63,7 @@ export function lookupPostcodeArea(rawPostcode: string): PostcodeLookupResult {
     travelFeePence: 0,
     minimumBookingPence: 0,
     message:
-      "Outside our current South Yorkshire & East Midlands launch zones. Submit a request or contact us for multi-bike or commercial route scheduling.",
+      "We don't cover this postcode yet. You can still send a request, and we'll tell you if we can make it work.",
   };
 }
 
@@ -114,8 +114,8 @@ export function calculateBookingQuote(
     travelFeePence = 0;
     travelWaivedReason =
       bikes.length >= 2
-        ? "Zone B travel fee waived for multi-bike booking."
-        : "Zone B travel fee waived on bookings of £150 or more.";
+        ? "No travel charge, because you've booked more than one bike."
+        : "No travel charge, because you've spent £150 or more.";
   }
 
   const meetsMinimumBooking =
@@ -131,7 +131,7 @@ export function calculateBookingQuote(
     estimatedDurationMinutes,
     meetsMinimumBooking,
     minimumShortfallPence,
-    areaName: lookup.area?.name ?? "Extended / Unlisted Area",
+    areaName: lookup.area?.name ?? "Outside our area",
     zone: lookup.zone,
     travelWaivedReason,
   };

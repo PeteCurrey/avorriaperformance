@@ -42,6 +42,7 @@ describe("Directive 010 — Database Migration, Security, Concurrency, Webhook &
       "0009_commercial_intelligence.sql",
       "0010_database_security_and_integrity.sql",
       "0011_security_definer_and_search_path_hardening.sql",
+      "0012_intake_requests.sql",
     ]);
 
     for (const file of files) {

@@ -1,43 +1,42 @@
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { AiAssistantPanel } from "@/components/ai/AiAssistantPanel";
+import { WorkshopDesk } from "@/components/desk/WorkshopDesk";
+import { isClaudeConfigured } from "@/lib/ai/claude";
 import { getCurrentSession } from "@/lib/auth";
 import { readEcosystemDb } from "@/lib/ecosystem-store";
 
 export const metadata: Metadata = {
-  title: "AI Bike Doctor & Cycling Intelligence",
+  title: "Ask the desk: what's wrong with my bike?",
   description:
-    "Guided symptom triage, suspension setup advice, component upgrade compatibility and Digital Bike Passport maintenance intelligence.",
+    "Describe a noise, a fault or a worry about your bike. Get the likely causes, whether it's safe to ride, and the service and price that fixes it.",
   alternates: { canonical: "/ai-bike-doctor" },
 };
 
-export default async function AiBikeDoctorPage() {
+export default async function AskTheDeskPage() {
   const session = await getCurrentSession();
-  const db = await readEcosystemDb();
   const passports = session
-    ? db.passports.filter((p) => p.ownerId === session.userId)
+    ? (await readEcosystemDb()).passports.filter((p) => p.ownerId === session.userId)
     : [];
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "AI Bike Doctor" }]} />
+    <>
+      <section className="theme-dark bg-panel">
+        <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+          <h1 className="font-display max-w-3xl text-4xl sm:text-5xl">Tell us what the bike is doing</h1>
+          <p className="mb-10 mt-4 max-w-2xl text-lg text-muted">
+            You'll get the likely causes, a straight answer on whether to ride it, and the smallest
+            service that puts it right.
+          </p>
+          <WorkshopDesk aiEnabled={isClaudeConfigured()} />
+        </div>
+      </section>
 
-      <div className="max-w-3xl space-y-4 pb-12 border-b border-[#3A3E40] mb-12">
-        <p className="mono-label text-[#89917A]">AI Cycling Intelligence</p>
-        <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-          AI Bike Doctor &amp; Engineering Advisor.
-        </h1>
-        <p className="text-[#A7AAA5] leading-relaxed">
-          Structured diagnostic triage, suspension baseline guidance and upgrade compatibility
-          grounded in your registered Digital Bike Passport. Possible causes are always separated
-          from technician-confirmed findings.
-        </p>
-      </div>
-
-      <AiAssistantPanel
-        passports={passports}
-        authenticated={Boolean(session)}
-      />
-    </div>
+      {session && (
+        <section className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12">
+          <h2 className="font-display mb-8 text-3xl">Ask about one of your bikes</h2>
+          <AiAssistantPanel passports={passports} authenticated />
+        </section>
+      )}
+    </>
   );
 }

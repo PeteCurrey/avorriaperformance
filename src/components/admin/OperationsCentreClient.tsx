@@ -144,64 +144,64 @@ export function OperationsCentreClient({
 
   return (
     <div className="space-y-10">
-      <div className="border-b border-[#3A3E40] pb-6">
-        <p className="mono-label text-[#89917A]">AVORRIA Internal Operating System</p>
-        <h1 className="font-editorial text-4xl text-[#F4F4F0] mt-1">Operations Centre</h1>
+      <div className="border-b border-line pb-6">
+        <p className="mono-label text-accent">AVORRIA Internal Operating System</p>
+        <h1 className="font-display text-4xl text-ink mt-1">Operations Centre</h1>
       </div>
 
       {msg && (
-        <div className="border border-[#89917A] bg-[#89917A]/15 p-3 text-xs text-[#F4F4F0]">
+        <div className="border border-accent bg-accent-fill/15 p-3 text-xs text-ink">
           {msg}
         </div>
       )}
 
       {/* TODAY'S OPERATIONS & COMMERCIAL KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-5">
-          <p className="mono-label text-[#A7AAA5]">Active Jobs</p>
-          <p className="text-3xl font-light text-[#F4F4F0] mt-2">{jobs.length}</p>
+        <div className="border border-line bg-raised p-5">
+          <p className="mono-label text-muted">Active Jobs</p>
+          <p className="text-3xl font-light text-ink mt-2">{jobs.length}</p>
         </div>
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-5">
-          <p className="mono-label text-[#A7AAA5]">QC Pending</p>
-          <p className="text-3xl font-light text-[#89917A] mt-2">{qcPending}</p>
+        <div className="border border-line bg-raised p-5">
+          <p className="mono-label text-muted">QC Pending</p>
+          <p className="text-3xl font-light text-accent mt-2">{qcPending}</p>
         </div>
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-5">
-          <p className="mono-label text-[#A7AAA5]">Safety Exceptions</p>
-          <p className="text-3xl font-light text-[#F4F4F0] mt-2">{safetyExceptions}</p>
+        <div className="border border-line bg-raised p-5">
+          <p className="mono-label text-muted">Safety Exceptions</p>
+          <p className="text-3xl font-light text-ink mt-2">{safetyExceptions}</p>
         </div>
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-5">
-          <p className="mono-label text-[#A7AAA5]">Booked Job Value</p>
-          <p className="text-2xl font-mono text-[#F4F4F0] mt-2">{formatGBP(bookedValue)}</p>
+        <div className="border border-line bg-raised p-5">
+          <p className="mono-label text-muted">Booked Job Value</p>
+          <p className="text-2xl font-mono text-ink mt-2">{formatGBP(bookedValue)}</p>
         </div>
-        <div className="border border-[#3A3E40] bg-[#292C2D] p-5">
-          <p className="mono-label text-[#A7AAA5]">Collected Job Revenue</p>
-          <p className="text-2xl font-mono text-[#89917A] mt-2">{formatGBP(collectedValue)}</p>
+        <div className="border border-line bg-raised p-5">
+          <p className="mono-label text-muted">Collected Job Revenue</p>
+          <p className="text-2xl font-mono text-accent mt-2">{formatGBP(collectedValue)}</p>
         </div>
       </div>
 
       {/* AI OPERATIONS ADVISORY */}
-      <div className="border border-[#3A3E40] bg-[#292C2D] p-6 space-y-2 text-xs">
-        <p className="mono-label text-[#89917A]">AI Operations Assistant (Advisory Only)</p>
+      <div className="border border-line bg-raised p-6 space-y-2 text-xs">
+        <p className="mono-label text-accent">AI Operations Assistant (Advisory Only)</p>
         {aiBriefing.suggestions.map((s) => (
-          <p key={s} className="text-[#F4F4F0]">· {s}</p>
+          <p key={s} className="text-ink">· {s}</p>
         ))}
         {aiBriefing.riskFlags.map((r) => (
-          <p key={r} className="text-[#89917A]">! {r}</p>
+          <p key={r} className="text-accent">! {r}</p>
         ))}
-        <p className="text-[#A7AAA5] italic">{aiBriefing.disclaimer}</p>
+        <p className="text-muted italic">{aiBriefing.disclaimer}</p>
       </div>
 
       {/* SCHEDULING & DISPATCH */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleSchedule}
-          className="lg:col-span-5 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4"
+          className="lg:col-span-5 border border-line bg-raised p-6 space-y-4"
         >
-          <p className="mono-label text-[#89917A]">Workshop &amp; Mobile Resource Scheduling</p>
+          <p className="mono-label text-accent">Workshop &amp; Mobile Resource Scheduling</p>
           <select
             value={schedJobId}
             onChange={(e) => setSchedJobId(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-xs text-[#F4F4F0]"
+            className="w-full border border-line bg-page px-3 py-2.5 text-xs text-ink"
           >
             {jobs.map((j) => (
               <option key={j.id} value={j.id}>
@@ -212,7 +212,7 @@ export function OperationsCentreClient({
           <select
             value={schedEngineerId}
             onChange={(e) => setSchedEngineerId(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-xs text-[#F4F4F0]"
+            className="w-full border border-line bg-page px-3 py-2.5 text-xs text-ink"
           >
             {engineers.map((eng) => (
               <option key={eng.id} value={eng.id}>
@@ -223,7 +223,7 @@ export function OperationsCentreClient({
           <select
             value={schedResourceId}
             onChange={(e) => setSchedResourceId(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-xs text-[#F4F4F0]"
+            className="w-full border border-line bg-page px-3 py-2.5 text-xs text-ink"
           >
             {resources.map((r) => (
               <option key={r.id} value={r.id}>
@@ -236,12 +236,12 @@ export function OperationsCentreClient({
               type="date"
               value={schedDate}
               onChange={(e) => setSchedDate(e.target.value)}
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2.5 text-xs text-ink"
             />
             <select
               value={schedWindow}
               onChange={(e) => setSchedWindow(e.target.value)}
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2.5 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2.5 text-xs text-ink"
             >
               <option value="morning">Morning</option>
               <option value="midday">Midday</option>
@@ -250,20 +250,20 @@ export function OperationsCentreClient({
           </div>
           <button
             type="submit"
-            className="w-full bg-[#89917A] py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0]"
+            className="w-full bg-accent-fill py-3 mono-label text-on-fill font-medium hover:bg-invert"
           >
             Reserve Engineer &amp; Resource
           </button>
         </form>
 
         {/* JOB QUEUE & QC */}
-        <div className="lg:col-span-7 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4">
+        <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <p className="mono-label text-[#89917A]">Unified Engineering Job Queue</p>
+            <p className="mono-label text-accent">Unified Engineering Job Queue</p>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-1.5 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-1.5 text-xs text-ink"
             >
               <option value="all">All Statuses</option>
               <option value="request_received">Request Received</option>
@@ -275,16 +275,16 @@ export function OperationsCentreClient({
           </div>
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {filteredJobs.map((j) => (
-              <div key={j.id} className="border border-[#3A3E40] bg-[#202324] p-4 space-y-2 text-xs">
+              <div key={j.id} className="border border-line bg-page p-4 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="font-mono text-[#89917A]">
+                  <span className="font-mono text-accent">
                     {j.jobReference} · {j.status.toUpperCase()}
                   </span>
-                  <span className="text-[#A7AAA5]">
+                  <span className="text-muted">
                     {j.scheduledDate ?? "Unscheduled"} · QC: {j.qcStatus}
                   </span>
                 </div>
-                <p className="text-sm text-[#F4F4F0]">
+                <p className="text-sm text-ink">
                   {j.bikeLabel} — {j.serviceName} ({j.customerName})
                 </p>
                 {j.qcRequired && j.qcStatus === "pending" && (
@@ -292,14 +292,14 @@ export function OperationsCentreClient({
                     <button
                       type="button"
                       onClick={() => handleQualityReview(j.id, "approved")}
-                      className="bg-[#89917A] px-3 py-1.5 mono-label text-[#161819] font-medium"
+                      className="bg-accent-fill px-3 py-1.5 mono-label text-on-fill font-medium"
                     >
                       Approve QC
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQualityReview(j.id, "rejected")}
-                      className="border border-[#3A3E40] px-3 py-1.5 mono-label text-[#A7AAA5]"
+                      className="border border-line px-3 py-1.5 mono-label text-muted"
                     >
                       Reject QC
                     </button>
@@ -315,9 +315,9 @@ export function OperationsCentreClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form
           onSubmit={handleAddSku}
-          className="lg:col-span-5 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-3"
+          className="lg:col-span-5 border border-line bg-raised p-6 space-y-3"
         >
-          <p className="mono-label text-[#89917A]">Register Workshop Inventory SKU</p>
+          <p className="mono-label text-accent">Register Workshop Inventory SKU</p>
           <div className="grid grid-cols-2 gap-3">
             <input
               type="text"
@@ -325,7 +325,7 @@ export function OperationsCentreClient({
               placeholder="SKU (e.g. SHM-L05A)"
               value={sku}
               onChange={(e) => setSku(e.target.value)}
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2 text-xs text-ink"
             />
             <input
               type="text"
@@ -333,7 +333,7 @@ export function OperationsCentreClient({
               placeholder="Manufacturer"
               value={mfg}
               onChange={(e) => setMfg(e.target.value)}
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2 text-xs text-ink"
             />
           </div>
           <input
@@ -342,7 +342,7 @@ export function OperationsCentreClient({
             placeholder="Part Description"
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
-            className="w-full border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+            className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
           />
           <div className="grid grid-cols-3 gap-3">
             <input
@@ -350,48 +350,48 @@ export function OperationsCentreClient({
               value={costPence}
               onChange={(e) => setCostPence(Number(e.target.value))}
               placeholder="Cost (p)"
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2 text-xs text-ink"
             />
             <input
               type="number"
               value={sellPence}
               onChange={(e) => setSellPence(Number(e.target.value))}
               placeholder="Sell (p)"
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2 text-xs text-ink"
             />
             <input
               type="number"
               value={stockQty}
               onChange={(e) => setStockQty(Number(e.target.value))}
               placeholder="Stock"
-              className="border border-[#3A3E40] bg-[#202324] px-3 py-2 text-xs text-[#F4F4F0]"
+              className="border border-line bg-page px-3 py-2 text-xs text-ink"
             />
           </div>
           <button
             type="submit"
-            className="w-full bg-[#89917A] py-2.5 mono-label text-[#161819] font-medium"
+            className="w-full bg-accent-fill py-2.5 mono-label text-on-fill font-medium"
           >
             Add Inventory SKU
           </button>
         </form>
 
-        <div className="lg:col-span-7 border border-[#3A3E40] bg-[#292C2D] p-6 space-y-4">
-          <p className="mono-label text-[#89917A]">
+        <div className="lg:col-span-7 border border-line bg-raised p-6 space-y-4">
+          <p className="mono-label text-accent">
             Inventory ({inventory.length} SKUs) &amp; Purchase Requests ({purchaseRequests.length})
           </p>
           {inventory.map((item) => (
-            <div key={item.id} className="flex justify-between text-xs border-b border-[#3A3E40] pb-2">
-              <span className="text-[#F4F4F0]">
+            <div key={item.id} className="flex justify-between text-xs border-b border-line pb-2">
+              <span className="text-ink">
                 {item.sku} · {item.manufacturer} {item.description}
               </span>
-              <span className="font-mono text-[#89917A]">
+              <span className="font-mono text-accent">
                 Stock: {item.physicalStock} · {formatGBP(item.sellingPricePence)}
               </span>
             </div>
           ))}
           {purchaseRequests.map((pr) => (
-            <div key={pr.id} className="flex items-center justify-between text-xs border-b border-[#3A3E40] pb-2">
-              <span className="text-[#A7AAA5]">
+            <div key={pr.id} className="flex items-center justify-between text-xs border-b border-line pb-2">
+              <span className="text-muted">
                 PO {pr.id}: {pr.sku} ×{pr.quantity} ({pr.status})
               </span>
               <div className="flex gap-2">
@@ -399,7 +399,7 @@ export function OperationsCentreClient({
                   <button
                     type="button"
                     onClick={() => handlePoAction(pr.id, "approve_po")}
-                    className="border border-[#89917A] px-2.5 py-1 mono-label text-[#89917A]"
+                    className="border border-accent px-2.5 py-1 mono-label text-accent"
                   >
                     Approve PO
                   </button>
@@ -408,7 +408,7 @@ export function OperationsCentreClient({
                   <button
                     type="button"
                     onClick={() => handlePoAction(pr.id, "goods_received")}
-                    className="bg-[#89917A] px-2.5 py-1 mono-label text-[#161819]"
+                    className="bg-accent-fill px-2.5 py-1 mono-label text-on-fill"
                   >
                     Goods Received
                   </button>

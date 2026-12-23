@@ -9,14 +9,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-a",
     travelFeePence: 0,
     minimumBookingPence: 3900,
-    leadTimeDescription: "Core Zone A — No call-out fee. Typical dispatch within 2–4 working days.",
-    summary:
-      "Primary mobile workshop hub serving Sheffield's road climbs, Peak District gravel corridors, and urban commuter routes.",
-    localContext:
-      "From steep gritstone ascents out of Fulwood and Dore to daily commuter corridors along Ecclesall Road and Kelham Island, Sheffield bikes see heavy brake wear and wet-weather drivetrain load.",
+    leadTimeDescription: "No travel charge.",
+    summary: "The whole city, out to Stocksbridge and Bradfield.",
+    localContext: "Steep hills and wet winters are hard on brake pads and chains, so those are the first things we measure here.",
     popularCorridors: ["Ecclesall & Dore", "Kelham Island & City Centre", "Hillsborough & Stannington", "Stocksbridge & Bradfield"],
-    workshopNotes:
-      "Our mobile workshop operates across residential driveways, workplace car parks and approved club meeting points throughout S1–S36.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -27,14 +24,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-a",
     travelFeePence: 0,
     minimumBookingPence: 3900,
-    leadTimeDescription: "Core Zone A — No call-out fee. Typical dispatch within 2–4 working days.",
-    summary:
-      "Full mobile workshop coverage across Rotherham, Wickersley, Bramley and the Dearne Valley.",
-    localContext:
-      "Serving road cyclists, leisure riders along the Trans Pennine Trail, and workplace commuters across Rotherham's business parks.",
+    leadTimeDescription: "No travel charge.",
+    summary: "Rotherham, Wickersley, Wath and the Dearne Valley.",
+    localContext: "We cover homes across the borough and workplaces around Waverley and Catcliffe.",
     popularCorridors: ["Wickersley & Bramley", "Moorgate & Whiston", "Wath-upon-Dearne", "Catcliffe & Waverley"],
-    workshopNotes:
-      "Ideal for home servicing and workplace maintenance days across Waverley Advanced Manufacturing Park and Rotherham town centres.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -45,14 +39,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-b",
     travelFeePence: 1000,
     minimumBookingPence: 6900,
-    leadTimeDescription: "Regional Zone B — £10 travel contribution (waived on bookings over £150 or multi-bike visits).",
-    summary:
-      "Scheduled mobile workshop visits across Doncaster, Bessacarr, Tickhill and Bawtry.",
-    localContext:
-      "Flat, fast Vale of York road loops and canal towpath commuting demand clean, low-friction drivetrains and true wheels.",
+    leadTimeDescription: "£10 travel, free if you spend £150 or book two or more bikes.",
+    summary: "Doncaster, Bessacarr, Tickhill and Bawtry.",
+    localContext: "Flat, fast roads reward a clean drivetrain and straight wheels.",
     popularCorridors: ["Bessacarr & Cantley", "Tickhill & Bawtry", "Sprotbrough", "Lakeside & iPort"],
-    workshopNotes:
-      "Grouped route days keep travel charges minimal; multi-bike household or club bookings waive the £10 Zone B travel fee.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -63,14 +54,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-b",
     travelFeePence: 1000,
     minimumBookingPence: 6900,
-    leadTimeDescription: "Regional Zone B — £10 travel contribution (waived on bookings over £150 or multi-bike visits).",
-    summary:
-      "Doorstep bicycle servicing and suspension setup for Barnsley, Penistone and the Pennine foothills.",
-    localContext:
-      "Riders heading out toward Penistone, Langsett and Holme Moss rely on dependable hydraulic braking and winter-ready bearings.",
+    leadTimeDescription: "£10 travel, free if you spend £150 or book two or more bikes.",
+    summary: "Barnsley, Penistone and the edge of the Pennines.",
+    localContext: "If you ride out towards Langsett or Holme Moss, good brakes and sealed bearings matter most.",
     popularCorridors: ["Penistone & Silkstone", "Dodworth & Cawthorne", "Wombwell & Hoyland", "Barnsley Central"],
-    workshopNotes:
-      "Morning and afternoon appointment windows available across S70–S75 with full mobile workshop tooling.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -81,14 +69,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-a",
     travelFeePence: 0,
     minimumBookingPence: 3900,
-    leadTimeDescription: "Core Zone A — No call-out fee. Typical dispatch within 2–4 working days.",
-    summary:
-      "Direct South-to-Peak coverage across Chesterfield, Brampton, Dronfield and Bolsover.",
-    localContext:
-      "A gateway for Peak District road and gravel riding, where high-gradient climbs and gritstone descents test gearing and disc brakes.",
+    leadTimeDescription: "No travel charge.",
+    summary: "Chesterfield, Brampton, Dronfield and Bolsover.",
+    localContext: "Close to the Peak, so bikes here see long descents. We check pads and rotors on every visit.",
     popularCorridors: ["Brampton & Walton", "Dronfield & Unstone", "Hasland & Wingerworth", "Staveley & Bolsover"],
-    workshopNotes:
-      "Frequently paired with Sheffield South routes for rapid response across S40–S45.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -99,14 +84,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-b",
     travelFeePence: 1000,
     minimumBookingPence: 6900,
-    leadTimeDescription: "Regional Zone B — £10 travel contribution (waived on bookings over £150 or multi-bike visits).",
-    summary:
-      "Mobile servicing and trail bike care for Worksop, Clumber Park and North Nottinghamshire.",
-    localContext:
-      "Supporting Sherwood and Clumber Park gravel, MTB and family riders with convenient driveway servicing.",
+    leadTimeDescription: "£10 travel, free if you spend £150 or book two or more bikes.",
+    summary: "Worksop, Clumber Park and nearby villages.",
+    localContext: "Good for family visits: we can work through several bikes in one stop.",
     popularCorridors: ["Worksop Central", "Manton & Gateford", "Shireoaks", "Blyth & Carlton-in-Lindrick"],
-    workshopNotes:
-      "Ideal for multi-bike family tune-ups and gravel/MTB tubeless or suspension preparation.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -117,14 +99,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-c",
     travelFeePence: 1500,
     minimumBookingPence: 7900,
-    leadTimeDescription: "Extended East Midlands Zone C — £15 travel fee; minimum booking £79 (Essential Service or equivalent).",
-    summary:
-      "Dedicated East Midlands route days for Nottingham city, West Bridgford, Beeston and Rushcliffe.",
-    localContext:
-      "Serving Nottingham's thriving commuter network, Trent Valley road clubs, and corporate workplaces.",
+    leadTimeDescription: "£15 travel.",
+    summary: "Nottingham, West Bridgford, Beeston and Rushcliffe.",
+    localContext: "We come on set route days, so booking a week or so ahead gives you the best choice.",
     popularCorridors: ["West Bridgford & Ruddington", "Beeston & Wollaton", "Mapperley & Arnold", "Nottingham Science Park"],
-    workshopNotes:
-      "Operated on scheduled East Midlands route days and commercial workplace visits. Multi-bike or fleet days qualify for reduced travel fees.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
   {
@@ -135,14 +114,11 @@ export const SERVICE_AREAS: ServiceArea[] = [
     zone: "zone-c",
     travelFeePence: 1500,
     minimumBookingPence: 7900,
-    leadTimeDescription: "Extended East Midlands Zone C — £15 travel fee; minimum booking £79 (Essential Service or equivalent).",
-    summary:
-      "Scheduled mobile workshop servicing across Derby, Duffield, Allestree and Littleover.",
-    localContext:
-      "Supporting Derby's engineering employers, velodrome/road riders and Peak fringe cyclists with doorstep precision care.",
+    leadTimeDescription: "£15 travel.",
+    summary: "Derby, Duffield, Allestree and Littleover.",
+    localContext: "We come on set route days, and run workplace visits for Derby employers.",
     popularCorridors: ["Allestree & Duffield", "Littleover & Mickleover", "Pride Park & City", "Chellaston"],
-    workshopNotes:
-      "Scheduled alongside our East Midlands corridor. Workplace service days for Derby employers available by enquiry.",
+    workshopNotes: "We can work on a drive, at the kerb or in a work car park.",
     published: true,
   },
 ];

@@ -44,6 +44,7 @@ import {
   WorkshopResource,
 } from "@/types/domain";
 import { hashPassword } from "@/lib/auth";
+import { isDemoMode } from "@/lib/runtime-mode";
 import { MEMBERSHIP_PLANS } from "@/data/memberships";
 import { SERVICE_PLANS } from "@/data/service-plans";
 
@@ -93,7 +94,31 @@ export interface EcosystemDatabase {
   auditLogs: AuditLogEntry[];
 }
 
+/** Hosted deployments get the catalogue data but none of the demo people, bikes or fleets. */
 function buildSeedDatabase(): EcosystemDatabase {
+  const seed = buildDemoDatabase();
+  if (isDemoMode()) return seed;
+  return {
+    ...seed,
+    users: [],
+    passports: [],
+    memberships: [],
+    servicePlanEntitlements: [],
+    ownershipTransfers: [],
+    fleets: [],
+    organisationMembers: [],
+    fleetLocations: [],
+    fleetContracts: [],
+    fleetNotifications: [],
+    fleetServiceRequests: [],
+    events: [],
+    engineerJobs: [],
+    engineeringJobs: [],
+    operationalNotifications: [],
+  };
+}
+
+function buildDemoDatabase(): EcosystemDatabase {
   const defaultPasswordHash = hashPassword("AvorriaDemo2026!");
 
   return {
@@ -700,7 +725,7 @@ export function sanitizePassportForPublic(passport: DigitalBikePassport) {
       recordId: r.recordId,
       date: r.date,
       serviceName: r.serviceName,
-      organisationName: r.organisationName ?? "AVORRIA Performance Engineering",
+      organisationName: r.organisationName ?? "Avorria Performance",
       technicianCredential: r.technicianCredential,
       workCompleted: r.workCompleted,
       measurements: r.measurements,

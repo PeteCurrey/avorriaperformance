@@ -61,47 +61,47 @@ export function EngineerPortalClient({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#3A3E40] pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-line pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="mono-label text-[#89917A]">Mobile Engineer Workspace</p>
-          <h1 className="font-editorial text-3xl sm:text-4xl text-[#F4F4F0] mt-1">
+          <p className="mono-label text-accent">Mobile Engineer Workspace</p>
+          <h1 className="font-display text-3xl sm:text-4xl text-ink mt-1">
             {technicianName}
           </h1>
-          <p className="text-xs text-[#A7AAA5] mt-1">
+          <p className="text-xs text-muted mt-1">
             Assigned Digital Job Cards, Inspections, Variations &amp; Passport Completion.
           </p>
         </div>
         <Link
           href="/ai-bike-doctor"
-          className="border border-[#89917A] px-5 py-3 mono-label text-[#89917A] text-center"
+          className="border border-accent px-5 py-3 mono-label text-accent text-center"
         >
           AI Workshop Assistant
         </Link>
       </div>
 
       {feedback && (
-        <div className="border border-[#89917A] bg-[#89917A]/15 p-4 text-sm text-[#F4F4F0]">
+        <div className="border border-accent bg-accent-fill/15 p-4 text-sm text-ink">
           {feedback}
         </div>
       )}
 
       <div className="space-y-8">
         {jobs.map((job) => (
-          <div key={job.id} className="border border-[#3A3E40] bg-[#292C2D] p-5 sm:p-7 space-y-6">
-            <div className="border-b border-[#3A3E40] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div key={job.id} className="border border-line bg-raised p-5 sm:p-7 space-y-6">
+            <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="mono-label text-[#89917A]">
+                <span className="mono-label text-accent">
                   {job.jobReference} · {job.status.replace(/_/g, " ").toUpperCase()}
                 </span>
-                <h2 className="text-2xl font-light text-[#F4F4F0] mt-1">{job.bikeLabel}</h2>
-                <p className="text-xs text-[#A7AAA5]">
+                <h2 className="text-2xl font-light text-ink mt-1">{job.bikeLabel}</h2>
+                <p className="text-xs text-muted">
                   {job.serviceName} · {job.customerName} · {job.locationAddress} ({job.postcode ?? ""})
                 </p>
               </div>
               {job.passportId && (
                 <Link
                   href={`/passport/${job.passportId}`}
-                  className="border border-[#3A3E40] px-4 py-2.5 mono-label text-[#F4F4F0] text-center"
+                  className="border border-line px-4 py-2.5 mono-label text-ink text-center"
                 >
                   Passport {job.passportId}
                 </Link>
@@ -121,7 +121,7 @@ export function EngineerPortalClient({
                       reason: "Engineer started work on site",
                     })
                   }
-                  className="bg-[#89917A] py-3.5 px-4 mono-label text-[#161819] font-medium"
+                  className="bg-accent-fill py-3.5 px-4 mono-label text-on-fill font-medium"
                 >
                   Start Job
                 </button>
@@ -137,7 +137,7 @@ export function EngineerPortalClient({
                       reason: "Paused awaiting parts",
                     })
                   }
-                  className="border border-[#3A3E40] py-3.5 px-4 mono-label text-[#F4F4F0]"
+                  className="border border-line py-3.5 px-4 mono-label text-ink"
                 >
                   Pause (Parts)
                 </button>
@@ -153,7 +153,7 @@ export function EngineerPortalClient({
                       reason: "Submitted for Quality Control",
                     })
                   }
-                  className="border border-[#89917A] py-3.5 px-4 mono-label text-[#89917A]"
+                  className="border border-accent py-3.5 px-4 mono-label text-accent"
                 >
                   Submit for QC
                 </button>
@@ -162,7 +162,7 @@ export function EngineerPortalClient({
                 <button
                   type="button"
                   onClick={() => callOps({ action: "complete_job", jobId: job.id })}
-                  className="bg-[#89917A] py-3.5 px-4 mono-label text-[#161819] font-medium"
+                  className="bg-accent-fill py-3.5 px-4 mono-label text-on-fill font-medium"
                 >
                   Complete &amp; Update Passport
                 </button>
@@ -171,19 +171,19 @@ export function EngineerPortalClient({
 
             {/* STRUCTURED INSPECTIONS */}
             <div className="space-y-3">
-              <p className="mono-label text-[#89917A]">
+              <p className="mono-label text-accent">
                 Inspection Checklist (Explicit Outcome Required)
               </p>
               {job.inspections.map((ins) => (
                 <div
                   key={ins.id}
-                  className="border border-[#3A3E40] bg-[#202324] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="border border-line bg-page p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div>
-                    <span className="mono-label text-[#A7AAA5]">
+                    <span className="mono-label text-muted">
                       {ins.area} {ins.safetyCritical ? "· SAFETY CRITICAL" : ""}
                     </span>
-                    <p className="text-sm text-[#F4F4F0]">{ins.label}</p>
+                    <p className="text-sm text-ink">{ins.label}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {(["pass", "advisory", "fail", "not_applicable"] as InspectionOutcome[]).map(
@@ -201,8 +201,8 @@ export function EngineerPortalClient({
                           }
                           className={`px-3 py-2 mono-label border ${
                             ins.outcome === outcome
-                              ? "border-[#89917A] bg-[#89917A] text-[#161819] font-medium"
-                              : "border-[#3A3E40] text-[#A7AAA5]"
+                              ? "border-accent bg-accent-fill text-on-fill font-medium"
+                              : "border-line text-muted"
                           }`}
                         >
                           {outcome.replace("_", " ")}
@@ -216,8 +216,8 @@ export function EngineerPortalClient({
 
             {/* REQUEST ADDITIONAL CUSTOMER WORK (VARIATION) */}
             {job.status !== "completed" && job.status !== "closed" && (
-              <div className="border border-[#3A3E40] bg-[#202324] p-4 space-y-3">
-                <p className="mono-label text-[#89917A]">
+              <div className="border border-line bg-page p-4 space-y-3">
+                <p className="mono-label text-accent">
                   Request Customer Approval for Additional Work
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -226,34 +226,34 @@ export function EngineerPortalClient({
                     placeholder="Reason (e.g. Worn chain >0.75%)"
                     value={varReason}
                     onChange={(e) => setVarReason(e.target.value)}
-                    className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+                    className="border border-line bg-raised px-3 py-2 text-xs text-ink"
                   />
                   <input
                     type="text"
                     placeholder="Description & parts needed"
                     value={varDesc}
                     onChange={(e) => setVarDesc(e.target.value)}
-                    className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+                    className="border border-line bg-raised px-3 py-2 text-xs text-ink"
                   />
                   <input
                     type="number"
                     value={varPartsPence}
                     onChange={(e) => setVarPartsPence(Number(e.target.value))}
                     placeholder="Parts (pence)"
-                    className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+                    className="border border-line bg-raised px-3 py-2 text-xs text-ink"
                   />
                   <input
                     type="number"
                     value={varLabourPence}
                     onChange={(e) => setVarLabourPence(Number(e.target.value))}
                     placeholder="Additional Labour (pence)"
-                    className="border border-[#3A3E40] bg-[#292C2D] px-3 py-2 text-xs text-[#F4F4F0]"
+                    className="border border-line bg-raised px-3 py-2 text-xs text-ink"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => handleVariation(job.id)}
-                  className="border border-[#89917A] px-4 py-2.5 mono-label text-[#89917A]"
+                  className="border border-accent px-4 py-2.5 mono-label text-accent"
                 >
                   Send Variation for Customer Approval
                 </button>

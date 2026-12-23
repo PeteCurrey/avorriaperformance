@@ -72,16 +72,16 @@ describe("Directive 004 — Memberships, Service Plans, Entitlements & Stripe Li
     let db = await readEcosystemDb();
     let summary = getUserEntitlementSummary(db, userId);
     expect(summary.membershipTier).toBe("avorria-plus");
-    expect(summary.labourDiscountPercent).toBe(15);
+    expect(summary.labourDiscountPercent).toBe(10);
     expect(summary.verifiedMembershipPayment).toBe(true);
 
-    // 3. Booking calculation applies verified 15% discount
+    // 3. Booking calculation applies verified 10% discount
     const discounted = calculateServerSideBookingPricing(db, {
       userId,
       postcode: "S10 3AB",
       bikes: [{ bicycleType: "road", serviceSlug: "complete-service", extraIds: [] }],
     });
-    expect(discounted.memberDiscountPence).toBe(Math.round((12900 * 15) / 100));
+    expect(discounted.memberDiscountPence).toBe(Math.round((12900 * 10) / 100));
     expect(discounted.finalTotalPence).toBe(12900 - discounted.memberDiscountPence);
 
     // 4. Failed payment revokes verified benefit status

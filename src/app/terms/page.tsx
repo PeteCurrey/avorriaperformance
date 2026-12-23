@@ -1,64 +1,36 @@
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { PageHead } from "@/components/layout/PageHead";
 
 export const metadata: Metadata = {
-  title: "Booking, Service & Safety Terms",
-  description:
-    "Clear customer-facing terms covering booking, cancellation, deposits, additional work approval, parts, warranty, property and e-bike battery handling.",
+  title: "Booking terms",
+  description: "Booking, cancelling, payment, parts, our guarantee and e-bike batteries.",
   alternates: { canonical: "/terms" },
 };
 
 const SECTIONS = [
-  {
-    title: "1. Booking & Appointment Requests",
-    body: "All bookings submitted through Avorria are subject to postcode zone eligibility, minimum booking values in Zone B/C, and technician capability verification. Appointments are confirmed once reviewed by dispatch.",
-  },
-  {
-    title: "2. Cancellation & Rescheduling",
-    body: "Customers may reschedule or cancel an appointment free of charge with at least 24 hours' notice prior to the agreed arrival window. Late cancellations within 24 hours or missed appointments where the technician has dispatched may incur a call-out contribution.",
-  },
-  {
-    title: "3. Deposits & Payment",
-    body: "During pre-launch, no card payment or deposit is collected online at booking submission. Where deposits are introduced for high-value custom builds or specialist parts orders, terms will be stated transparently prior to checkout.",
-  },
-  {
-    title: "4. Additional Work & Parts Approval",
-    body: "Replacement parts, wear items and additional labour outside the booked service scope are never fitted without prior customer approval. We provide itemised pricing before proceeding.",
-  },
-  {
-    title: "5. Parts & Workmanship Warranty",
-    body: "Avorria provides a 30-day workmanship guarantee on mechanical adjustments completed during a service, excluding normal wear, crash damage, misuse or third-party tampering. Supplied parts carry the relevant manufacturer warranty.",
-  },
-  {
-    title: "6. Customer Property & Inspection",
-    body: "Bicycles remain the customer's responsibility outside active workshop custody. Pre-existing frame cracks, seized components or corroded fasteners will be documented prior to work.",
-  },
-  {
-    title: "7. E-Bike & Lithium-Ion Battery Handling",
-    body: "Technicians inspect external mounts, connectors and mechanical components only. Avorria does not open, modify or repair sealed lithium-ion battery packs. Damaged or swollen batteries cannot be transported or serviced.",
-  },
+  { title: "Booking", body: "You send a request with a preferred day. The visit is booked once we confirm the day and time with you. Some areas have a travel charge or a smallest booking, shown before you send the request." },
+  { title: "Changing or cancelling", body: "Change or cancel for free with at least 24 hours' notice. If you cancel later than that, or aren't there when we arrive, we may charge a call-out fee." },
+  { title: "Payment", body: "We don't take payment or a deposit when you book online. If a custom build or a special parts order needs a deposit, we'll tell you the amount and terms before you pay." },
+  { title: "Parts and extra work", body: "We tell you the price of any part or extra work first, and only go ahead if you agree." },
+  { title: "Our guarantee", body: "We guarantee our work for 30 days. That doesn't cover normal wear, crash damage, misuse or work done by someone else. Parts carry their maker's warranty. None of this affects your legal rights." },
+  { title: "Your bike", body: "We're responsible for the bike while we're working on it. If we find a cracked frame, a seized part or anything else already damaged, we'll show you before we start." },
+  { title: "E-bike batteries", body: "We check mounts, connectors and mechanical parts. We don't open, modify or repair batteries, and we can't work on or carry one that's damaged or swollen." },
 ];
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "Service & Safety Terms" }]} />
-
-      <div className="max-w-3xl space-y-4 pb-12 border-b border-[#3A3E40]">
-        <p className="mono-label text-[#89917A]">Technical &amp; Operational Governance</p>
-        <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-          Booking, Service &amp; Safety Terms.
-        </h1>
+    <>
+      <PageHead title="Booking terms" />
+      <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
+        <div className="max-w-3xl border-t border-ink">
+          {SECTIONS.map((sec) => (
+            <section key={sec.title} className="border-b border-line py-6">
+              <h2 className="font-display text-xl">{sec.title}</h2>
+              <p className="mt-2 text-lg text-muted">{sec.body}</p>
+            </section>
+          ))}
+        </div>
       </div>
-
-      <div className="mt-10 max-w-3xl space-y-10">
-        {SECTIONS.map((sec) => (
-          <section key={sec.title} className="space-y-2 border-b border-[#3A3E40] pb-8">
-            <h2 className="text-xl font-light text-[#F4F4F0]">{sec.title}</h2>
-            <p className="text-sm text-[#A7AAA5] leading-relaxed">{sec.body}</p>
-          </section>
-        ))}
-      </div>
-    </div>
+    </>
   );
 }

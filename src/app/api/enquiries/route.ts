@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { commercialEnquirySchema } from "@/lib/validation";
 import { createCommercialEnquiryRecord } from "@/lib/store";
+import { IntakeUnavailableError } from "@/lib/intake";
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,7 +29,16 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 },
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof IntakeUnavailableError) {
+      return NextResponse.json(
+        {
+          error:
+            "We couldn't save your request, so it has not reached us. Please try again shortly.",
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       { error: "Unable to process enquiry. Please try again." },
       { status: 500 },

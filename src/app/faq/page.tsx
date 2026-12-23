@@ -1,76 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { PageHead } from "@/components/layout/PageHead";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
-  description:
-    "Answers on Avorria mobile bicycle servicing, postcode coverage, parts approval, e-bike safety and Digital Bike Passports.",
+  title: "Questions",
+  description: "How Avorria Performance visits work: parts, payment, e-bikes, space, weather and where we go.",
   alternates: { canonical: "/faq" },
 };
 
 const FAQS = [
-  {
-    q: "How does mobile servicing work at my home or workplace?",
-    a: "Our self-contained mobile workshop arrives at your driveway, kerbside or workplace car park. You hand over the bicycle, we perform the agreed inspection and service, and we walk you through any findings before issuing your Digital Bike Passport summary.",
-  },
-  {
-    q: "Are replacement parts included in the service price?",
-    a: "No. Listed service prices cover technician labour, workshop consumables (grease, threadlocker, standard degreaser/lubricants) and inspection. Replacement parts such as chains, cassettes, brake pads, cables or bearings are always itemised and approved by you before fitting.",
-  },
-  {
-    q: "Why does the booking form request a preferred date rather than showing live calendar slots?",
-    a: "We match technician capability (such as hydraulic or suspension certification) and regional route efficiency to each booking. Requests are reviewed by dispatch and confirmed directly rather than displaying synthetic availability.",
-  },
-  {
-    q: "When am I charged for a booking?",
-    a: "During our pre-launch appointment-request phase, no online card payment is taken on submission. Payment integration will be enabled only once fully configured and tested.",
-  },
-  {
-    q: "Do you work on e-bikes and cargo bikes?",
-    a: "Yes—our mechanical servicing covers drivetrain, hydraulic brakes, wheels and fastener torque on approved e-bike platforms. We never open sealed lithium-ion battery packs or perform unauthorised cell repairs.",
-  },
-  {
-    q: "Where does Avorria currently operate?",
-    a: "Our launch network covers Sheffield, Rotherham, Doncaster, Barnsley, Chesterfield, Worksop, Nottingham and Derby. National expansion is our long-term ambition.",
-  },
+  { q: "How does a visit work?", a: "We park, you hand over the bike, and we work on it in the van. Before we leave, we show you what we found and save it to the bike's Passport." },
+  { q: "Are parts included?", a: "No. The price covers labour, plus grease, oil and cleaning. If something needs replacing, we show you the reading and the price, and only fit it if you agree." },
+  { q: "Do I have to be there?", a: "At the start and end, yes, and reachable in between in case we need a yes on a part." },
+  { q: "Why do you ask for a preferred day instead of showing free slots?", a: "We group visits by area so we spend the day fixing bikes, not driving. We'll confirm your day and time by email or phone." },
+  { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },
+  { q: "Do you work on e-bikes?", a: "Yes: brakes, drivetrain, wheels and motor mounts. We don't open or repair batteries." },
+  { q: "Where do you go?", a: "Sheffield, Rotherham, Doncaster, Barnsley, Chesterfield, Worksop, Nottingham and Derby." },
 ];
 
 export default function FaqPage() {
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "FAQ" }]} />
-
-      <div className="max-w-3xl space-y-4 pb-12 border-b border-[#3A3E40]">
-        <p className="mono-label text-[#89917A]">Support &amp; Clarity</p>
-        <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-          Frequently Asked Questions.
-        </h1>
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }}
+      />
+      <PageHead title="Questions people ask" />
+      <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
+        <dl className="border-t border-ink">
+          {FAQS.map((f) => (
+            <div key={f.q} className="grid gap-2 border-b border-line py-6 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
+              <dt className="font-display text-xl">{f.q}</dt>
+              <dd className="max-w-2xl text-lg text-muted">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href="/contact" className="btn btn-primary">Ask something else</Link>
+          <Link href="/terms" className="btn btn-outline">Booking terms</Link>
+        </div>
       </div>
-
-      <div className="mt-10 divide-y divide-[#3A3E40] border-b border-[#3A3E40]">
-        {FAQS.map((item) => (
-          <div key={item.q} className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <h2 className="lg:col-span-5 text-lg font-light text-[#F4F4F0]">{item.q}</h2>
-            <p className="lg:col-span-7 text-sm text-[#A7AAA5] leading-relaxed">{item.a}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-12 flex flex-wrap gap-4">
-        <Link
-          href="/terms"
-          className="border border-[#F4F4F0]/40 px-6 py-3 mono-label text-[#F4F4F0] hover:border-[#89917A] hover:text-[#89917A] transition-colors"
-        >
-          Read Service &amp; Safety Terms
-        </Link>
-        <Link
-          href="/book"
-          className="bg-[#89917A] px-6 py-3 mono-label text-[#161819] font-medium hover:bg-[#F4F4F0] transition-colors"
-        >
-          Book Your Service
-        </Link>
-      </div>
-    </div>
+    </>
   );
 }

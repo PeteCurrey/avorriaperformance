@@ -9,7 +9,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "sprinter-van": {
     id: "sprinter-van",
     src: "/images/avorria-sprinter-van.jpg",
-    alt: "AVORRIA Performance Engineering Mercedes-Benz Sprinter L3H2 mobile workshop in matte graphite with muted sage geometric graphics and all-terrain wheels",
+    alt: "Avorria Performance Mercedes-Benz Sprinter L3H2 mobile workshop in matte graphite with muted sage geometric graphics and all-terrain wheels",
     category: "workshop",
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",
@@ -27,7 +27,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "van-mountains": {
     id: "van-mountains",
     src: "/images/avorria-van-mountains.jpg",
-    alt: "AVORRIA Performance Engineering Sprinter L3H2 mobile workshop stationed on an upland gritstone track",
+    alt: "Avorria Performance Sprinter L3H2 mobile workshop stationed on an upland gritstone track",
     category: "workshop",
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",
@@ -117,7 +117,7 @@ export const ASSET_REGISTER: Record<string, AssetRecord> = {
   "workshop-van": {
     id: "workshop-van",
     src: "/images/avorria-sprinter-van.jpg",
-    alt: "AVORRIA Performance Engineering Mercedes-Benz Sprinter L3H2 mobile workshop",
+    alt: "Avorria Performance Mercedes-Benz Sprinter L3H2 mobile workshop",
     category: "workshop",
     status: "commissioned",
     license: "Avorria Master Brand Reference Asset",

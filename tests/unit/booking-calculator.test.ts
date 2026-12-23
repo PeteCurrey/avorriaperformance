@@ -28,7 +28,7 @@ describe("booking-calculator", () => {
     ]);
     expect(quote.zone).toBe("zone-b");
     expect(quote.travelFeePence).toBe(0);
-    expect(quote.travelWaivedReason).toContain("multi-bike");
+    expect(quote.travelWaivedReason).toContain("more than one bike");
     expect(quote.subtotalPence).toBe(7900 + 3900);
   });
 

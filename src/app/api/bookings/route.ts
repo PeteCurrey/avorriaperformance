@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bookingRequestSchema } from "@/lib/validation";
 import { createBookingRecord } from "@/lib/store";
+import { IntakeUnavailableError, saveIntake } from "@/lib/intake";
 import { getCurrentSession } from "@/lib/auth";
 import { appendAuditLog, readEcosystemDb, writeEcosystemDb } from "@/lib/ecosystem-store";
 import {
@@ -63,6 +64,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    await saveIntake("booking", record.reference, record);
+
     db.bookings.push(record);
     createJobsFromOrigin(db, {
       originType: "booking",
@@ -112,11 +115,20 @@ export async function POST(request: NextRequest) {
         estimatedDurationMinutes: record.estimatedDurationMinutes,
         paymentStatus: record.paymentStatus,
         message:
-          "Appointment request received. Our dispatch team will review technician capability and confirm your slot by email/phone. No payment has been taken.",
+          "We've got your request. We'll check the date and confirm your slot by email or phone. Nothing has been charged.",
       },
       { status: 201 },
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof IntakeUnavailableError) {
+      return NextResponse.json(
+        {
+          error:
+            "We couldn't save your request, so it has not reached us. Please try again shortly.",
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       { error: "Unable to process booking request. Please try again." },
       { status: 500 },

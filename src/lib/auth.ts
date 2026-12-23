@@ -1,10 +1,16 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { isDemoMode } from "@/lib/runtime-mode";
 import { UserRole } from "@/types/domain";
 
 const SESSION_COOKIE = "avorria_session";
-const SECRET =
-  process.env.AVORRIA_AUTH_SECRET || "avorria-dev-session-secret-change-in-production";
+
+function sessionSecret(): string {
+  const secret = process.env.AVORRIA_AUTH_SECRET;
+  if (secret) return secret;
+  if (isDemoMode()) return "avorria-local-development-only";
+  throw new Error("AVORRIA_AUTH_SECRET must be set on hosted deployments.");
+}
 
 export interface SessionPayload {
   userId: string;
@@ -35,7 +41,7 @@ export function signSessionToken(payload: Omit<SessionPayload, "exp">): string {
     exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7 days
   };
   const encoded = Buffer.from(JSON.stringify(full)).toString("base64url");
-  const sig = crypto.createHmac("sha256", SECRET).update(encoded).digest("base64url");
+  const sig = crypto.createHmac("sha256", sessionSecret()).update(encoded).digest("base64url");
   return `${encoded}.${sig}`;
 }
 
@@ -43,7 +49,7 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
   if (!token) return null;
   const [encoded, sig] = token.split(".");
   if (!encoded || !sig) return null;
-  const expectedSig = crypto.createHmac("sha256", SECRET).update(encoded).digest("base64url");
+  const expectedSig = crypto.createHmac("sha256", sessionSecret()).update(encoded).digest("base64url");
   if (sig.length !== expectedSig.length) return null;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) return null;
   try {

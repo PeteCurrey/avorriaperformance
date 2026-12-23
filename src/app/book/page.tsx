@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { PageHead } from "@/components/layout/PageHead";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { getCurrentSession } from "@/lib/auth";
 import { readEcosystemDb } from "@/lib/ecosystem-store";
 import { getUserEntitlementSummary, VerifiedEntitlementSummary } from "@/lib/entitlements";
 
 export const metadata: Metadata = {
-  title: "Book a Service",
+  title: "Book a visit",
   description:
-    "Check your postcode, calculate an indicative quote and request a mobile bicycle service appointment with Avorria.",
+    "Check your postcode, see the price and request a visit from the Avorria Performance van.",
   alternates: { canonical: "/book" },
 };
 
@@ -41,25 +41,15 @@ export default async function BookPage({
   }
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "Book" }]} />
-
-      <div className="max-w-3xl space-y-4 pb-12 border-b border-[#3A3E40] mb-12">
-        <p className="mono-label text-[#89917A]">Appointment Request &amp; Quotation</p>
-        <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-          Book your mobile workshop visit.
-        </h1>
-        <p className="text-[#A7AAA5] leading-relaxed">
-          Enter your postcode to verify coverage, select your bicycle (or link a registered Bike
-          Passport), and request a preferred arrival window.
-        </p>
-      </div>
-
+    <>
+      <PageHead title="Book a visit" intro="Tell us where the bike is and what it needs. The price updates as you go." />
+      <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
       <BookingFlow
         initialServiceSlug={service}
         registeredBikes={registeredBikes}
         entitlementSummary={entitlementSummary}
       />
-    </div>
+      </div>
+    </>
   );
 }

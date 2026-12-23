@@ -2,92 +2,119 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
-import { ExploreNavigation } from "@/components/layout/ExploreNavigation";
+
+const NAV = [
+  { href: "/services", label: "Services" },
+  { href: "/memberships", label: "Care plans" },
+  { href: "/mobile-workshop", label: "The workshop" },
+  { href: "/ai-bike-doctor", label: "Ask the desk" },
+  { href: "/business", label: "Business" },
+];
+
+const MORE = [
+  { href: "/performance", label: "Suspension, set-up and builds" },
+  { href: "/passport", label: "Bike Passport" },
+  { href: "/areas", label: "Areas we cover" },
+  { href: "/events", label: "Events" },
+  { href: "/about", label: "About" },
+  { href: "/faq", label: "Questions" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-  useEffect(() => {
-    setExploreOpen(false);
-  }, [pathname]);
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out ${
-          scrolled
-            ? "border-b border-[#3A3E40] bg-[#161819]/92 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
-            : "border-b border-transparent bg-transparent"
-        }`}
-      >
-        <div
-          className={`mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 transition-all duration-300 ${
-            scrolled ? "h-16" : "h-[74px]"
-          }`}
-        >
-          <Link
-            href="/"
-            className="flex items-center focus:outline-none"
-            aria-label="AVORRIA Performance Engineering Home"
-          >
-            <AvorriaWordmark size="sm" />
+    <header className="sticky top-0 z-50 border-b border-line bg-page">
+      <div className="mx-auto flex h-[68px] max-w-[1360px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+        <Link href="/" aria-label="Avorria Performance home" className="shrink-0">
+          <AvorriaWordmark className="h-[18px] sm:h-5" />
+        </Link>
+
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-8">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  className="border-b-2 border-transparent py-2 text-[15px] font-medium hover:border-line aria-[current=page]:border-livery"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link href="/book" className="btn btn-primary min-h-11 px-4 text-[15px] sm:px-5">
+            Book a visit
           </Link>
-
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setExploreOpen((v) => !v)}
-              aria-expanded={exploreOpen}
-              aria-controls="avorria-mega-menu"
-              aria-label="Open full-screen navigation menu"
-              className="explore-btn inline-flex h-10 items-center gap-2.5 border border-[#F4F4F0]/25 bg-[#161819]/40 backdrop-blur-sm px-3.5 sm:px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0] transition-colors hover:border-[#89917A] hover:bg-[#161819]/80"
-            >
-              <span>Explore</span>
-              <span className="flex w-3.5 flex-col gap-[3.5px]" aria-hidden="true">
-                <span className="burger-bar-1 block h-px origin-left bg-[#89917A]" />
-                <span className="burger-bar-2 block h-px origin-left bg-[#F4F4F0]" />
-                <span className="burger-bar-3 block h-px origin-left bg-[#F4F4F0]" />
-              </span>
-            </button>
-
-            <Link
-              href="/account"
-              className={`hidden sm:inline-flex h-10 items-center border border-[#F4F4F0]/20 bg-[#161819]/40 backdrop-blur-sm px-3.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-[#89917A] hover:bg-[#161819]/80 ${
-                pathname.startsWith("/account")
-                  ? "text-[#89917A]"
-                  : "text-[#F4F4F0]/85 hover:text-[#F4F4F0]"
-              }`}
-            >
-              Account
-            </Link>
-
-            <Link
-              href="/book"
-              className="group inline-flex h-10 items-center justify-center gap-2 bg-[#89917A] px-4 sm:px-5 text-[11px] font-medium tracking-[0.14em] uppercase text-[#161819] transition-colors duration-300 hover:bg-[#F4F4F0]"
-            >
-              <span>Book Service</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="inline-flex h-11 w-11 items-center justify-center lg:hidden"
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
-      </header>
+      </div>
 
-      <ExploreNavigation open={exploreOpen} onClose={() => setExploreOpen(false)} />
-    </>
+      {open && (
+        <nav
+          id="site-menu"
+          aria-label="Menu"
+          className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-page px-5 py-6 sm:px-8 lg:hidden"
+        >
+          <ul>
+            {NAV.map((item) => (
+              <li key={item.href} className="border-b border-line">
+                <Link href={item.href} className="font-display block py-4 text-2xl">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-6">
+            {MORE.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="block py-2.5 text-muted">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
   );
 }

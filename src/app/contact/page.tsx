@@ -1,50 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { CommercialEnquiryForm } from "@/components/forms/CommercialEnquiryForm";
+import { ContactForm } from "@/components/forms/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact Avorria",
-  description:
-    "Contact Avorria regarding mobile bicycle servicing, membership interest, or commercial and workplace clinics.",
+  title: "Contact",
+  description: "Send Avorria Performance a message about your bike, a booking or anything else.",
   alternates: { canonical: "/contact" },
 };
 
+const ELSEWHERE = [
+  { href: "/book", label: "Book a visit", note: "See the price and pick a day." },
+  { href: "/ai-bike-doctor", label: "Work out what's wrong", note: "The desk gives you a first read straight away." },
+  { href: "/business#enquiry", label: "Bikes at work, a club or a fleet", note: "Send us the details and we'll price it." },
+];
+
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-      <Breadcrumbs items={[{ label: "Contact" }]} />
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-5 space-y-6">
-          <p className="mono-label text-[#89917A]">Direct Dispatch &amp; Enquiries</p>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#F4F4F0]">
-            Speak with Avorria.
-          </h1>
-          <p className="text-[#A7AAA5] leading-relaxed">
-            For individual bicycle servicing, use our{" "}
-            <Link href="/book" className="underline text-[#F4F4F0] hover:text-[#89917A]">
-              online booking &amp; quotation flow
-            </Link>
-            . For workplace clinics, fleet maintenance, club events or membership launch enquiries,
-            complete the form opposite.
-          </p>
-          <div className="border-t border-[#3A3E40] pt-6 space-y-3 text-sm">
-            <div>
-              <p className="mono-label text-[#A7AAA5]">Operating Region</p>
-              <p className="text-[#F4F4F0] mt-1">South Yorkshire &amp; East Midlands, UK</p>
-            </div>
-            <div>
-              <p className="mono-label text-[#A7AAA5]">Hours</p>
-              <p className="text-[#F4F4F0] mt-1">Monday – Saturday · 08:30 – 17:30</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-7">
-          <CommercialEnquiryForm />
-        </div>
+    <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12 lg:py-20">
+      <div>
+        <h1 className="font-display text-4xl sm:text-6xl">Get in touch</h1>
+        <p className="mt-5 max-w-md text-lg text-muted">We work Monday to Saturday, 8:30 to 5:30. There may be a quicker way than a message:</p>
+        <ul className="mt-8 border-t border-ink">
+          {ELSEWHERE.map((x) => (
+            <li key={x.href} className="border-b border-line py-4">
+              <Link href={x.href} className="font-display text-xl underline-offset-4 hover:underline">{x.label}</Link>
+              <p className="text-muted">{x.note}</p>
+            </li>
+          ))}
+        </ul>
       </div>
+      <ContactForm />
     </div>
   );
 }

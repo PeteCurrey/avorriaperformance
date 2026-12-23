@@ -1,76 +1,90 @@
 import { MembershipPlan } from "@/types/domain";
+import { getServiceBySlug } from "@/data/services";
 
+/**
+ * Avorria Care: one membership, two paid levels, priced per bike.
+ * Prices are proposals until billing goes live. The rule to keep: a year of Care must
+ * cost less than booking the same visits separately (see CARE_VISITS and its test).
+ */
 export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   {
     id: "avorria-free",
     slug: "avorria-free",
-    name: "AVORRIA Free",
-    tagline: "Permanent Digital Bike Passport and foundational service history for every rider.",
+    name: "Bike Passport",
+    tagline: "A service record for every bike we work on.",
     monthlyPricePence: 0,
     annualPricePence: 0,
     status: "active_free",
-    priorityWindow: "Standard booking queue",
+    priorityWindow: "Standard booking",
     labourDiscountPercent: 0,
     includedAnnualChecks: 0,
-    features: [
-      "Unified AVORRIA customer account",
-      "Permanent Digital Bike Passport & QR identity",
-      "Verified technician service history archive",
-      "Baseline maintenance interval reminders",
-    ],
-    exclusions: [
-      "Member labour discounts and priority dispatch",
-      "Included annual workshop visits",
-      "Enhanced AI Suspension & Bike Builder tools",
-    ],
-    fairUseSummary: "Free for all registered riders. Supports multiple bicycles per account.",
+    features: ["Full service history", "Wear readings from each visit", "Reminders when something is due"],
+    exclusions: [],
+    fairUseSummary: "Free with any visit.",
   },
   {
     id: "avorria-plus",
     slug: "avorria-plus",
-    name: "AVORRIA Plus",
-    tagline: "Enhanced AI intelligence, member labour rates and priority mobile dispatch.",
-    monthlyPricePence: 1999,
-    annualPricePence: 19900,
+    name: "Care",
+    tagline: "For bikes ridden most weeks.",
+    monthlyPricePence: 1700,
+    annualPricePence: 18700,
     status: "proposed_stripe_gated",
-    priorityWindow: "48-hour priority booking window",
-    labourDiscountPercent: 15,
-    includedAnnualChecks: 1,
+    priorityWindow: "Booked ahead of non-members",
+    labourDiscountPercent: 10,
+    includedAnnualChecks: 0,
     features: [
-      "Everything in AVORRIA Free",
-      "Enhanced AI Service Advisor, Bike Builder & Suspension Advisor",
-      "15% member discount on workshop labour",
-      "1× Essential Check per membership year (upon verified payment)",
-      "48-hour priority dispatch across Zone A & Zone B",
+      "No travel charge anywhere we cover",
+      "10% off any other labour",
+      "Booked ahead of non-members",
+      "We suggest the date for each visit, so you don't have to remember",
     ],
-    exclusions: [
-      "Replacement wear parts (chains, cassettes, pads, bearings)",
-      "Unlimited repairs or crash damage",
-    ],
-    fairUseSummary: "Activated only upon verified Stripe subscription payment.",
+    exclusions: ["Replacement parts", "Crash damage"],
+    fairUseSummary: "One bike per plan. Twelve-month term.",
   },
   {
     id: "avorria-performance",
     slug: "avorria-performance",
-    name: "AVORRIA Performance",
-    tagline: "Specialist performance support, included service entitlements and exclusive events.",
-    monthlyPricePence: 3499,
-    annualPricePence: 34900,
+    name: "Care Performance",
+    tagline: "For high mileage, racing and expensive bikes.",
+    monthlyPricePence: 2900,
+    annualPricePence: 31900,
     status: "proposed_stripe_gated",
-    priorityWindow: "Next-available priority dispatch",
-    labourDiscountPercent: 20,
-    includedAnnualChecks: 2,
+    priorityWindow: "First call on new slots",
+    labourDiscountPercent: 15,
+    includedAnnualChecks: 1,
     features: [
-      "Everything in AVORRIA Plus",
-      "20% member discount on all labour & suspension services",
-      "1× Complete Service + 1× Essential Check per year (upon verified payment)",
-      "Priority access & member pricing on exclusive AVORRIA events",
-      "Multi-bike household passport & wear analytics",
+      "No travel charge anywhere we cover",
+      "15% off any other labour, including suspension",
+      "First call on new slots",
+      "Pre-event check timed around your calendar",
     ],
-    exclusions: [
-      "OEM suspension seal kits, bearings, drivetrains and tyres",
-      "Commercial/courier fleet usage",
-    ],
-    fairUseSummary: "Activated only upon verified Stripe subscription payment. Fair-use cap applies.",
+    exclusions: ["Replacement parts", "Crash damage"],
+    fairUseSummary: "One bike per plan. Twelve-month term.",
   },
 ];
+
+export interface CareVisit {
+  label: string;
+  pence: number;
+}
+
+const price = (slug: string) => getServiceBySlug(slug)!.pricePence;
+/** Both brakes: the single bleed plus the catalogue's upgrade-to-pair extra. */
+const pairBleed =
+  price("brake-bleeding") +
+  getServiceBySlug("brake-bleeding")!.optionalExtras.find((e) => e.id === "upgrade-to-pair-bleed")!.pricePence;
+
+/** What each paid plan includes in a year, valued at the normal booking price. */
+export const CARE_VISITS: Record<"avorria-plus" | "avorria-performance", CareVisit[]> = {
+  "avorria-plus": [
+    { label: "Complete Service", pence: price("complete-service") },
+    { label: "Essential Service", pence: price("essential-service") },
+  ],
+  "avorria-performance": [
+    { label: "Performance Overhaul", pence: price("performance-overhaul") },
+    { label: "Essential Service", pence: price("essential-service") },
+    { label: "Essential Check before an event", pence: price("essential-check") },
+    { label: "Brake bleed, front and rear", pence: pairBleed },
+  ],
+};
