@@ -148,8 +148,9 @@ export function ExploreMenu({ open, pathname, sections, onNavigate }: ExploreMen
               key={section.id}
               src={section.image.src}
               alt={section.image.alt}
+              style={{ objectPosition: section.image.focus }}
               fill
-              sizes="30vw"
+              sizes="1200px"
               className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${section.id === activeId ? "opacity-100" : "opacity-0"}`}
             />
           ))}

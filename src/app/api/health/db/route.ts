@@ -1,20 +1,11 @@
 import { NextResponse } from "next/server";
-import { getPersistenceRepository } from "@/lib/persistence/repository";
+import { siteChecks } from "@/lib/control/checks";
 
+export const dynamic = "force-dynamic";
+
+/** For uptime monitoring. Says whether the two stores the site depends on answer, and nothing else. */
 export async function GET() {
-  try {
-    const repo = getPersistenceRepository();
-    const health = await repo.healthCheck();
-    return NextResponse.json(health, { status: health.healthy ? 200 : 503 });
-  } catch (err) {
-    return NextResponse.json(
-      {
-        adapter: "unknown",
-        healthy: false,
-        checkedAt: new Date().toISOString(),
-        detail: err instanceof Error ? err.message : "Persistence configuration error",
-      },
-      { status: 500 },
-    );
-  }
+  const [bookings, admin] = await siteChecks();
+  const healthy = bookings.ok && admin.ok;
+  return NextResponse.json({ healthy, bookings: bookings.ok, admin: admin.ok, checkedAt: new Date().toISOString() }, { status: healthy ? 200 : 503 });
 }

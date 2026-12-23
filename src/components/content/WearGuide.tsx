@@ -15,7 +15,7 @@ export function WearGuide() {
           </h3>
           <div className="relative mt-6 h-3" aria-hidden="true">
             <div className="rounded-card absolute inset-0 flex overflow-hidden">
-              <div className="bg-livery" style={{ width: `${g.mark}%` }} />
+              <div className="gauge-fill bg-livery" style={{ width: `${g.mark}%` }} />
               <div className="flex-1 bg-ink" />
             </div>
             <div className="absolute -inset-y-1.5 w-0.5 bg-page outline outline-1 outline-ink" style={{ left: `${g.mark}%` }} />

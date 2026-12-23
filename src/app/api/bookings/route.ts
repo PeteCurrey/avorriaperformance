@@ -7,6 +7,10 @@ import { clientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { notifyBooking } from "@/lib/notify";
 import { IntakeUnavailableError, saveIntake } from "@/lib/intake";
+import { addJob, visitPath } from "@/lib/control/jobs";
+import { getAvailability } from "@/lib/control/settings";
+import { dayProblem } from "@/lib/dates";
+import { SITE_URL } from "@/lib/site";
 import { getCurrentSession } from "@/lib/auth";
 import { appendAuditLog, readEcosystemDb, writeEcosystemDb } from "@/lib/ecosystem-store";
 import {
@@ -32,6 +36,13 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
+
+    const availability = await getAvailability();
+    if (availability.paused) {
+      return NextResponse.json({ error: availability.pausedMessage }, { status: 409 });
+    }
+    const badDay = dayProblem(parsed.data.preferredDate, availability);
+    if (badDay) return NextResponse.json({ error: badDay }, { status: 400 });
 
     for (const bike of parsed.data.bikes) {
       const service = getServiceBySlug(bike.serviceSlug)!;
@@ -65,7 +76,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const record = await createBookingRecord(parsed.data);
+    const record = await createBookingRecord(parsed.data, parsed.data.source);
 
     // Override with server-verified entitlement/member pricing
     record.estimatedSubtotalPence = pricing.finalSubtotalPence;
@@ -88,7 +99,9 @@ export async function POST(request: NextRequest) {
     }
 
     await saveIntake("booking", record.reference, record);
-    const { customerEmailed } = await notifyBooking(record);
+    const onBoard = await addJob(record, record.source ?? "website");
+    const visitUrl = onBoard ? `${SITE_URL}${visitPath({ reference: record.reference, visitKey: record.visitKey! })}` : undefined;
+    const { customerEmailed } = await notifyBooking(record, visitUrl);
 
     // The request is already saved, so a fault in this local job board must not tell the customer it failed.
     try {
@@ -133,6 +146,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         reference: record.reference,
+        visitPath: onBoard ? visitPath({ reference: record.reference, visitKey: record.visitKey! }) : undefined,
         status: record.status,
         areaName: record.areaName,
         zone: record.zone,

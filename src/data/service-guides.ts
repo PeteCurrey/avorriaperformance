@@ -1,6 +1,8 @@
 import type { PhotoId } from "@/data/photos";
 
 export interface ServiceGuide {
+  /** Hero photo, when there is a better one than the service card's. */
+  hero?: PhotoId;
   photo: PhotoId;
   /** When this is the right one to book. */
   signs: string[];
@@ -114,7 +116,7 @@ export const SERVICE_GUIDES: Record<string, ServiceGuide> = {
     ],
   },
   "wheel-and-bearing": {
-    photo: "tools",
+    photo: "wheelMechanic",
     signs: ["The rim swings towards the brake or frame", "You've had a knock or hit a pothole", "A tubeless tyre won't stay up", "The wheel knocks when you rock it"],
     steps: [
       { title: "Into the stand", body: "The wheel comes off the bike so it can be measured properly." },
@@ -179,6 +181,7 @@ export const SERVICE_GUIDES: Record<string, ServiceGuide> = {
     ],
   },
   "e-bike": {
+    hero: "ebikeCheck",
     photo: "chain",
     signs: ["You use it most days", "You've done over 500 miles since its last service", "Chains and pads seem to wear out quickly", "It's too heavy to get to a shop"],
     steps: [

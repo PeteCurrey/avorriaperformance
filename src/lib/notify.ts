@@ -3,6 +3,9 @@ import path from "path";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { TERMS_SECTIONS } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
+import { WINDOW_LABEL } from "@/lib/dates";
+import { SITE_URL } from "@/lib/site";
+import type { Job } from "@/lib/control/jobs";
 import { isDemoMode } from "@/lib/runtime-mode";
 import type { BookingRecord, CommercialEnquiryInput } from "@/types/domain";
 
@@ -26,12 +29,6 @@ export interface NotifyResult {
 
 const OUTBOX = path.join(process.cwd(), "data", "runtime", "outbox.json");
 const TIMEOUT_MS = 4000;
-
-const WINDOWS: Record<string, string> = {
-  morning: "Morning (08:30 to 11:30)",
-  midday: "Midday (11:30 to 14:30)",
-  afternoon: "Afternoon (14:30 to 17:30)",
-};
 
 function escapeHtml(value: string) {
   return value
@@ -98,28 +95,49 @@ async function send(message: EmailMessage, idempotencyKey: string): Promise<bool
   return false;
 }
 
-async function deliver(reference: string, owner: Omit<EmailMessage, "to">, customer: EmailMessage): Promise<NotifyResult> {
-  const alertTo = process.env.BOOKINGS_ALERT_EMAIL;
-
-  // Local demo builds never send real mail. They keep a copy to look at instead.
-  if (isDemoMode()) {
-    try {
-      await fs.mkdir(path.dirname(OUTBOX), { recursive: true });
-      const rows = JSON.parse(await fs.readFile(OUTBOX, "utf8").catch(() => "[]"));
-      for (const m of [{ ...owner, to: alertTo || "owner" }, customer]) {
-        rows.push({ to: m.to, replyTo: m.replyTo, subject: oneLine(m.subject), text: toText(m), html: toHtml(m) });
-      }
-      await fs.writeFile(OUTBOX, JSON.stringify(rows.slice(-50), null, 2), "utf8");
-    } catch {
-      // The outbox is only a preview.
+/** Local demo builds never send real mail. They keep a copy to look at instead. */
+async function keepCopy(messages: EmailMessage[]) {
+  try {
+    await fs.mkdir(path.dirname(OUTBOX), { recursive: true });
+    const rows = JSON.parse(await fs.readFile(OUTBOX, "utf8").catch(() => "[]"));
+    for (const m of messages) {
+      rows.push({ to: m.to, replyTo: m.replyTo, subject: oneLine(m.subject), text: toText(m), html: toHtml(m) });
     }
+    await fs.writeFile(OUTBOX, JSON.stringify(rows.slice(-50), null, 2), "utf8");
+  } catch {
+    // The outbox is only a preview.
+  }
+}
+
+async function sendToOwner(message: Omit<EmailMessage, "to">, key: string): Promise<boolean> {
+  const to = process.env.BOOKINGS_ALERT_EMAIL;
+  if (isDemoMode()) {
+    await keepCopy([{ ...message, to: to || "owner" }]);
+    return false;
+  }
+  if (!to) {
+    console.error("Owner not alerted: BOOKINGS_ALERT_EMAIL is missing", { key });
+    return false;
+  }
+  return send({ ...message, to }, key);
+}
+
+async function sendToCustomer(message: EmailMessage, key: string): Promise<boolean> {
+  if (isDemoMode()) {
+    await keepCopy([message]);
+    return false;
+  }
+  return send({ ...message, replyTo: process.env.BOOKINGS_ALERT_EMAIL }, key);
+}
+
+async function deliver(reference: string, owner: Omit<EmailMessage, "to">, customer: EmailMessage): Promise<NotifyResult> {
+  if (isDemoMode()) {
+    await keepCopy([{ ...owner, to: process.env.BOOKINGS_ALERT_EMAIL || "owner" }, customer]);
     return { ownerAlerted: false, customerEmailed: false };
   }
-
-  if (!alertTo) console.error("Owner not alerted: BOOKINGS_ALERT_EMAIL is missing", { reference });
   const [ownerAlerted, customerEmailed] = await Promise.all([
-    alertTo ? send({ ...owner, to: alertTo }, `owner/${reference}`) : false,
-    send({ ...customer, replyTo: alertTo }, `customer/${reference}`),
+    sendToOwner(owner, `owner/${reference}`),
+    sendToCustomer(customer, `customer/${reference}`),
   ]);
   return { ownerAlerted, customerEmailed };
 }
@@ -138,11 +156,11 @@ function formatDate(value: string) {
  * free text someone typed. Otherwise the forms could be used to send strangers a message from us.
  */
 
-export function notifyBooking(record: BookingRecord) {
+export function notifyBooking(record: BookingRecord, visitUrl?: string) {
   const b = record.payload;
   const parsedDate = formatDate(b.preferredDate);
   const date = parsedDate ?? b.preferredDate;
-  const time = WINDOWS[b.preferredWindow] ?? b.preferredWindow;
+  const time = WINDOW_LABEL[b.preferredWindow] ?? b.preferredWindow;
   const service = (slug: string) => getServiceBySlug(slug)?.name ?? slug;
   const extras = (slug: string, ids: string[]) => {
     const item = getServiceBySlug(slug);
@@ -162,6 +180,7 @@ export function notifyBooking(record: BookingRecord) {
       replyTo: b.customerEmail,
       lines: [
         "New booking request. Confirm the day and time with the customer: replying to this email goes to them.",
+        `Open it: ${SITE_URL}/admin/jobs/${record.reference}`,
       ],
       rows: [
         ["Reference", record.reference],
@@ -190,7 +209,9 @@ export function notifyBooking(record: BookingRecord) {
         "Nothing has been charged. Parts are extra, and we don't fit any without your yes.",
         ...TERMS_SECTIONS.filter((t) => t.id === "cancelling" || t.id === "14-days").map((t) => `${t.title}\n${t.body.join("\n")}`),
         "You agreed to our booking terms and asked us to start work inside the 14 days if your visit falls in them. The full terms are on the Booking terms page of our website.",
-        "Need to change or cancel? Reply to this email.",
+        visitUrl
+          ? `See your visit, or ask to change or cancel it, here:\n${visitUrl}\nThe link is private to you, so please don't share it.`
+          : "Need to change or cancel? Reply to this email.",
         "If you didn't ask for this, please ignore it.",
       ],
       rows: [
@@ -261,5 +282,63 @@ export function notifyCareInterest(
       rows: [["Name", c.name], ["Email", c.email], ["Postcode", c.postcode], ["Plan", plan], ["Bikes", String(c.bikes)]],
     },
     acknowledgement(c.email, reference, "You're on the Care list. We'll email you before Care opens in your area"),
+  );
+}
+
+/** Emails about a visit after it's booked. Returns whether the customer's email was sent. */
+export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts" | "done", link: string): Promise<boolean> {
+  const date = formatDate(job.date) ?? job.date;
+  const when = job.time ? `${date}, arriving about ${job.time}` : `${date}\n${WINDOW_LABEL[job.window] ?? job.window}`;
+  const asked = job.parts.filter((p) => p.status === "asked");
+  const url = `${SITE_URL}${link}`;
+  const copy = {
+    confirmed: {
+      subject: `Your visit is booked for ${date}`,
+      lines: [
+        "Your visit is confirmed. Please leave us a parking space, and be there at the start and end.",
+        `See the details, or ask to change or cancel, here:\n${url}`,
+      ],
+      rows: [["Reference", job.reference], ["When", when], ["Where", job.postcode]],
+    },
+    cancelled: {
+      subject: `Your visit is cancelled (${job.reference})`,
+      lines: ["Your visit has been cancelled. If that isn't what you expected, reply to this email."],
+      rows: [["Reference", job.reference], ["Was booked for", date]],
+    },
+    parts: {
+      subject: asked.length > 1 ? "We need a yes or no on some parts" : "We need a yes or no on a part",
+      lines: ["We've found something that needs a new part. We won't fit it without your yes.", `See why and answer here:\n${url}`],
+      rows: asked.map((p) => [p.name, formatGBP(p.pence)]),
+    },
+    done: {
+      subject: `Your bike is done (${job.reference})`,
+      lines: ["The work is finished, and what we did and measured is in your bike's Passport.", `See it here:\n${url}`],
+      rows: [["Reference", job.reference]],
+    },
+  }[event] as { subject: string; lines: string[]; rows: Array<[string, string]> };
+  return sendToCustomer({ to: job.customer.email, ...copy }, `visit/${job.reference}/${event}/${job.history.length}`);
+}
+
+/** Tells the owner a customer has done something on their visit page. */
+export function notifyVisitReply(job: Job, what: string) {
+  return sendToOwner(
+    {
+      subject: `${job.customer.name}: ${what} (${job.reference})`,
+      replyTo: job.customer.email,
+      lines: [`${job.customer.name} replied on their visit page.`, `Open it: ${SITE_URL}/admin/jobs/${job.reference}`],
+      rows: [["What", what], ["Phone", job.customer.phone], ...(job.request?.text ? [["They said", job.request.text] as [string, string]] : [])],
+    },
+    `reply/${job.reference}/${job.history.length}`,
+  );
+}
+
+export function notifyInvite(to: string, url: string) {
+  return sendToCustomer(
+    {
+      to,
+      subject: "Set your Avorria staff password",
+      lines: ["You've been given a staff login for Avorria Performance.", `Choose your password here. The link works once and lasts three days:\n${url}`, "If you weren't expecting this, ignore it."],
+    },
+    `invite/${url.slice(-24)}`,
   );
 }

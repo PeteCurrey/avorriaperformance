@@ -7,6 +7,8 @@ import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
 import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel } from "@/data/services";
 import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
+import type { Availability } from "@/lib/control/settings";
+import { dayProblem } from "@/lib/dates";
 import { BicycleType } from "@/types/domain";
 import { VerifiedEntitlementSummary } from "@/lib/entitlements";
 
@@ -26,6 +28,7 @@ interface BookingConfirmation {
   estimatedTotalPence: number;
   estimatedDurationMinutes: number;
   message: string;
+  visitPath?: string;
 }
 
 const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
@@ -110,11 +113,12 @@ export function BookingFlow({
     [postcode, bikes, entitlementSummary, useEntitlementId],
   );
 
-  const [tomorrow, setTomorrow] = useState<string>();
+  const [availability, setAvailability] = useState<Availability | null>(null);
   useEffect(() => {
-    // Set after load so the server and browser render the same page.
-    setTomorrow(new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+    // The server checks the day again, so the form still works if this can't load.
+    fetch("/api/availability").then((r) => (r.ok ? r.json() : null)).then(setAvailability, () => {});
   }, []);
+  const dateProblem = availability && preferredDate ? dayProblem(preferredDate, availability) : null;
 
   function addBike() {
     if (bikes.length >= 6) return;
@@ -259,6 +263,7 @@ export function BookingFlow({
         </div>
 
         <div className="flex flex-wrap gap-4 pt-2">
+          {confirmation.visitPath && <Link href={confirmation.visitPath} className="btn btn-primary">See your visit</Link>}
           <Link
             href="/services"
             className="border border-ink/40 px-6 py-3 mono-label text-ink hover:border-accent hover:text-accent transition-colors"
@@ -273,6 +278,16 @@ export function BookingFlow({
             Book another
           </button>
         </div>
+      </div>
+    );
+  }
+
+  if (availability?.paused) {
+    return (
+      <div className="rounded-card max-w-2xl border-l-4 border-livery bg-raised p-6 sm:p-8">
+        <p className="font-display text-2xl">Online booking is paused</p>
+        <p className="mt-2 text-lg text-muted">{availability.pausedMessage}</p>
+        <Link href="/contact" className="btn btn-primary mt-6">Send us a message</Link>
       </div>
     );
   }
@@ -549,12 +564,14 @@ export function BookingFlow({
                 id="preferredDate"
                 name="preferredDate"
                 type="date"
-                min={tomorrow}
+                min={availability?.firstDate}
                 required
                 value={preferredDate}
                 onChange={(e) => setPreferredDate(e.target.value)}
+                aria-describedby={dateProblem ? "date-problem" : undefined}
                 className="field"
               />
+              {dateProblem && <p id="date-problem" role="alert" className="mt-2 border-l-4 border-red-600 pl-3 text-sm">{dateProblem}</p>}
             </div>
 
             <div>
