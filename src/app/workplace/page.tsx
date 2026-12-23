@@ -25,7 +25,7 @@ export default function WorkplacePage() {
       <section className="border-t border-line bg-raised">
         <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-20">
           <div className="relative aspect-[4/3] self-start overflow-hidden">
-            <Image src="/images/service-essential.jpg" alt="A rear derailleur being adjusted" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            <Image src="/images/service-complete.jpg" alt="A road bike in the stand inside the van" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
           </div>
           <dl>
             {STEPS.map((s) => (

@@ -35,40 +35,38 @@ export default function HomePage() {
           name: "Avorria Performance",
           description: "Mobile bicycle workshop servicing bikes at homes and workplaces.",
           url: SITE_URL,
-          image: `${SITE_URL}/images/avorria-workshop-sunrise.jpg`,
+          image: `${SITE_URL}/images/share.jpg`,
           areaServed: SERVICE_AREAS.map((a) => ({ "@type": "City", name: a.name })),
           priceRange: "££",
         }}
       />
 
       {/* Pulled up 69px so the photo runs behind the transparent header. */}
-      <section className="theme-dark relative -mt-[69px] bg-panel">
-        <div className="relative h-[calc(44svh+69px)] min-h-[319px] sm:h-[calc(54svh+69px)] lg:h-[calc(56svh+69px)]">
+      <section className="theme-dark relative -mt-[69px] flex min-h-svh flex-col justify-end overflow-hidden bg-panel">
+        {/* On phones the photo fills the top part only, so the headline sits below the van. */}
+        <div className="absolute inset-x-0 top-0 h-[68%] lg:h-full">
           <Image
-            src="/images/avorria-workshop-sunrise.jpg"
+            src="/images/van-hero.jpg"
             alt="The Avorria Performance van with its side door open, showing a mountain bike in the stand and tools on the wall"
             fill
             priority
-            sizes="100vw"
-            className="object-cover object-[50%_58%]"
+            sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+            className="object-cover object-[66%_50%] lg:object-[62%_50%]"
           />
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-panel to-transparent lg:hidden" />
         </div>
-        <div className="relative mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
-          <div aria-hidden="true" className="livery-stripe absolute -top-14 right-8 hidden h-28 w-32 lg:block" />
-          <div className="grid gap-8 py-9 lg:grid-cols-[1.5fr_1fr] lg:gap-16 lg:py-12">
-            <div>
-              <h1 className="font-display text-[2.4rem] sm:text-6xl lg:text-[4.1rem]">
-                A full bike workshop, parked on your drive.
-              </h1>
-            </div>
-            <div className="lg:pt-6">
-              <p className="mb-5 max-w-md text-lg">
-                We service road, mountain, gravel and e-bikes at your home or work. Labour from{" "}
-                {formatGBP(getServiceBySlug("essential-check")!.pricePence)}, priced before you book.
-              </p>
-              <PostcodeCheck />
-            </div>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-60 bg-gradient-to-b from-black/65 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[52%] bg-gradient-to-t from-panel via-panel/75 to-transparent lg:block" />
+        <div className="relative mx-auto grid w-full max-w-[1360px] gap-6 px-5 pb-8 pt-[42svh] sm:px-8 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:px-12 lg:pb-12">
+          <h1 className="font-display text-[2.25rem] sm:text-6xl lg:text-5xl xl:text-[3.9rem]">
+            A full bike workshop, parked on your drive.
+          </h1>
+          <div>
+            <p className="mb-5 max-w-md text-lg">
+              We service road, mountain, gravel and e-bikes at your home or work. Labour from{" "}
+              {formatGBP(getServiceBySlug("essential-check")!.pricePence)}, priced before you book.
+            </p>
+            <PostcodeCheck />
           </div>
         </div>
       </section>
@@ -82,8 +80,8 @@ export default function HomePage() {
             </p>
             <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden lg:block">
               <Image
-                src="/images/service-essential.jpg"
-                alt="A torque wrench tightening a rear derailleur"
+                src="/images/service-safety-check.jpg"
+                alt="A mechanic using a torque wrench on a front axle inside the van"
                 fill
                 sizes="40vw"
                 className="object-cover"
@@ -133,7 +131,7 @@ export default function HomePage() {
             <div className="relative aspect-[3/2] overflow-hidden lg:aspect-auto lg:min-h-[520px]">
               <Image
                 src="/images/workshop-interior.jpg"
-                alt="Inside the van: steel worktop, tool wall, drawers and a gravel bike in the stand"
+                alt="Looking into the van from the rear doors: worktop, tool wall and a bike in the stand"
                 fill
                 sizes="(max-width: 1024px) 100vw, 55vw"
                 className="object-cover"
@@ -193,7 +191,7 @@ export default function HomePage() {
           <div className="relative min-h-[300px] lg:min-h-[480px]">
             <Image
               src="/images/events-community.jpg"
-              alt="Riders talking beside a van on a moorland road"
+              alt="Three riders talking to the mechanic at the open door of the Avorria van"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"

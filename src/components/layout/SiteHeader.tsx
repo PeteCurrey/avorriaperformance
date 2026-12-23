@@ -92,7 +92,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/book" className="btn btn-primary min-h-11 px-4 text-[15px] sm:px-5">
+          <Link href="/book" className="btn btn-primary min-h-11 whitespace-nowrap px-4 text-[15px] sm:px-5">
             Book a visit
           </Link>
           <button

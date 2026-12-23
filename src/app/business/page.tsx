@@ -30,7 +30,7 @@ export default function BusinessPage() {
             <Link href="#enquiry" className="btn btn-primary mt-8">Get a price</Link>
           </div>
           <div className="relative aspect-[3/2] overflow-hidden">
-            <Image src="/images/events-community.jpg" alt="Riders gathered at the van with their bikes" fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            <Image src="/images/events-community.jpg" alt="Three riders with their bikes at the open door of the Avorria van" fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
           </div>
         </div>
       </section>

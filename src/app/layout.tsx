@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GB",
     siteName: "Avorria Performance",
-    images: [{ url: "/images/avorria-workshop-sunrise.jpg", width: 1672, height: 941 }],
+    images: [{ url: "/images/share.jpg", width: 1200, height: 630 }],
   },
 };
 

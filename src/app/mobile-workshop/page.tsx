@@ -13,25 +13,25 @@ export const metadata: Metadata = {
 const STATIONS = [
   {
     image: "/images/workshop-tools.jpg",
-    alt: "Torque wrenches, hanger gauge and bleed syringes laid out on a bench mat",
+    alt: "Torque wrenches and hex keys on the van's steel worktop, with the side door open",
     title: "Torque tools for every bolt",
     body: "Carbon bars and seatposts are easy to over-tighten. We set each bolt with a torque wrench and check the derailleur hanger with a gauge.",
   },
   {
     image: "/images/service-brakes.jpg",
-    alt: "A technician bleeding a hydraulic disc brake",
+    alt: "A mechanic bleeding a hydraulic brake lever inside the van",
     title: "Separate brake bleed kits",
     body: "Mineral oil and DOT fluid must never mix, so each has its own kit. That covers Shimano, SRAM, Campagnolo and Magura.",
   },
   {
     image: "/images/service-wheelbuilding.jpg",
-    alt: "A wheel in a truing stand with a dial gauge",
+    alt: "A wheel in the truing stand on the van's worktop",
     title: "A proper truing stand",
     body: "Wheels come off the bike and into a stand with gauges. There's a compressor on board to seat tubeless tyres.",
   },
   {
     image: "/images/service-ebike.jpg",
-    alt: "An e-bike in the van's workstand",
+    alt: "An electric mountain bike in the stand inside the van",
     title: "Room for an e-bike",
     body: "The high roof and floor-mounted stand take the weight of an e-bike, so nobody is lifting 25 kg over a wheel arch.",
   },
@@ -56,8 +56,8 @@ export default function MobileWorkshopPage() {
         </div>
         <div className="relative mx-auto aspect-[4/3] max-w-[1600px] sm:aspect-[16/8]">
           <Image
-            src="/images/avorria-workshop-sunrise.jpg"
-            alt="The Avorria Performance van at dusk with its workshop lit inside"
+            src="/images/van-hero.jpg"
+            alt="The Avorria Performance van at sunrise with its side door open"
             fill
             priority
             sizes="100vw"

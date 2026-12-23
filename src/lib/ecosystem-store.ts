@@ -177,7 +177,7 @@ function buildDemoDatabase(): EcosystemDatabase {
         drivetrainSpec: "Shimano Ultegra Di2 R8170 12-Speed · 52/36T · 11-30T",
         brakeSpec: "Shimano Ultegra Hydraulic Disc · 160mm F / 140mm R",
         tyreSetup: "28mm Continental GP5000 S TR Tubeless · 68 PSI F / 72 PSI R",
-        photoUrls: ["/images/hero-workshop.jpg"],
+        photoUrls: ["/images/service-complete.jpg"],
         componentInventory: [
           { id: "cmp-1", category: "Chain", name: "Shimano CN-M8100", installedDate: "2026-08-10", wearStatus: "optimal" },
           { id: "cmp-2", category: "Brake Pads", name: "Shimano L05A-RF Resin", installedDate: "2026-12-15", wearStatus: "optimal" },
