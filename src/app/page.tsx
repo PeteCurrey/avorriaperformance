@@ -46,12 +46,12 @@ export default function HomePage() {
         {/* On phones the photo fills the top part only, so the headline sits below the van. */}
         <div className="absolute inset-x-0 top-0 h-[68%] lg:h-full">
           <Image
-            src="/images/van-hero.jpg"
+            src="/images/van-hero-2.jpg"
             alt="The Avorria Performance van with its side door open, showing a mountain bike in the stand and tools on the wall"
             fill
             priority
             sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-            className="object-cover object-[66%_50%] lg:object-[62%_50%]"
+            className="object-cover object-[70%_50%] lg:object-[88%_50%]"
           />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-panel to-transparent lg:hidden" />
         </div>

@@ -56,7 +56,7 @@ export default function MobileWorkshopPage() {
         </div>
         <div className="relative mx-auto aspect-[4/3] max-w-[1600px] sm:aspect-[16/8]">
           <Image
-            src="/images/van-hero.jpg"
+            src="/images/van-hero-2.jpg"
             alt="The Avorria Performance van at sunrise with its side door open"
             fill
             priority
