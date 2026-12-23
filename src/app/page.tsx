@@ -41,8 +41,9 @@ export default function HomePage() {
         }}
       />
 
-      <section className="relative">
-        <div className="relative h-[44svh] min-h-[250px] sm:h-[54svh] lg:h-[58svh]">
+      {/* Pulled up 69px so the photo runs behind the transparent header. */}
+      <section className="theme-dark relative -mt-[69px] bg-panel">
+        <div className="relative h-[calc(44svh+69px)] min-h-[319px] sm:h-[calc(54svh+69px)] lg:h-[calc(56svh+69px)]">
           <Image
             src="/images/avorria-workshop-sunrise.jpg"
             alt="The Avorria Performance van with its side door open, showing a mountain bike in the stand and tools on the wall"
@@ -51,6 +52,7 @@ export default function HomePage() {
             sizes="100vw"
             className="object-cover object-[50%_58%]"
           />
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/75 to-transparent" />
         </div>
         <div className="relative mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
           <div aria-hidden="true" className="livery-stripe absolute -top-14 right-8 hidden h-28 w-32 lg:block" />

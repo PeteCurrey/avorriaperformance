@@ -24,12 +24,23 @@ const MORE = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** Pages that open on a dark section. Before scrolling, the header takes that section's colour. */
+const DARK_TOP = ["/memberships", "/mobile-workshop", "/ai-bike-doctor", "/business", "/performance"];
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -48,8 +59,17 @@ export function SiteHeader() {
 
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  const atTop = !scrolled && !open;
+  const surface = !atTop
+    ? "border-line bg-page"
+    : pathname === "/"
+      ? "theme-dark border-transparent bg-transparent"
+      : DARK_TOP.includes(pathname)
+        ? "theme-dark border-transparent bg-panel"
+        : "border-transparent bg-page";
+
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-page">
+    <header className={`sticky top-0 z-50 border-b transition-colors duration-200 ${surface}`}>
       <div className="mx-auto flex h-[68px] max-w-[1360px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
         <Link href="/" aria-label="Avorria Performance home" className="shrink-0">
           <AvorriaWordmark className="h-[18px] sm:h-5" />
@@ -62,7 +82,7 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className="border-b-2 border-transparent py-2 text-[15px] font-medium hover:border-line aria-[current=page]:border-livery"
+                  className="border-b-2 border-transparent py-2 text-[15px] font-medium hover:border-current aria-[current=page]:border-livery"
                 >
                   {item.label}
                 </Link>
