@@ -19,8 +19,8 @@ const MENU = [
 ];
 
 const VISIT = [
-  { title: "You pick a slot", body: "Tell us the bike, the fault and where it'll be. You see the labour price before you book." },
-  { title: "We park and set up", body: "The van carries its own stand, bench and lighting. We work inside it, not on your lawn." },
+  { title: "You pick a day", body: "Tell us the bike, the fault and where it'll be. You see the labour price first, then we confirm the time." },
+  { title: "We park and set up", body: "The van carries its own stand, bench and lighting. We work in it or right beside it." },
   { title: "You approve any parts", body: "If something's worn, we show you the reading and the price. Nothing is fitted without a yes." },
   { title: "You get the record", body: "Readings, parts and what's due next go on the bike's Passport before we leave." },
 ];
@@ -44,16 +44,17 @@ export default function HomePage() {
       {/* Pulled up 69px so the photo runs behind the transparent header. */}
       <section className="theme-dark relative -mt-[69px] flex min-h-svh flex-col justify-end overflow-hidden bg-panel">
         {/* On phones the photo fills the top part only, so the headline sits below the van. */}
-        <div className="absolute inset-x-0 top-0 h-[68%] lg:h-full">
+        <div className="absolute inset-x-0 top-0 h-[60%] lg:h-full">
           <Image
-            src="/images/van-hero-2.jpg"
-            alt="The Avorria Performance van with its side door open, showing a mountain bike in the stand and tools on the wall"
+            src="/images/van-hero-3.jpg"
+            alt="The Avorria Performance van parked on a gravel track, with forest and misty hills behind"
             fill
             priority
             sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-            className="object-cover object-[70%_50%] lg:object-[88%_50%]"
+            className="object-cover object-[62%_0%] lg:object-[100%_0%]"
           />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-panel to-transparent lg:hidden" />
+          <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-2/5 bg-gradient-to-r from-panel/80 to-transparent lg:block" />
         </div>
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-60 bg-gradient-to-b from-black/65 to-transparent" />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[52%] bg-gradient-to-t from-panel via-panel/75 to-transparent lg:block" />
@@ -130,8 +131,8 @@ export default function HomePage() {
           <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
             <div className="relative aspect-[3/2] overflow-hidden lg:aspect-auto lg:min-h-[520px]">
               <Image
-                src="/images/workshop-interior.jpg"
-                alt="Looking into the van from the rear doors: worktop, tool wall and a bike in the stand"
+                src="/images/van-driveway.jpg"
+                alt="A mechanic working on a mountain bike in a stand beside the van, on a customer's driveway"
                 fill
                 sizes="(max-width: 1024px) 100vw, 55vw"
                 className="object-cover"
@@ -190,8 +191,8 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-[1360px] lg:grid-cols-2">
           <div className="relative min-h-[300px] lg:min-h-[480px]">
             <Image
-              src="/images/events-community.jpg"
-              alt="Three riders talking to the mechanic at the open door of the Avorria van"
+              src="/images/van-trail-centre.jpg"
+              alt="The Avorria van in a forest car park with mountain bikes lined up along the fence"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"

@@ -18,14 +18,45 @@ export interface TriageResult {
   rideStatus: RideStatus;
   causes: Array<{ cause: string; check: string }>;
   mechanicNote: string;
+  /** False when we must not take the job, such as a damaged e-bike battery. */
+  bookable: boolean;
   /** Name, price and time always come from the catalogue, never from the model. */
   service: { slug: string; name: string; pricePence: number; minutes: number; reason: string };
 }
 
 const SAFETY_CRITICAL =
-  /\b(crack(ed|s)?|snapp?(ed)?|bent fork|no brakes?|brakes? (fail|don'?t work|not working)|lever (goes|pulls?) to the bar|leak(ing)?|swollen|burning|battery (hot|smell)|steerer|stem (slip|loose)|wheel (loose|came off))/i;
+  /\b(crack(ed|s)?|snapp?(ed)?|bent (fork|frame|bars?|steerer)|(fork|frame|bars?|steerer)( is|'s| looks)? bent|crash(ed)?|no brakes?|brakes? (fail|don'?t work|not working)|lever (goes|pulls?) to the bar|leak(ing)?|swollen|burning|battery (hot|smell)|steerer|stem (slip|loose)|wheel (loose|came off))/i;
+
+/** The booking terms say we can't work on or carry these, so the desk must never sell a visit for one. */
+const DANGEROUS_BATTERY =
+  /\bbatter(y|ies)\b[\s\S]*\b(hot|swollen|swelling|bulging|smell\w*|smok\w*|burn\w*|hiss\w*|leak\w*|damaged|cracked|fire)\b|\b(hot|swollen|swelling|bulging|smell\w*|smok\w*|burn\w*|hiss\w*|leak\w*|damaged|cracked)\b[\s\S]*\bbatter(y|ies)\b/i;
+
+function dangerousBattery(input: TriageInput): TriageResult {
+  return {
+    source: "rules",
+    summary:
+      "Don't charge the battery, ride the bike or bring it indoors. If it's smoking, hissing or getting hotter, get everyone away from it and call 999.",
+    rideStatus: "stop",
+    causes: [
+      {
+        cause: "The battery may be damaged",
+        check: "Contact the bike's maker or the shop that sold it. We can't repair or carry a damaged battery.",
+      },
+    ],
+    mechanicNote: input.description,
+    bookable: false,
+    service: serviceFor("essential-check", "Only once the battery has been replaced."),
+  };
+}
 
 const RULES: Array<{ match: RegExp; slug: string; causes: TriageResult["causes"] }> = [
+  {
+    match: /crack|crash|\bbent\b|snapp?ed/i,
+    slug: "essential-check",
+    causes: [
+      { cause: "Damage to the frame, fork or another part that holds you up", check: "Look for lines in the paint, creases or anything out of line. Don't ride it to test it." },
+    ],
+  },
   {
     match: /fork|shock|suspension|sag|rebound|stanchion|damper/i,
     slug: "suspension",
@@ -95,6 +126,7 @@ export function triageByRules(input: TriageInput): TriageResult {
     rideStatus: unsafe ? "stop" : "take_care",
     causes: rule?.causes ?? [],
     mechanicNote: input.description,
+    bookable: true,
     service: serviceFor(
       unsafe && !rule ? "essential-check" : (rule?.slug ?? "essential-check"),
       rule ? "Covers the most likely causes above." : "A full safety check that will find the fault.",
@@ -163,11 +195,13 @@ async function triageByClaude(input: TriageInput): Promise<TriageResult> {
     rideStatus: SAFETY_CRITICAL.test(input.description) ? "stop" : reply.ride_status,
     causes: reply.causes.slice(0, 3),
     mechanicNote: reply.mechanic_note,
+    bookable: true,
     service: serviceFor(reply.service_slug, reply.service_reason),
   };
 }
 
 export async function triage(input: TriageInput): Promise<TriageResult> {
+  if (DANGEROUS_BATTERY.test(input.description)) return dangerousBattery(input);
   if (!isClaudeConfigured()) return triageByRules(input);
   try {
     return await triageByClaude(input);

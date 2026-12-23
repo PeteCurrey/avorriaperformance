@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { triageByRules } from "@/lib/ai/triage";
+import { triage, triageByRules } from "@/lib/ai/triage";
 import { isDemoMode } from "@/lib/runtime-mode";
 
 describe("rule-based triage", () => {
@@ -17,6 +17,30 @@ describe("rule-based triage", () => {
   it.each(["there is a crack near the head tube", "my brakes don't work", "e-bike battery smells hot, battery hot"])(
     "tells the rider to stop: %s",
     (description) => expect(triageByRules({ description }).rideStatus).toBe("stop"),
+  );
+});
+
+describe("jobs the desk must not mis-sell", () => {
+  it.each(["ebike battery smells hot and is swollen", "there's smoke coming from the battery", "my battery is bulging"])(
+    "never offers a visit for a dangerous battery: %s",
+    async (description) => {
+      const result = await triage({ description });
+      expect(result.bookable).toBe(false);
+      expect(result.rideStatus).toBe("stop");
+    },
+  );
+
+  it("still books ordinary battery questions", async () => {
+    expect((await triage({ description: "my battery range has dropped this winter" })).bookable).toBe(true);
+  });
+
+  it.each(["crack in the carbon frame near the bottom bracket", "I crashed and the fork is bent"])(
+    "sends possible structural damage to a check, not a big service: %s",
+    (description) => {
+      const result = triageByRules({ description });
+      expect(result.service.slug).toBe("essential-check");
+      expect(result.rideStatus).toBe("stop");
+    },
   );
 });
 

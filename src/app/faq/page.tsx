@@ -15,6 +15,8 @@ const FAQS = [
   { q: "Do I have to be there?", a: "At the start and end, yes, and reachable in between in case we need a yes on a part." },
   { q: "Why do you ask for a preferred day instead of showing free slots?", a: "We group visits by area so we spend the day fixing bikes, not driving. We'll confirm your day and time by email or phone." },
   { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },
+  { q: "What if something isn't right afterwards?", a: "Our work is guaranteed for 30 days. Tell us and we'll put it right. Parts carry their maker's warranty." },
+  { q: "Can I change or cancel?", a: "Yes, free of charge with at least 24 hours' notice." },
   { q: "Do you work on e-bikes?", a: "Yes: brakes, drivetrain, wheels and motor mounts. We don't open or repair batteries." },
   { q: "Where do you go?", a: "Sheffield, Rotherham, Doncaster, Barnsley, Chesterfield, Worksop, Nottingham and Derby." },
 ];

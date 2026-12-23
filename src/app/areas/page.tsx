@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { PostcodeCheck } from "@/components/booking/PostcodeCheck";
 import { PageHead } from "@/components/layout/PageHead";
@@ -17,7 +18,12 @@ export default function AreasPage() {
     <>
       <PageHead title="Where we go, and what travel costs" intro="We're starting with eight towns and cities. We'll add more once these run well." />
       <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
-        <div className="max-w-xl"><PostcodeCheck /></div>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div className="max-w-xl"><PostcodeCheck /></div>
+          <div className="relative aspect-[16/9] overflow-hidden">
+            <Image src="/images/van-moorland.jpg" alt="The Avorria van parked beside a moorland road with its side door open" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          </div>
+        </div>
         {["South Yorkshire", "East Midlands"].map((region) => (
           <section key={region} className="mt-14 grid gap-6 lg:grid-cols-[1fr_2.4fr] lg:gap-12">
             <h2 className="font-display text-3xl">{region}</h2>

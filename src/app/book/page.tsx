@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; postcode?: string }>;
 }) {
-  const { service } = await searchParams;
+  const { service, postcode } = await searchParams;
   const session = await getCurrentSession();
   let registeredBikes: Array<{
     passportId: string;
@@ -46,6 +46,7 @@ export default async function BookPage({
       <div className="mx-auto max-w-[1360px] px-5 pb-20 sm:px-8 lg:px-12">
       <BookingFlow
         initialServiceSlug={service}
+        initialPostcode={postcode?.slice(0, 10)}
         registeredBikes={registeredBikes}
         entitlementSummary={entitlementSummary}
       />

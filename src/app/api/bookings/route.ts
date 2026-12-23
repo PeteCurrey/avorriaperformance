@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: "Validation failed",
+          error: parsed.error.issues[0]?.message ?? "Please check your details and try again.",
           issues: parsed.error.flatten().fieldErrors,
         },
         { status: 400 },

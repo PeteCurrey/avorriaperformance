@@ -39,10 +39,12 @@ const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
 
 export function BookingFlow({
   initialServiceSlug,
+  initialPostcode = "",
   registeredBikes = [],
   entitlementSummary = null,
 }: {
   initialServiceSlug?: string;
+  initialPostcode?: string;
   registeredBikes?: Array<{
     passportId: string;
     make: string;
@@ -55,7 +57,7 @@ export function BookingFlow({
   const defaultSlug =
     services.find((s) => s.slug === initialServiceSlug)?.slug ?? "essential-service";
 
-  const [postcode, setPostcode] = useState("");
+  const [postcode, setPostcode] = useState(initialPostcode);
   const [serviceLocation, setServiceLocation] = useState<"home" | "workplace" | "other">("home");
   const [addressLine, setAddressLine] = useState("");
   const [bikes, setBikes] = useState<BikeDraft[]>([
@@ -97,6 +99,12 @@ export function BookingFlow({
       ),
     [postcode, bikes],
   );
+
+  const [tomorrow, setTomorrow] = useState<string>();
+  useEffect(() => {
+    // Set after load so the server and browser render the same page.
+    setTomorrow(new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+  }, []);
 
   function addBike() {
     if (bikes.length >= 6) return;
@@ -246,7 +254,7 @@ export function BookingFlow({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10" noValidate>
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
       <div className="lg:col-span-8 space-y-10">
         {/* 1. LOCATION & POSTCODE */}
         <section className="border border-line bg-raised p-7 sm:p-8 space-y-6">
@@ -262,6 +270,7 @@ export function BookingFlow({
               <input
                 id="postcode"
                 name="postcode"
+                autoComplete="postal-code"
                 type="text"
                 required
                 placeholder="S10 3AB"
@@ -311,6 +320,7 @@ export function BookingFlow({
             <input
               id="addressLine"
               name="addressLine"
+                autoComplete="street-address"
               type="text"
               required
               placeholder="House number and street"
@@ -511,6 +521,7 @@ export function BookingFlow({
                 id="preferredDate"
                 name="preferredDate"
                 type="date"
+                min={tomorrow}
                 required
                 value={preferredDate}
                 onChange={(e) => setPreferredDate(e.target.value)}
@@ -546,6 +557,7 @@ export function BookingFlow({
               <input
                 id="customerName"
                 name="customerName"
+                autoComplete="name"
                 type="text"
                 required
                 value={customerName}
@@ -560,6 +572,7 @@ export function BookingFlow({
               <input
                 id="customerEmail"
                 name="customerEmail"
+                autoComplete="email"
                 type="email"
                 required
                 value={customerEmail}
@@ -574,6 +587,7 @@ export function BookingFlow({
               <input
                 id="customerPhone"
                 name="customerPhone"
+                autoComplete="tel"
                 type="tel"
                 required
                 value={customerPhone}
@@ -587,6 +601,7 @@ export function BookingFlow({
             <label className="flex items-start gap-3 text-ink cursor-pointer">
               <input
                 type="checkbox"
+                required
                 checked={acceptedAdditionalWorkPolicy}
                 onChange={(e) => setAcceptedAdditionalWorkPolicy(e.target.checked)}
                 className="mt-0.5 accent-accent"
@@ -599,6 +614,7 @@ export function BookingFlow({
             <label className="flex items-start gap-3 text-ink cursor-pointer">
               <input
                 type="checkbox"
+                required
                 checked={acceptedTerms}
                 onChange={(e) => setAcceptedTerms(e.target.checked)}
                 className="mt-0.5 accent-accent"
@@ -716,7 +732,7 @@ export function BookingFlow({
           </button>
 
           <p className="text-sm text-muted">
-            Nothing to pay now. We'll confirm the day and time with you first.
+            Nothing to pay now. We'll confirm the day and time with you first. Our work is guaranteed for 30 days.
           </p>
         </div>
       </aside>

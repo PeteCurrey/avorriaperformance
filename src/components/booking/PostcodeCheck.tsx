@@ -7,6 +7,7 @@ import { formatGBP } from "@/data/services";
 
 export function PostcodeCheck() {
   const [postcode, setPostcode] = useState("");
+  const isUkPostcode = /^[A-Z]{1,2}\d[A-Z\d]?(\s*\d[A-Z]{2})?$/i.test(postcode.trim());
   const [result, setResult] = useState<PostcodeLookupResult | null>(null);
 
   return (
@@ -46,12 +47,15 @@ export function PostcodeCheck() {
             {result.travelFeePence === 0
               ? "There's no travel charge."
               : `Travel is ${formatGBP(result.travelFeePence)}.`}{" "}
-            <Link href="/book" className="font-semibold underline underline-offset-4">
+            <Link href={`/book?postcode=${encodeURIComponent(postcode.trim())}`} className="font-semibold underline underline-offset-4">
               Choose a date
             </Link>
           </p>
         )}
-        {result && !result.area && (
+        {result && !result.area && !isUkPostcode && (
+          <p>That doesn't look like a UK postcode. Try the full one, like S10 3AB.</p>
+        )}
+        {result && !result.area && isUkPostcode && (
           <p>
             We're not in your area yet.{" "}
             <Link href="/areas" className="font-semibold underline underline-offset-4">

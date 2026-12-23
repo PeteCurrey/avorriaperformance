@@ -195,6 +195,7 @@ export function WorkshopDesk({ aiEnabled }: { aiEnabled: boolean }) {
                 ))}
               </ul>
             )}
+            {result.bookable && (
             <div className="border-t border-line pt-5">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="font-display text-xl">{result.service.name}</p>
@@ -212,6 +213,7 @@ export function WorkshopDesk({ aiEnabled }: { aiEnabled: boolean }) {
                   : "Matched from keywords in your description. Your technician confirms the fault in person."}
               </p>
             </div>
+            )}
           </div>
         )}
       </div>

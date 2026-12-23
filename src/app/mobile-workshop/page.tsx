@@ -47,22 +47,24 @@ export default function MobileWorkshopPage() {
   return (
     <>
       <section className="theme-dark bg-panel">
-        <div className="mx-auto max-w-[1360px] px-5 pb-10 pt-14 sm:px-8 lg:px-12 lg:pt-20">
-          <h1 className="font-display max-w-4xl text-4xl sm:text-6xl">Everything a good workshop has, plus an engine</h1>
-          <p className="mt-5 max-w-xl text-lg text-muted">
-            Our vans are Mercedes Sprinters fitted out as bike workshops. Your bike is worked on
-            under cover, in good light, with the right tool within reach.
-          </p>
-        </div>
-        <div className="relative mx-auto aspect-[4/3] max-w-[1600px] sm:aspect-[16/8]">
-          <Image
-            src="/images/van-hero-2.jpg"
-            alt="The Avorria Performance van at sunrise with its side door open"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[50%_60%]"
-          />
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12 lg:py-20">
+          <div>
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-5xl xl:text-6xl">Everything a good workshop has, plus an engine</h1>
+            <p className="mt-5 max-w-xl text-lg text-muted">
+              Our vans are Mercedes Sprinters fitted out as bike workshops. Your bike is worked on
+              in good light, with the right tool within reach.
+            </p>
+          </div>
+          <div className="relative aspect-[16/9] overflow-hidden">
+            <Image
+              src="/images/van-interior.jpg"
+              alt="Inside the van from the rear doors: a bike in the stand, steel worktop, tool wall and drawers"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
 
