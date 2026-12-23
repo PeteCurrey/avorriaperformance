@@ -55,7 +55,7 @@ export default function WorkplacePage() {
             <dl className="mt-6">
               {DAY.map(([time, what]) => (
                 <div key={time} className="grid grid-cols-[5rem_1fr] border-t border-line py-4">
-                  <dt className="font-mono font-semibold">{time}</dt>
+                  <dt className="font-mono">{time}</dt>
                   <dd className="text-muted">{what}</dd>
                 </div>
               ))}

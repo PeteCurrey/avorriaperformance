@@ -149,7 +149,7 @@ export function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-accent-fill py-3.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
+            className="w-full bg-accent-fill py-3.5 mono-label text-on-fill hover:bg-invert transition-colors"
           >
             {loading ? "Please wait..." : mode === "login" ? "Sign In" : "Create Account"}
           </button>

@@ -22,9 +22,9 @@ export function SampleSummary() {
       <ul className="px-6">
         {ROWS.map(([bike, status, note]) => (
           <li key={bike} className="grid gap-x-4 border-b border-line py-4 last:border-0 sm:grid-cols-[1fr_1.4fr]">
-            <span className="font-semibold">{bike}</span>
+            <span>{bike}</span>
             <span>
-              <span className="flex items-center gap-2 font-semibold"><span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${DOT[status]}`} />{status}</span>
+              <span className="flex items-center gap-2"><span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${DOT[status]}`} />{status}</span>
               <span className="text-muted">{note}</span>
             </span>
           </li>

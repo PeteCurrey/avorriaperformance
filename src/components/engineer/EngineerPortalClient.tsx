@@ -93,7 +93,7 @@ export function EngineerPortalClient({
                 <span className="mono-label text-accent">
                   {job.jobReference} · {job.status.replace(/_/g, " ").toUpperCase()}
                 </span>
-                <h2 className="text-2xl font-light text-ink mt-1">{job.bikeLabel}</h2>
+                <h2 className="text-2xl text-ink mt-1">{job.bikeLabel}</h2>
                 <p className="text-xs text-muted">
                   {job.serviceName} · {job.customerName} · {job.locationAddress} ({job.postcode ?? ""})
                 </p>
@@ -121,7 +121,7 @@ export function EngineerPortalClient({
                       reason: "Engineer started work on site",
                     })
                   }
-                  className="bg-accent-fill py-3.5 px-4 mono-label text-on-fill font-medium"
+                  className="bg-accent-fill py-3.5 px-4 mono-label text-on-fill"
                 >
                   Start Job
                 </button>
@@ -162,7 +162,7 @@ export function EngineerPortalClient({
                 <button
                   type="button"
                   onClick={() => callOps({ action: "complete_job", jobId: job.id })}
-                  className="bg-accent-fill py-3.5 px-4 mono-label text-on-fill font-medium"
+                  className="bg-accent-fill py-3.5 px-4 mono-label text-on-fill"
                 >
                   Complete &amp; Update Passport
                 </button>
@@ -201,7 +201,7 @@ export function EngineerPortalClient({
                           }
                           className={`px-3 py-2 mono-label border ${
                             ins.outcome === outcome
-                              ? "border-accent bg-accent-fill text-on-fill font-medium"
+                              ? "border-accent bg-accent-fill text-on-fill "
                               : "border-line text-muted"
                           }`}
                         >

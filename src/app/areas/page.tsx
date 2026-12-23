@@ -36,7 +36,7 @@ export default function AreasPage() {
                     <Link href={`/areas/${a.slug}`} className="font-display text-xl underline-offset-4 hover:underline">{a.name}</Link>
                     <p className="mt-1 text-muted">{a.summary}</p>
                   </div>
-                  <span className="shrink-0 font-semibold">{a.travelFeePence ? `${formatGBP(a.travelFeePence)} travel` : "No travel charge"}</span>
+                  <span className="shrink-0">{a.travelFeePence ? `${formatGBP(a.travelFeePence)} travel` : "No travel charge"}</span>
                 </li>
               ))}
             </ul>

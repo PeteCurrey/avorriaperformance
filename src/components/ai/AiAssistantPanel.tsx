@@ -172,7 +172,7 @@ export function AiAssistantPanel({
     return (
       <div className="rounded-card border border-line bg-raised p-8 space-y-5">
         <p className="mono-label text-accent">Personalised Bike Intelligence</p>
-        <h2 className="text-2xl font-light text-ink">
+        <h2 className="text-2xl text-ink">
           Sign in to access your Bike Passport AI Assistant.
         </h2>
         <p className="text-sm text-muted max-w-2xl leading-relaxed">
@@ -182,7 +182,7 @@ export function AiAssistantPanel({
         </p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
+          className="inline-flex items-center gap-2 bg-accent-fill px-6 py-3 mono-label text-on-fill hover:bg-invert"
         >
           Sign In / Create Free Account <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
@@ -248,7 +248,7 @@ export function AiAssistantPanel({
           />
           <button
             type="submit"
-            className="bg-accent-fill py-2 mono-label text-on-fill font-medium hover:bg-invert"
+            className="bg-accent-fill py-2 mono-label text-on-fill hover:bg-invert"
           >
             Save Preferences
           </button>
@@ -275,7 +275,7 @@ export function AiAssistantPanel({
               onClick={() => setAssistantType(m.id)}
               className={`px-4 py-2 mono-label border transition-colors ${
                 assistantType === m.id
-                  ? "border-accent bg-accent-fill text-on-fill font-medium"
+                  ? "border-accent bg-accent-fill text-on-fill "
                   : "border-line bg-page text-muted hover:text-ink"
               }`}
             >
@@ -398,7 +398,7 @@ export function AiAssistantPanel({
           <button
             type="submit"
             disabled={loading}
-            className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors disabled:opacity-50"
+            className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill hover:bg-invert transition-colors disabled:opacity-50"
           >
             {loading ? "Analysing Context..." : "Run AI Assessment"}
           </button>
@@ -505,7 +505,7 @@ export function AiAssistantPanel({
                     {rec.recommendedServiceSlug && (
                       <Link
                         href={`/book?service=${rec.recommendedServiceSlug}`}
-                        className="bg-accent-fill px-3 py-1.5 mono-label text-on-fill font-medium"
+                        className="bg-accent-fill px-3 py-1.5 mono-label text-on-fill"
                       >
                         Book Service
                       </Link>

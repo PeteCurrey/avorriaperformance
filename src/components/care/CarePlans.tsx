@@ -32,17 +32,17 @@ export function CarePlans() {
               <tbody>
                 {visits.map((v) => (
                   <tr key={v.label} className="border-t border-line">
-                    <th scope="row" className="py-2.5 pr-4 text-left font-normal">{v.label}</th>
+                    <th scope="row" className="py-2.5 pr-4 text-left">{v.label}</th>
                     <td className="font-mono py-2.5 text-right">{formatGBP(v.pence)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t border-ink text-muted">
-                  <th scope="row" className="py-2.5 pr-4 text-left font-normal">Booked separately</th>
+                  <th scope="row" className="py-2.5 pr-4 text-left">Booked separately</th>
                   <td className="font-mono py-2.5 text-right">{formatGBP(separately)}</td>
                 </tr>
-                <tr className="font-semibold">
+                <tr>
                   <th scope="row" className="pr-4 text-left">With {plan.name}</th>
                   <td className="font-mono text-right">{formatGBP(yearly)}</td>
                 </tr>

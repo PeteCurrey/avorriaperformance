@@ -95,12 +95,12 @@ export default async function EventDetailPage({
           )}
 
           <div className="flex flex-wrap gap-4 items-center">
-            <span className="text-2xl font-light text-ink">
+            <span className="text-2xl text-ink">
               {evt.pricePence === 0 ? "Free Entry" : formatGBP(evt.pricePence)}
             </span>
             <Link
               href={session ? "/events" : "/login"}
-              className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill font-medium hover:bg-invert"
+              className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill hover:bg-invert"
             >
               {session ? "Manage Registration on Calendar" : "Sign In to Register"}
             </Link>

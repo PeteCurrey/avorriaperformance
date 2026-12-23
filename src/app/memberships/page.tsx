@@ -105,7 +105,7 @@ export default function MembershipsPage() {
             <dl className="mt-6">
               {QUESTIONS.map(({ q, a }) => (
                 <div key={q} className="border-t border-line py-5">
-                  <dt className="text-lg font-semibold">{q}</dt>
+                  <dt className="text-lg">{q}</dt>
                   <dd className="mt-1 text-muted">{a}</dd>
                 </div>
               ))}

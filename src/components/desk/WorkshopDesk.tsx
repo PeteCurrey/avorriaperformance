@@ -181,7 +181,7 @@ export function WorkshopDesk({ aiEnabled }: { aiEnabled: boolean }) {
           </div>
         ) : (
           <div className="space-y-5">
-            <p className={`border-l-4 pl-3 text-lg font-semibold ${RIDE_STATUS[result.rideStatus].className}`}>
+            <p className={`border-l-4 pl-3 text-lg ${RIDE_STATUS[result.rideStatus].className}`}>
               {RIDE_STATUS[result.rideStatus].label}
             </p>
             <p>{result.summary}</p>
@@ -189,7 +189,7 @@ export function WorkshopDesk({ aiEnabled }: { aiEnabled: boolean }) {
               <ul className="space-y-3">
                 {result.causes.map((c) => (
                   <li key={c.cause}>
-                    <span className="font-semibold">{c.cause}</span>
+                    <span>{c.cause}</span>
                     <span className="block text-muted">{c.check}</span>
                   </li>
                 ))}

@@ -231,7 +231,7 @@ export function AccountDashboardClient({
         <div className="flex flex-wrap gap-3">
           <Link
             href="/book"
-            className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill font-medium hover:bg-invert"
+            className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill hover:bg-invert"
           >
             Book Service
           </Link>
@@ -254,7 +254,7 @@ export function AccountDashboardClient({
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 mono-label border transition-colors ${
               activeTab === tab.id
-                ? "border-accent bg-accent-fill text-on-fill font-medium"
+                ? "border-accent bg-accent-fill text-on-fill "
                 : "border-line bg-raised text-muted hover:text-ink"
             }`}
           >
@@ -268,15 +268,15 @@ export function AccountDashboardClient({
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Registered Bikes</p>
-            <p className="text-3xl font-light text-ink mt-2">{passports.length}</p>
+            <p className="text-3xl text-ink mt-2">{passports.length}</p>
           </div>
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Service Records</p>
-            <p className="text-3xl font-light text-ink mt-2">{allServiceRecords.length}</p>
+            <p className="text-3xl text-ink mt-2">{allServiceRecords.length}</p>
           </div>
           <div className="rounded-card border border-line bg-raised p-6">
             <p className="mono-label text-muted">Available Entitlements</p>
-            <p className="text-3xl font-light text-accent mt-2">
+            <p className="text-3xl text-accent mt-2">
               {entitlementSummary?.totalRemainingVisits ?? 0} visits
             </p>
           </div>
@@ -295,14 +295,14 @@ export function AccountDashboardClient({
           <div className="flex items-center justify-between">
             <div>
               <p className="mono-label text-accent">Digital Bike Identity</p>
-              <h2 className="text-2xl font-light text-ink">
+              <h2 className="text-2xl text-ink">
                 Registered Bicycles &amp; Passports ({passports.length})
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setShowAddBike((v) => !v)}
-              className="inline-flex items-center gap-2 bg-accent-fill px-5 py-2.5 mono-label text-on-fill font-medium hover:bg-invert"
+              className="inline-flex items-center gap-2 bg-accent-fill px-5 py-2.5 mono-label text-on-fill hover:bg-invert"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Register Bike
             </button>
@@ -506,7 +506,7 @@ export function AccountDashboardClient({
                     <button
                       type="button"
                       onClick={() => setRegStep((s) => (s + 1) as 2 | 3)}
-                      className="bg-accent-fill px-6 py-2.5 mono-label text-on-fill font-medium hover:bg-invert"
+                      className="bg-accent-fill px-6 py-2.5 mono-label text-on-fill hover:bg-invert"
                     >
                       Next Step →
                     </button>
@@ -514,7 +514,7 @@ export function AccountDashboardClient({
                     <button
                       type="button"
                       onClick={() => submitBikeRegistration("active")}
-                      className="bg-accent-fill px-6 py-2.5 mono-label text-on-fill font-medium hover:bg-invert"
+                      className="bg-accent-fill px-6 py-2.5 mono-label text-on-fill hover:bg-invert"
                     >
                       Activate &amp; Generate QR Bike Passport
                     </button>
@@ -537,7 +537,7 @@ export function AccountDashboardClient({
                       {bike.registrationStatus === "draft" ? "DRAFT" : bike.maintenanceStatus}
                     </span>
                   </div>
-                  <h3 className="text-xl font-light text-ink">
+                  <h3 className="text-xl text-ink">
                     {bike.year} {bike.make} {bike.model}
                   </h3>
                   <p className="text-xs text-muted">{bike.drivetrainSpec}</p>
@@ -730,7 +730,7 @@ export function AccountDashboardClient({
             {SERVICE_PLANS.map((sp) => (
               <div key={sp.slug} className="rounded-card border border-line bg-page p-5 space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-base font-light text-ink">{sp.name}</span>
+                  <span className="text-base text-ink">{sp.name}</span>
                   <span className="font-mono text-sm text-accent">
                     {formatGBP(sp.annualPricePence)}/yr
                   </span>
@@ -853,7 +853,7 @@ export function AccountDashboardClient({
           {settingsMsg && <p className="text-xs text-accent">{settingsMsg}</p>}
           <button
             type="submit"
-            className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
+            className="bg-accent-fill px-6 py-3 mono-label text-on-fill hover:bg-invert"
           >
             Save Account Settings
           </button>

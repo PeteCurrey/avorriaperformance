@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
             {error && <p className="text-xs text-accent">{error}</p>}
             <button
               type="submit"
-              className="w-full bg-accent-fill py-3.5 mono-label text-on-fill font-medium hover:bg-invert"
+              className="w-full bg-accent-fill py-3.5 mono-label text-on-fill hover:bg-invert"
             >
               Send Recovery Token
             </button>
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
             {error && <p className="text-xs text-accent">{error}</p>}
             <button
               type="submit"
-              className="w-full bg-accent-fill py-3.5 mono-label text-on-fill font-medium hover:bg-invert"
+              className="w-full bg-accent-fill py-3.5 mono-label text-on-fill hover:bg-invert"
             >
               Reset Password
             </button>
@@ -118,7 +118,7 @@ export default function ForgotPasswordPage() {
             <p className="text-sm text-ink">{message}</p>
             <Link
               href="/login"
-              className="inline-block bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert"
+              className="inline-block bg-accent-fill px-6 py-3 mono-label text-on-fill hover:bg-invert"
             >
               Return to Sign In
             </Link>

@@ -109,7 +109,7 @@ export default function HomePage() {
                   <li key={slug} className="border-b border-line">
                     <Link href={s.routePath} className="group grid grid-cols-[1fr_auto] gap-x-6 py-5">
                       <span className="font-display text-xl group-hover:underline sm:text-2xl">{s.name}</span>
-                      <span className="font-display font-mono text-xl sm:text-2xl">{formatGBP(s.pricePence)}</span>
+                      <span className="font-display text-right font-mono text-xl sm:text-2xl">{formatGBP(s.pricePence)}</span>
                       <span className="text-muted">{note}</span>
                       <span className="text-right text-sm text-muted">{s.estimatedDurationMinutes} min</span>
                     </Link>
@@ -138,7 +138,7 @@ export default function HomePage() {
                     <Photo id={photo} className="aspect-[4/3]" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
                     <span className="mt-4 flex items-baseline justify-between gap-4">
                       <span className="font-display text-xl underline-offset-4 group-hover:underline">{s.name}</span>
-                      <span className="shrink-0 font-semibold">{priceLabel(s)}</span>
+                      <span className="shrink-0">{priceLabel(s)}</span>
                     </span>
                     <span className="mt-1 block text-muted">{s.shortTagline}</span>
                   </Link>
@@ -179,12 +179,12 @@ export default function HomePage() {
               <ol className="mt-6">
                 {VISIT.map((step) => (
                   <li key={step.title} className="border-t border-line py-5">
-                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <h3 className="text-xl">{step.title}</h3>
                     <p className="mt-1 text-muted">{step.body}</p>
                   </li>
                 ))}
               </ol>
-              <Link href="/mobile-workshop" className="font-semibold underline underline-offset-4">
+              <Link href="/mobile-workshop" className="underline underline-offset-4">
                 Look inside the workshop
               </Link>
             </div>
@@ -255,7 +255,7 @@ export default function HomePage() {
             {SERVICE_AREAS.map((area) => (
               <li key={area.slug} className="border-b border-line">
                 <Link href={`/areas/${area.slug}`} className="block py-4 pr-4 hover:underline">
-                  <span className="text-lg font-semibold">{area.name}</span>
+                  <span className="text-lg">{area.name}</span>
                   <span className="block text-sm text-muted">
                     {area.travelFeePence === 0 ? "No travel charge" : `${formatGBP(area.travelFeePence)} travel`}
                   </span>

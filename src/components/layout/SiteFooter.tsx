@@ -55,7 +55,7 @@ export function SiteFooter() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {GROUPS.map((group) => (
               <div key={group.heading}>
-                <h2 className="text-[15px] font-semibold">{group.heading}</h2>
+                <h2 className="text-xl">{group.heading}</h2>
                 <ul className="mt-3 text-[15px] text-muted">
                   {group.links.map((link) => (
                     <li key={link.href}>

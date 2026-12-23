@@ -133,7 +133,7 @@ export default async function DynamicPassportPage({
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                     <div>
                       <span className="mono-label text-accent">{rec.recordId}</span>
-                      <h3 className="text-lg font-light text-ink">{rec.serviceName}</h3>
+                      <h3 className="text-lg text-ink">{rec.serviceName}</h3>
                     </div>
                     <div className="text-right">
                       <p className="font-mono text-xs text-ink">{rec.date}</p>

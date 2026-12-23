@@ -66,7 +66,7 @@ export function ServiceDetail({
                         {x.name}
                         {x.description && <span className="block text-sm text-muted">{x.description}</span>}
                       </span>
-                      <span className="shrink-0 font-semibold">{formatGBP(x.pricePence)}</span>
+                      <span className="shrink-0">{formatGBP(x.pricePence)}</span>
                     </li>
                   ))}
                 </ul>
@@ -97,10 +97,10 @@ export function ServiceDetail({
                   {service.optionalExtras.map((x) => (
                     <li key={x.id} className="flex justify-between gap-4 border-t border-line py-3">
                       <span>
-                        <span className="font-semibold">{x.name}</span>
+                        <span>{x.name}</span>
                         <span className="block text-sm text-muted">{x.description}</span>
                       </span>
-                      {x.pricePence > 0 && <span className="shrink-0 font-semibold">+{formatGBP(x.pricePence)}</span>}
+                      {x.pricePence > 0 && <span className="shrink-0">+{formatGBP(x.pricePence)}</span>}
                     </li>
                   ))}
                 </ul>
@@ -159,7 +159,7 @@ export function ServiceDetail({
           <ul className="mt-6 grid gap-x-10 sm:grid-cols-3">
             {related.map((s) => (
               <li key={s.slug} className="border-t border-ink py-4">
-                <Link href={s.routePath} className="flex justify-between gap-4 font-semibold hover:text-accent">
+                <Link href={s.routePath} className="flex justify-between gap-4 hover:text-accent">
                   {s.name} <span className="shrink-0">{priceLabel(s)}</span>
                 </Link>
                 <p className="mt-1 text-sm text-muted">{s.shortTagline}</p>

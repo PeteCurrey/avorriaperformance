@@ -61,10 +61,10 @@ export function IntelligenceCentreClient({
           <p className="font-mono text-[11px] text-accent">
             AVORRIA Executive Control · Directive 009
           </p>
-          <h1 className="mt-2 text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+          <h1 className="mt-2 text-3xl tracking-tight text-ink sm:text-4xl">
             Commercial Intelligence Centre
           </h1>
-          <p className="mt-2 max-w-2xl text-sm font-light text-muted">
+          <p className="mt-2 max-w-2xl text-sm text-muted">
             Unified financial control across workshop engineering, mobile servicing, memberships,
             events, fleet contracts, and parts inventory. Collected cash is strictly separated from
             booked/committed pipeline and VAT.
@@ -154,7 +154,7 @@ export function IntelligenceCentreClient({
             <p className="font-mono text-[10px] text-muted">
               Bookings Created Today
             </p>
-            <p className="mt-2 text-3xl font-normal text-ink">
+            <p className="mt-2 text-3xl text-ink">
               {report.today.bookingsCount}
             </p>
           </div>
@@ -162,7 +162,7 @@ export function IntelligenceCentreClient({
             <p className="font-mono text-[10px] text-muted">
               Completed Engineering Jobs
             </p>
-            <p className="mt-2 text-3xl font-normal text-ink">
+            <p className="mt-2 text-3xl text-ink">
               {report.today.completedJobsCount}
             </p>
           </div>
@@ -170,7 +170,7 @@ export function IntelligenceCentreClient({
             <p className="font-mono text-[10px] text-muted">
               Collected Payments Today
             </p>
-            <p className="mt-2 text-3xl font-normal text-accent">
+            <p className="mt-2 text-3xl text-accent">
               {formatGBP(report.today.collectedPaymentsPence)}
             </p>
           </div>
@@ -233,7 +233,7 @@ export function IntelligenceCentreClient({
             <tbody className="divide-y divide-line">
               {report.channels.map((ch) => (
                 <tr key={ch.channel} className="hover:bg-raised/60">
-                  <td className="px-4 py-3 font-medium text-ink">{ch.channel}</td>
+                  <td className="px-4 py-3 text-ink">{ch.channel}</td>
                   <td className="px-4 py-3 text-right font-mono">{formatGBP(ch.grossSalesPence)}</td>
                   <td className="px-4 py-3 text-right font-mono text-muted">
                     {formatGBP(ch.discountsPence)}
@@ -483,7 +483,7 @@ export function IntelligenceCentreClient({
             {analyst.insights.map((item) => (
               <div key={item.title} className="rounded-card border border-line bg-panel p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-medium text-ink">{item.title}</h3>
+                  <h3 className="text-sm text-ink">{item.title}</h3>
                   <span className="font-mono text-[10px] text-accent">
                     {item.confidence}
                   </span>
@@ -515,7 +515,7 @@ export function IntelligenceCentreClient({
             <tbody className="divide-y divide-line">
               {report.kpiDefinitions.map((def) => (
                 <tr key={def.kpi}>
-                  <td className="px-4 py-3 font-medium text-ink">{def.kpi}</td>
+                  <td className="px-4 py-3 text-ink">{def.kpi}</td>
                   <td className="px-4 py-3 font-mono text-[11px] text-accent">{def.source}</td>
                   <td className="px-4 py-3 text-muted">{def.formula}</td>
                 </tr>
@@ -542,7 +542,7 @@ function MetricCard({
   return (
     <div className="rounded-card border border-line bg-panel p-4">
       <p className="font-mono text-[10px] text-muted">{label}</p>
-      <p className={`mt-2 text-2xl font-normal ${accent ? "text-accent" : "text-ink"}`}>
+      <p className={`mt-2 text-2xl ${accent ? "text-accent" : "text-ink"}`}>
         {value}
       </p>
       {sub && <p className="mt-1 font-mono text-[10px] text-muted">{sub}</p>}

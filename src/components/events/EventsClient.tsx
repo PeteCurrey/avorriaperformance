@@ -125,7 +125,7 @@ export function EventsClient({
                   )}
                 </div>
                 <Link href={`/events/${evt.slug}`} className="block group">
-                  <h2 className="text-2xl font-light text-ink group-hover:text-accent transition-colors">
+                  <h2 className="text-2xl text-ink group-hover:text-accent transition-colors">
                     {evt.title}
                   </h2>
                 </Link>
@@ -165,7 +165,7 @@ export function EventsClient({
                   <button
                     type="button"
                     onClick={() => handleRegister(evt.id, "register")}
-                    className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
+                    className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill hover:bg-invert transition-colors"
                   >
                     {evt.spotsRemaining > 0 ? "Register" : "Join Waitlist"}
                   </button>
@@ -180,7 +180,7 @@ export function EventsClient({
               ) : (
                 <Link
                   href="/login"
-                  className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
+                  className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill hover:bg-invert transition-colors"
                 >
                   Sign In to Register
                 </Link>

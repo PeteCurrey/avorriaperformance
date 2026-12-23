@@ -268,7 +268,7 @@ export function BookingFlow({
           <button
             type="button"
             onClick={() => setConfirmation(null)}
-            className="bg-accent-fill px-6 py-3 mono-label text-on-fill font-medium hover:bg-invert transition-colors"
+            className="bg-accent-fill px-6 py-3 mono-label text-on-fill hover:bg-invert transition-colors"
           >
             Book another
           </button>
@@ -481,7 +481,7 @@ export function BookingFlow({
                           return (
                             <Fragment key={extra.id}>
                             {extra.section && extra.section !== all[i - 1]?.section && (
-                              <p className="pt-3 font-semibold text-ink">{extra.section}</p>
+                              <p className="pt-3 text-ink">{extra.section}</p>
                             )}
                             <label
                               className="rounded-card flex items-start gap-3 border border-line bg-raised p-3 text-sm cursor-pointer"
@@ -630,7 +630,7 @@ export function BookingFlow({
             <dl className="mt-3 space-y-3">
               {KEY_TERMS.map((t) => (
                 <div key={t.title}>
-                  <dt className="font-semibold text-ink">{t.title}</dt>
+                  <dt className="text-ink">{t.title}</dt>
                   <dd className="text-muted">{t.body}</dd>
                 </div>
               ))}

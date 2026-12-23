@@ -59,9 +59,9 @@ export default async function AskTheDeskPage() {
               return (
                 <li key={f.sign} className="border-b border-line py-6">
                   <h3 className="font-display text-xl">{f.sign}</h3>
-                  <p className="mt-2"><span className="font-semibold">Usually:</span> {f.cause}</p>
-                  <p className="mt-1 text-muted"><span className="font-semibold text-ink">Try this:</span> {f.check}</p>
-                  <Link href={s.routePath} className="mt-3 inline-block font-semibold underline underline-offset-4">{s.name}, {priceLabel(s).toLowerCase()}</Link>
+                  <p className="mt-2"><span>Usually:</span> {f.cause}</p>
+                  <p className="mt-1 text-muted"><span className="text-ink">Try this:</span> {f.check}</p>
+                  <Link href={s.routePath} className="mt-3 inline-block underline underline-offset-4">{s.name}, {priceLabel(s).toLowerCase()}</Link>
                 </li>
               );
             })}

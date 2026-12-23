@@ -11,7 +11,7 @@ export function WearGuide() {
       {GAUGES.map((g) => (
         <li key={g.part} className="rounded-card border border-line bg-raised p-6">
           <h3 className="font-display text-xl">
-            {g.part} <span className="text-base font-normal tracking-normal text-muted">{g.unit}</span>
+            {g.part} <span className="text-base tracking-normal text-muted">{g.unit}</span>
           </h3>
           <div className="relative mt-6 h-3" aria-hidden="true">
             <div className="rounded-card absolute inset-0 flex overflow-hidden">
@@ -20,7 +20,7 @@ export function WearGuide() {
             </div>
             <div className="absolute -inset-y-1.5 w-0.5 bg-page outline outline-1 outline-ink" style={{ left: `${g.mark}%` }} />
           </div>
-          <p className="mt-4 font-semibold">{g.change}</p>
+          <p className="mt-4">{g.change}</p>
           <p className="mt-1 text-sm text-muted">{g.start}. {g.end}.</p>
           <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{g.note}</p>
         </li>
