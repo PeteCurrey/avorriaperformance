@@ -19,6 +19,9 @@ const PERSON = /\b(human|person|someone|somebody|speak to|talk to|call me|ring m
 const PRICE = /\b(how much|price|prices|cost|costs|charge|quote)\b/i;
 const QUESTION = /\?\s*$|^\s*(do|does|can|could|is|are|what|when|where|which|who|how|why|will|would|should)\b/i;
 const FAULT = /\b(crack|creak|knock|grind|skip|slip|squeal|squeak|wobbl|buckle|leak|bent|crash|loose|stiff|rub|spong|snap|broke|broken|won'?t|doesn'?t|not working|noise|clunk|puncture|flat|smok|swollen|swelling|burning|hot battery|battery)/i;
+const WHO = /\b(are you|is this|am i (talking|speaking|chatting) (to|with))\b.*\b(real|human|person|robot|bot|ai|automated)\b|\b(who are you|what('?s| is) your name)\b/i;
+const HELLO = /^\s*(hi|hiya|hello|hey|morning|good (morning|afternoon|evening)|alright)( there)?( [a-z]+)?\s*[.!]*\s*$/i;
+const THANKS = /^\s*(thanks|thank you|cheers|ta|brilliant|perfect|lovely|nice one)( (so|very) much| a lot| [a-z]+)?\s*[.!]*\s*$/i;
 const RESET = /\b(start again|start over|reset)\b/i;
 
 const TYPES: Array<[RegExp, BicycleType]> = [
@@ -106,7 +109,7 @@ function nextDays(a: Availability): string[] {
 export function guideReply(
   text: string,
   before: ChatDraft,
-  { availability, upsell, today }: { availability: Availability; upsell: boolean; today: string },
+  { availability, upsell, today, name = "Robin" }: { availability: Availability; upsell: boolean; today: string; name?: string },
 ): ChatReply {
   let draft: ChatDraft = { ...before, bikes: before.bikes.length ? before.bikes.map((b) => ({ ...b, extraIds: [...b.extraIds] })) : [{ extraIds: [] }] };
   const say = (reply: string, suggestions: string[] = [], card?: ChatReply["card"]): ChatReply => ({ text: reply, draft, suggestions, card, source: "guide" });
@@ -114,9 +117,13 @@ export function guideReply(
 
   if (RESET.test(text)) {
     draft = structuredClone(EMPTY_DRAFT);
-    return say("No problem, let's start again. What does the bike need?", ["Regular service", "Something's wrong", "Safety check"]);
+    return say("No problem, clean slate. What does the bike need?", ["Regular service", "Something's wrong", "Safety check"]);
   }
-  if (PERSON.test(text)) return say("Of course. Leave a message here and a person will reply by email.", [], { kind: "message" });
+  if (WHO.test(text)) return say(`I'm ${name}, Avorria's AI assistant, so not a person.\n\nI can price a visit and get it booked, or pass you to someone on the team. Which would help?`, ["Regular service", "Something's wrong", "Talk to a person"]);
+  const underway = Boolean(draft.bikes[0].serviceSlug);
+  if (HELLO.test(text) && !underway && !/^\s*morning\s*$/i.test(text)) return say("Hello, good to hear from you.\n\nWhat's the bike up to?", ["Regular service", "Something's wrong", "Safety check"]);
+  if (THANKS.test(text) && !draft.offer) return say(underway ? "You're welcome. Shall we carry on with your booking?" : "You're welcome. I'm here if anything else comes up.", underway ? ["Yes, carry on", "Talk to a person"] : []);
+  if (PERSON.test(text)) return say("Of course. Leave a message here and someone on the team will reply by email.", [], { kind: "message" });
 
   // An offer on the table is answered before anything else.
   if (draft.offer) {
@@ -149,7 +156,8 @@ export function guideReply(
     draft.note = text.slice(0, 400);
     draft.bikes[0] = { ...draft.bikes[0], serviceSlug: found.service.slug, extraIds: [] };
     draft.offered = true; // Someone with a fault wants it fixed, not a bigger service.
-    if (found.rideStatus === "stop") lead.push("Please don't ride it until it's been looked at.");
+    if (found.rideStatus === "stop") lead.push("That doesn't sound right, so please don't ride it until it's been looked at.");
+    else lead.push("That sounds annoying. Let's get it sorted.");
     if (found.causes[0]) lead.push(`The usual cause is this: ${found.causes[0].cause.charAt(0).toLowerCase()}${found.causes[0].cause.slice(1)}.`);
     lead.push(`I'd start with the ${found.service.name} (${priceLabel(getServiceBySlug(found.service.slug)!).toLowerCase()} labour). ${found.service.reason}`);
   } else {
@@ -168,7 +176,7 @@ export function guideReply(
         );
       } else {
         const answer = findAnswer(text);
-        if (!answer) return say("I don't want to guess at that one. Leave a message and a person will answer, or tell me what the bike needs and I'll price it.", ["Regular service", "Something's wrong"], { kind: "message" });
+        if (!answer) return say("I'd only be guessing at that one, and I'd rather not. Leave a message and someone on the team will answer, or tell me what the bike needs and I'll price it.", ["Regular service", "Something's wrong"], { kind: "message" });
         lead.push(answer);
       }
     }
@@ -204,8 +212,8 @@ export function guideReply(
     if (/something'?s wrong/i.test(text)) return ask("Tell me what it's doing. What do you hear or feel, and when?", ["Gears are skipping", "Brakes feel spongy", "It creaks when I pedal"]);
     return ask("What does the bike need?", ["Regular service", "Something's wrong", "Safety check"]);
   }
-  if (!draft.bikes[0].type) return ask("What kind of bike is it?", ["Road bike", "Gravel", "Mountain", "E-bike", "Hybrid"]);
-  if (!draft.postcode) return ask("What's the postcode where the bike is? Then I can give you the full price.");
+  if (!draft.bikes[0].type) return ask("What sort of bike is it?", ["Road bike", "Gravel", "Mountain", "E-bike", "Hybrid"]);
+  if (!draft.postcode) return ask("Whereabouts are you? Give me the postcode where the bike is and I'll work out the full price.");
 
   const problem = draftProblem(draft);
   if (problem) {
@@ -232,7 +240,7 @@ export function guideReply(
   if (!draft.window) return ask(`${niceDate(draft.date)} works. Morning, midday or afternoon?`, ["Morning", "Midday", "Afternoon"]);
 
   return ask(
-    `Here's your visit: ${draft.bikes.map((b) => `${getServiceBySlug(b.serviceSlug!)!.name} (${BIKE_LABEL[b.type!].toLowerCase()})`).join(" and ")}, ${niceDate(draft.date)}, ${WINDOW_LABEL[draft.window].toLowerCase()}. It's ${describePrice(draft)}. Fill in your details below to send it.`,
+    `Here's your visit: ${draft.bikes.map((b) => `${getServiceBySlug(b.serviceSlug!)!.name} (${BIKE_LABEL[b.type!].toLowerCase()})`).join(" and ")}, ${niceDate(draft.date)}, ${WINDOW_LABEL[draft.window].toLowerCase()}. It's ${describePrice(draft)}. Pop your details in below and send it over.`,
     [],
     { kind: "booking", draft: { ...draft } },
   );

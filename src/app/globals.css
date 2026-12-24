@@ -421,3 +421,41 @@
   .chat-dots i:nth-child(2) { animation-delay: 150ms; }
   .chat-dots i:nth-child(3) { animation-delay: 300ms; }
 }
+
+/* The three sign-in cards: dark at the foot for the words, easing off as you point at one. */
+.login-scrim {
+  background:
+    linear-gradient(to top, rgb(19 21 22 / 0.95) 0%, rgb(19 21 22 / 0.62) 45%, rgb(19 21 22 / 0.18) 80%),
+    linear-gradient(to bottom, rgb(19 21 22 / 0.6) 0, transparent 9rem);
+  transition: opacity 500ms;
+}
+
+.login-card:hover .login-scrim {
+  opacity: 0.86;
+}
+
+.login-panel::backdrop {
+  background-color: rgb(19 21 22 / 0.72);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .login-card img {
+    transition: scale 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .login-card:is(:hover, :focus-visible) img {
+    scale: 1.045;
+  }
+
+  .login-panel[open] {
+    animation: hero-line 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-bubble,
+  .chat-hello {
+    animation: hero-line 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}

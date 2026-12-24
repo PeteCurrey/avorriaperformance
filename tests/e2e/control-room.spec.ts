@@ -15,7 +15,7 @@ async function shot(page: Page, name: string) {
 }
 
 async function signIn(page: Page, who: "owner" | "manager" | "technician") {
-  await page.goto("/admin/login");
+  await page.goto(`/login?as=${who === "technician" ? "engineer" : "admin"}`);
   await page.fill("#email", `${who}@demo.test`);
   await page.fill("#password", "AvorriaDemo2026!");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -24,7 +24,7 @@ async function signIn(page: Page, who: "owner" | "manager" | "technician") {
 
 test("the chat prices a visit, offers one add-on and sends the booking", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Ask or book" }).click();
+  await page.getByRole("button", { name: "Ask Robin" }).click();
   const say = async (text: string, expected: RegExp) => {
     await page.fill("#chat-text", text);
     await page.keyboard.press("Enter");
@@ -52,7 +52,7 @@ test("the chat prices a visit, offers one add-on and sends the booking", async (
 test("admin is closed to anyone who isn't signed in", async ({ page }) => {
   for (const path of ["/admin", "/admin/jobs", `/admin/jobs/${reference}`, "/admin/team", "/admin/settings", "/admin/customers"]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page).toHaveURL(/\/login\?as=admin/);
   }
   await page.fill("#email", "owner@demo.test");
   await page.fill("#password", "not the password");
@@ -77,12 +77,12 @@ test("a manager confirms the visit and gives it to a technician", async ({ page 
 
 test("the technician sees only their own work and asks about a part", async ({ page }) => {
   await signIn(page, "technician");
-  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
-  for (const path of ["/admin/customers", "/admin/enquiries", "/admin/reports", "/admin/settings", "/admin/team", "/admin/jobs/new"]) {
+  await expect(page).toHaveURL(/\/engineer$/);
+  for (const path of ["/admin", "/admin/customers", "/admin/messages", "/admin/stock", "/admin/enquiries", "/admin/reports", "/admin/settings", "/admin/team", "/admin/jobs/new"]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/denied=1/);
+    await expect(page).toHaveURL(/\/engineer(\?|$)/);
   }
-  await page.goto(`/admin/jobs/${reference}`);
+  await page.goto(`/engineer/jobs/${reference}`);
   await expect(page.getByRole("button", { name: "Cancel visit" })).toHaveCount(0);
   await page.getByRole("button", { name: "Start work" }).click();
   await expect(page.getByRole("button", { name: "Finish and tell the customer" })).toBeVisible();
@@ -105,7 +105,7 @@ test("the customer approves the part on their own page", async ({ page }) => {
 
 test("the technician finishes, which writes the Passport", async ({ page }) => {
   await signIn(page, "technician");
-  await page.goto(`/admin/jobs/${reference}`);
+  await page.goto(`/engineer/jobs/${reference}`);
   await page.getByRole("button", { name: "Finish and tell the customer" }).click();
   await expect(page.getByText("Write what was done on each bike first")).toBeVisible();
   await page.fill("#chain-0", "0.75");
@@ -150,7 +150,7 @@ test("a review goes live only after the owner publishes it", async ({ page }) =>
 
 test("an owner invites someone, and can take their access away", async ({ page, browser }) => {
   await signIn(page, "owner");
-  for (const [path, name] of [["", "today"], ["/diary?from=2027-01-12", "diary"], ["/customers", "customers"], ["/chats", "chats"], ["/reports", "reports"], ["/site", "site"], ["/settings", "settings"], ["/enquiries", "enquiries"]]) {
+  for (const [path, name] of [["", "today"], ["/diary?from=2027-01-12", "diary"], ["/customers", "customers"], ["/chats", "chats"], ["/reports", "reports"], ["/site", "site"], ["/settings", "settings"], ["/enquiries", "enquiries"], ["/messages", "messages"], ["/stock", "stock"], ["/me", "me"]]) {
     await page.goto(`/admin${path}`);
     await expect(page.locator("h1")).toBeVisible();
     await shot(page, `admin-${name}`);
@@ -180,7 +180,7 @@ test("an owner invites someone, and can take their access away", async ({ page, 
   await card.getByRole("button", { name: "Turn off access" }).click();
   await expect(card.getByText("Access is off.")).toBeVisible();
   await theirs.goto("http://127.0.0.1:3000/admin");
-  await expect(theirs).toHaveURL(/\/admin\/login/);
+  await expect(theirs).toHaveURL(/\/login\?as=admin/);
 });
 
 test("pausing bookings stops the form, the chat and the server", async ({ page, request }) => {

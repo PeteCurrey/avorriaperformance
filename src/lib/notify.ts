@@ -286,7 +286,7 @@ export function notifyCareInterest(
 }
 
 /** Emails about a visit after it's booked. Returns whether the customer's email was sent. */
-export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts" | "done", link: string): Promise<boolean> {
+export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts" | "done" | "onway", link: string): Promise<boolean> {
   const date = formatDate(job.date) ?? job.date;
   const when = job.time ? `${date}, arriving about ${job.time}` : `${date}\n${WINDOW_LABEL[job.window] ?? job.window}`;
   const asked = job.parts.filter((p) => p.status === "asked");
@@ -304,6 +304,11 @@ export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts"
       subject: `Your visit is cancelled (${job.reference})`,
       lines: ["Your visit has been cancelled. If that isn't what you expected, reply to this email."],
       rows: [["Reference", job.reference], ["Was booked for", date]],
+    },
+    onway: {
+      subject: "We're on our way",
+      lines: [`Your technician has set off and should be with you in about ${job.onWay?.minutes ?? 30} minutes. Please leave us a parking space.`, `Your visit page:\n${url}`],
+      rows: [["Reference", job.reference], ["Where", job.postcode]],
     },
     parts: {
       subject: asked.length > 1 ? "We need a yes or no on some parts" : "We need a yes or no on a part",
@@ -340,5 +345,40 @@ export function notifyInvite(to: string, url: string) {
       lines: ["You've been given a staff login for Avorria Performance.", `Choose your password here. The link works once and lasts three days:\n${url}`, "If you weren't expecting this, ignore it."],
     },
     `invite/${url.slice(-24)}`,
+  );
+}
+
+/** The same words whether or not they already have an account, except for what the link does. */
+export function notifyClientLink(to: string, url: string, isNew: boolean) {
+  return sendToCustomer(
+    {
+      to,
+      subject: isNew ? "Open your Avorria account" : "Choose a new Avorria password",
+      lines: [
+        isNew ? "Open your account to see your visits, bikes and payments in one place." : "Here's your link to choose a new password.",
+        `The link works once and lasts a day:\n${url}`,
+        "If you didn't ask for this, ignore it. Nothing changes unless the link is used.",
+      ],
+    },
+    `client-link/${url.slice(-24)}`,
+  );
+}
+
+export function notifyClientMessage(c: { id: string; name: string; email: string }, text: string, at: string) {
+  return sendToOwner(
+    {
+      subject: `New message from ${c.name}`,
+      replyTo: c.email,
+      lines: ["A client sent a message from their account.", `Reply here so it stays in one place: ${SITE_URL}/admin/messages/${c.id}`],
+      rows: [["Message", text]],
+    },
+    `client-message/${c.id}/${at}`,
+  );
+}
+
+export function notifyTeamReply(to: string, id: string, at: string) {
+  return sendToCustomer(
+    { to, subject: "You've got a reply from Avorria", lines: ["We've replied to your message.", `Read it here:\n${SITE_URL}/account/messages`] },
+    `team-reply/${id}/${at}`,
   );
 }

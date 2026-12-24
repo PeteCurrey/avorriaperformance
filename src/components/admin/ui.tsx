@@ -41,11 +41,11 @@ export { Labelled } from "@/components/admin/Labelled";
 
 export const Empty = ({ children }: { children: ReactNode }) => <p className="border-t border-line py-5 text-muted">{children}</p>;
 
-export function JobRow({ job, who }: { job: Job; who?: string }) {
+export function JobRow({ job, who, area = "/admin" }: { job: Job; who?: string; area?: "/admin" | "/engineer" }) {
   const services = job.bikes.map((b) => getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug).join(", ");
   return (
     <li className="border-t border-line">
-      <Link href={`/admin/jobs/${job.reference}`} className="grid gap-x-6 gap-y-1 py-4 transition-colors hover:bg-panel/60 sm:grid-cols-[9.5rem_1fr_auto] sm:items-center sm:px-2">
+      <Link href={`${area}/jobs/${job.reference}`} className="grid gap-x-6 gap-y-1 py-4 transition-colors hover:bg-panel/60 sm:grid-cols-[9.5rem_1fr_auto] sm:items-center sm:px-2">
         <span>
           {niceDate(job.date, { weekday: "short", day: "numeric", month: "short" })}
           <span className="block text-sm text-muted">{job.time ?? job.window}</span>

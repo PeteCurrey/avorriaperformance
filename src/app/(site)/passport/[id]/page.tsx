@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PassportView } from "@/components/passport/PassportView";
@@ -100,12 +99,6 @@ export default async function DynamicPassportPage({
         {!isPrivileged ? (
           <div className="p-6 border-b border-line bg-page flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-xs text-muted">{publicView.privacyNotice}</p>
-            <Link
-              href="/login"
-              className="mono-label text-accent hover:text-ink shrink-0"
-            >
-              Sign In for Full Owner Access
-            </Link>
           </div>
         ) : (
           <div className="p-6 border-b border-line bg-page grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">

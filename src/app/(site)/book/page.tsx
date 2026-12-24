@@ -1,10 +1,10 @@
 import { PageHero } from "@/components/layout/PageHero";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Photo, Steps, WRAP } from "@/components/content/Blocks";
 import { BookingFlow } from "@/components/booking/BookingFlow";
-import { getCurrentSession } from "@/lib/auth";
-import { readEcosystemDb } from "@/lib/ecosystem-store";
-import { getUserEntitlementSummary, VerifiedEntitlementSummary } from "@/lib/entitlements";
+import { currentClient, garage } from "@/lib/control/clients";
+import { jobsForEmail, passportsForEmail } from "@/lib/control/jobs";
 
 export const metadata: Metadata = {
   title: "Book a visit",
@@ -16,40 +16,35 @@ export const metadata: Metadata = {
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string; postcode?: string }>;
+  searchParams: Promise<{ service?: string; postcode?: string; bike?: string }>;
 }) {
-  const { service, postcode } = await searchParams;
-  const session = await getCurrentSession();
-  let registeredBikes: Array<{
-    passportId: string;
-    make: string;
-    model: string;
-    bicycleType: string;
-  }> = [];
-  let entitlementSummary: VerifiedEntitlementSummary | null = null;
-
-  if (session) {
-    const db = await readEcosystemDb();
-    registeredBikes = db.passports
-      .filter((p) => p.ownerId === session.userId && p.registrationStatus !== "draft")
-      .map((p) => ({
-        passportId: p.passportId,
-        make: p.make,
-        model: p.model,
-        bicycleType: p.bicycleType,
-      }));
-    entitlementSummary = getUserEntitlementSummary(db, session.userId);
-  }
+  const { service, postcode, bike } = await searchParams;
+  const client = await currentClient().catch(() => null);
+  const account = client && {
+    name: client.name,
+    email: client.email,
+    phone: client.phone,
+    address: client.address,
+    postcode: client.postcode,
+    place: client.place,
+    bikes: await Promise.all([jobsForEmail(client.email), passportsForEmail(client.email)])
+      .then(([jobs, passports]) => garage(client, jobs, passports))
+      .then((bikes) => bikes.map(({ key, name, type, label }) => ({ key, name, type, label })))
+      .catch(() => []),
+  };
 
   return (
     <>
       <PageHero photo="torque" size="short" title="Book a visit" intro="Tell us where the bike is and what it needs. The price updates as you go." />
       <div className="mx-auto max-w-[1360px] px-5 pb-20 pt-14 sm:px-8 lg:px-12 lg:pt-20">
+      <p className="mb-8 text-muted">
+        {client ? <>Signed in as {client.name}. We've filled in what you've saved.</> : <><Link href="/login?as=client" className="text-ink underline underline-offset-4">Sign in</Link> to fill in your details, or carry on without an account.</>}
+      </p>
       <BookingFlow
         initialServiceSlug={service}
         initialPostcode={postcode?.slice(0, 10)}
-        registeredBikes={registeredBikes}
-        entitlementSummary={entitlementSummary}
+        account={account}
+        bikeKey={bike}
       />
       </div>
       <section className="border-t border-line bg-raised">

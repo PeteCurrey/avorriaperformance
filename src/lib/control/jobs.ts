@@ -1,7 +1,8 @@
 import crypto from "crypto";
 import { getServiceBySlug } from "@/data/services";
 import { isIntakeConfigured, listIntake } from "@/lib/intake";
-import { AlreadyExistsError, getRow, insertRow, listRows, updateRow } from "@/lib/control/store";
+import { AlreadyExistsError, getRow, insertRow, listRows, listRowsBy, updateRow } from "@/lib/control/store";
+import type { PHOTO_LABELS } from "@/lib/control/labels";
 import type { BicycleType, BookingRecord } from "@/types/domain";
 
 export type JobStatus = "new" | "confirmed" | "in_progress" | "done" | "cancelled";
@@ -50,6 +51,16 @@ export interface JobPart {
   status: "asked" | "approved" | "declined";
   answeredAt?: string;
   answeredBy?: string;
+  /** Set when it came from the van's stock, so finishing the visit counts it off. */
+  stockId?: string;
+}
+
+/** The picture itself is a record of its own in "photos". */
+export interface JobPhoto {
+  id: string;
+  label: (typeof PHOTO_LABELS)[number];
+  who: string;
+  at: string;
 }
 
 export interface Job {
@@ -81,6 +92,9 @@ export interface Job {
   request?: { kind: "move" | "cancel"; text: string; at: string };
   paid?: { method: string; pence: number; at: string };
   completedAt?: string;
+  /** Set when the technician sets off, and cleared when they start work. */
+  onWay?: { at: string; minutes: number };
+  photos?: JobPhoto[];
 }
 
 export interface PassportEntry {
@@ -174,6 +188,18 @@ export async function listJobs(): Promise<Job[]> {
   return jobs;
 }
 
+/** Arrival times for sorting when we've only agreed part of the day. */
+export const START = { morning: "08:30", midday: "11:30", afternoon: "14:30" } as Record<string, string>;
+export const byTime = (a: Job, b: Job) => `${a.date}${a.time ?? START[a.window]}`.localeCompare(`${b.date}${b.time ?? START[b.window]}`);
+
+export const mapLink = (job: Job) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${job.address}, ${job.postcode}`)}`;
+
+/** One customer's visits, newest first. Only for someone who has proved the email is theirs. */
+export const jobsForEmail = async (email: string) =>
+  (await listRowsBy<Job>("jobs", ["customer", "email"], email)).map((r) => r.data).sort((a, b) => byTime(b, a));
+
+export const passportsForEmail = (email: string) => listRowsBy<PassportRecord>("passports", ["ownerEmail"], email);
+
 export const getJob = async (reference: string) => (await getRow<Job>("jobs", reference))?.data ?? null;
 
 /** Finds a job from the customer's private link. */
@@ -213,7 +239,7 @@ export function moveJob(job: Job, to: JobStatus): Job {
     if (job.parts.some((p) => p.status === "asked")) throw new JobError("A part is still waiting for a yes or no.");
     if (job.bikes.some((b) => !b.workDone.trim())) throw new JobError("Write what was done on each bike first. It goes in the Passport.");
   }
-  return { ...job, status: to, request: undefined, completedAt: to === "done" ? now() : job.completedAt };
+  return { ...job, status: to, request: undefined, onWay: undefined, completedAt: to === "done" ? now() : job.completedAt };
 }
 
 export function answerPart(job: Job, partId: string, yes: boolean, who: string): Job {

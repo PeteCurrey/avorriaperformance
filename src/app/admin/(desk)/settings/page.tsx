@@ -33,6 +33,7 @@ export default async function SettingsPage() {
         <Box title="Booking assistant">
           <ActionForm action={chatSettingsAction} className="grid gap-4">
             <div><Tick name="on" on={chat.on}>Show the chat on the website</Tick><Tick name="upsell" on={chat.upsell}>Let it suggest one worthwhile add-on</Tick></div>
+            <Labelled id="chat-name" label="Name" hint="Always shown as an AI assistant, so nobody thinks they're talking to a person."><input id="chat-name" name="name" required maxLength={20} defaultValue={chat.name} className="field max-w-60" /></Labelled>
             <Labelled id="greeting" label="First message"><textarea id="greeting" name="greeting" rows={2} maxLength={300} defaultValue={chat.greeting} className="field" /></Labelled>
             <Labelled id="facts" label="Extra facts it should know" hint="Only write what's true: it will repeat this to customers. Used when AI is on."><textarea id="facts" name="facts" rows={4} maxLength={3000} defaultValue={chat.facts} className="field" /></Labelled>
             <Labelled id="dailyLimit" label="Most AI replies in a day" hint="After this it uses the built-in answers, so the cost can't run away."><input id="dailyLimit" name="dailyLimit" type="number" min={0} max={5000} defaultValue={chat.dailyLimit} className="field max-w-40" /></Labelled>

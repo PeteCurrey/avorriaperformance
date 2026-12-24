@@ -96,6 +96,7 @@ export function ExploreMenu({ open, pathname, sections, onNavigate }: ExploreMen
             </div>
           );
         })}
+        <Link href="/login" onClick={onNavigate} className="mt-6 inline-flex min-h-11 items-center text-lg underline underline-offset-4">Sign in to your account</Link>
       </nav>
 
       {/* Wide screens */}

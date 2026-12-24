@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
         reply = await assistantReply(fromCustomer, draft, { settings, availability, today: day, onText: (text) => send({ type: "text", text }) });
       } catch (error) {
         if (error) console.error("AI chat failed, using the guide", error instanceof Error ? error.message : "unknown");
-        reply = guideReply(messages[messages.length - 1].text, draft, { availability, upsell: settings.chat.upsell, today: day });
+        reply = guideReply(messages[messages.length - 1].text, draft, { availability, upsell: settings.chat.upsell, today: day, name: settings.chat.name });
       }
       send({ type: "done", reply });
       await saveChat(parsed.data.chatId, [...messages, { role: "assistant", text: reply.text }], reply);

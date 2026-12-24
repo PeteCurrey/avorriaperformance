@@ -6,14 +6,17 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { answerPart, addJob, editJob, getJob, jobTotal, JobError, moveJob, STATUS_LABEL, visitPath, writePassports, type Job, type JobStatus } from "@/lib/control/jobs";
+import { addMessage, makeClientLink, type ClientRecord } from "@/lib/control/clients";
+import { clashes, countOffStock, listStock, VAN_ITEMS, vanCheckId, type StockItem, type VanCheck } from "@/lib/control/field";
+import { PHOTO_LABELS } from "@/lib/control/labels";
 import { ALL_PERMISSIONS, ROLES, type Permission, type StaffRole } from "@/lib/control/permissions";
-import { DEFAULT_SETTINGS, getSettings, type SiteSettings } from "@/lib/control/settings";
-import { can, logActivity, makeInvite, permissionsOf, requireStaff, type Staff, type StaffRecord } from "@/lib/control/staff";
-import { ControlUnavailableError, deleteRow, insertRow, listRows, putRow, updateRow } from "@/lib/control/store";
+import { addDays, DEFAULT_SETTINGS, getSettings, today, type SiteSettings } from "@/lib/control/settings";
+import { can, changeStaffPassword, isOff, logActivity, MIN_PASSWORD, makeInvite, permissionsOf, requireStaff, type Staff, type StaffRecord } from "@/lib/control/staff";
+import { ControlUnavailableError, deleteRow, getRow, insertRow, listRows, putRow, updateRow } from "@/lib/control/store";
 import type { EventRecord, ReviewRecord } from "@/lib/control/content";
 import { IntakeUnavailableError, saveIntake, setIntakeStatus } from "@/lib/intake";
 import { niceDate } from "@/lib/dates";
-import { notifyBooking, notifyInvite, notifyVisit } from "@/lib/notify";
+import { notifyBooking, notifyClientLink, notifyInvite, notifyTeamReply, notifyVisit } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createBookingRecord } from "@/lib/store";
 import { bookingRequestSchema } from "@/lib/validation";
@@ -55,12 +58,26 @@ async function jobFor(reference: string): Promise<{ staff: Staff; job: Job }> {
   return { staff, job };
 }
 
+function revalidateDesks() {
+  for (const area of ["/admin", "/engineer", "/account"]) revalidatePath(area, "layout");
+}
+
 function refreshJob(job: Job) {
-  revalidatePath("/admin", "layout");
+  revalidateDesks();
   revalidatePath(visitPath(job));
 }
 
 const told = (sent: boolean) => (sent ? "Saved, and the customer has been emailed." : "Saved. The customer wasn't emailed, so please tell them yourself.");
+
+/** Stops a visit going to someone who's off, and says if it runs into another of theirs. */
+async function checkPerson(job: Job, id: string | undefined, date: string, time?: string): Promise<string> {
+  if (!id) return "";
+  const person = (await listRows<StaffRecord>("staff")).find((r) => r.id === id && r.data.active);
+  if (!person || !permissionsOf(person.data).includes("jobs_own")) throw new Stop("Pick someone on the team.");
+  if (isOff(person.data, date)) throw new Stop(`${person.data.name} is off that day. Pick someone else or another day.`);
+  const busy = time ? clashes((await listRows<Job>("jobs")).map((r) => r.data), { ...job, date, time, assignedTo: id }) : [];
+  return busy.length ? ` Check the diary: ${person.data.name} is also due at ${busy[0].postcode} at ${busy[0].time}.` : "";
+}
 
 const scheduleSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day."),
@@ -70,28 +87,30 @@ const scheduleSchema = z.object({
 
 export async function confirmVisitAction(reference: string, _: Result, form: FormData): Promise<Result> {
   return run(async () => {
-    const { staff } = await jobFor(reference);
+    const { staff, job } = await jobFor(reference);
     if (!can(staff, "jobs_all")) throw new Stop("Only a manager can set the day.");
     const s = read(scheduleSchema, form);
+    const clash = await checkPerson(job, s.assignedTo, s.date, s.time);
     const window = s.time < "11:30" ? "morning" : s.time < "14:30" ? "midday" : "afternoon";
-    const saved = await editJob(reference, staff.name, `Confirmed for ${niceDate(s.date)} at ${s.time}`, (j) => ({ ...moveJob(j, "confirmed"), date: s.date, time: s.time, window, assignedTo: s.assignedTo || undefined }));
+    const saved = await editJob(reference, staff.name, `Confirmed for ${niceDate(s.date)} at ${s.time}`, (j) => ({ ...moveJob(j, "confirmed"), onWay: undefined, date: s.date, time: s.time, window, assignedTo: s.assignedTo || undefined }));
     if (!saved) throw new Stop("That visit no longer exists.");
     const sent = await notifyVisit(saved, "confirmed", visitPath(saved));
     refreshJob(saved);
-    return { ok: told(sent) };
+    return { ok: told(sent) + clash };
   });
 }
 
 export async function assignAction(reference: string, _: Result, form: FormData): Promise<Result> {
   return run(async () => {
-    const { staff } = await jobFor(reference);
+    const { staff, job } = await jobFor(reference);
     if (!can(staff, "jobs_all")) throw new Stop("Only a manager can do that.");
     const id = String(form.get("assignedTo") ?? "");
+    const clash = await checkPerson(job, id, job.date, job.time);
     const person = (await listRows<StaffRecord>("staff")).find((r) => r.id === id && r.data.active);
     if (id && !person) throw new Stop("Pick someone on the team.");
-    const saved = await editJob(reference, staff.name, person ? `Gave it to ${person.data.name}` : "Took the technician off", (j) => ({ ...j, assignedTo: id || undefined }));
+    const saved = await editJob(reference, staff.name, person ? `Gave it to ${person.data.name}` : "Took the engineer off", (j) => ({ ...j, assignedTo: id || undefined }));
     if (saved) refreshJob(saved);
-    return { ok: "Saved." };
+    return { ok: `Saved.${clash}` };
   });
 }
 
@@ -103,6 +122,7 @@ export async function moveVisitAction(reference: string, _: Result, form: FormDa
     let saved = await editJob(reference, staff.name, `Marked ${STATUS_LABEL[to].toLowerCase()}`, (j) => moveJob(j, to));
     if (!saved) throw new Stop("That visit no longer exists.");
     if (to === "done") {
+      await countOffStock(saved);
       const withPassports = await writePassports(saved);
       saved = (await updateRow<Job>("jobs", reference, (j) => ({ ...j, bikes: j.bikes.map((b, i) => ({ ...b, passportId: withPassports.bikes[i]?.passportId })) }))) ?? saved;
     }
@@ -134,6 +154,77 @@ export async function addPartAction(reference: string, _: Result, form: FormData
     const sent = await notifyVisit(saved, "parts", visitPath(saved));
     refreshJob(saved);
     return { ok: told(sent) };
+  });
+}
+
+/** The same question to the customer, with the name and price from the stock list. */
+export async function addStockPartAction(reference: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const { staff } = await jobFor(reference);
+    const { stock, reason } = read(z.object({ stock: z.string().max(80), reason: z.string().trim().min(3, "Say why, so the customer can decide.").max(300) }), form);
+    const item = (await getRow<StockItem>("stock", stock))?.data;
+    if (!item) throw new Stop("That part is no longer on the stock list.");
+    const saved = await editJob(reference, staff.name, `Asked about ${item.name}, ${formatGBP(item.pence)}`, (j) => {
+      if (j.status === "done" || j.status === "cancelled") throw new JobError("This visit is closed.");
+      return { ...j, parts: [...j.parts, { id: crypto.randomUUID(), name: item.name, reason, pence: item.pence, status: "asked", stockId: stock }] };
+    });
+    if (!saved) throw new Stop("That visit no longer exists.");
+    const sent = await notifyVisit(saved, "parts", visitPath(saved));
+    refreshJob(saved);
+    return { ok: told(sent) + (item.quantity <= 0 ? " The list says there are none left on the van." : "") };
+  });
+}
+
+export async function onMyWayAction(reference: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const { staff } = await jobFor(reference);
+    const { minutes } = read(z.object({ minutes: z.coerce.number().int().min(5).max(180) }), form);
+    const saved = await editJob(reference, staff.name, `Set off, about ${minutes} minutes away`, (j) => {
+      if (j.status !== "confirmed") throw new JobError("This visit isn't waiting to start.");
+      return { ...j, onWay: { at: new Date().toISOString(), minutes } };
+    });
+    if (!saved) throw new Stop("That visit no longer exists.");
+    const sent = await notifyVisit(saved, "onway", visitPath(saved));
+    refreshJob(saved);
+    return { ok: told(sent) };
+  });
+}
+
+const MAX_PHOTOS = 12;
+
+export async function addPhotoAction(reference: string, label: string, jpeg: string): Promise<Result> {
+  return run(async () => {
+    const { staff } = await jobFor(reference);
+    const known = PHOTO_LABELS.find((l) => l === label);
+    // Only a real JPEG, and small enough to store. The phone shrinks it first.
+    if (!known || typeof jpeg !== "string" || jpeg.length > 700_000 || !/^[A-Za-z0-9+/]+=*$/.test(jpeg) || !Buffer.from(jpeg.slice(0, 8), "base64").subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) {
+      throw new Stop("That file isn't a photo we can use.");
+    }
+    const id = crypto.randomUUID();
+    await insertRow("photos", id, { job: reference, jpeg });
+    try {
+      const saved = await editJob(reference, staff.name, `Added a photo (${known.toLowerCase()})`, (j) => {
+        if (j.status === "done" || j.status === "cancelled") throw new JobError("This visit is closed.");
+        if ((j.photos ?? []).length >= MAX_PHOTOS) throw new JobError(`That's the most photos for one visit (${MAX_PHOTOS}).`);
+        return { ...j, photos: [...(j.photos ?? []), { id, label: known, who: staff.name, at: new Date().toISOString() }] };
+      });
+      if (saved) refreshJob(saved);
+    } catch (error) {
+      await deleteRow("photos", id);
+      throw error;
+    }
+    return { ok: "Added." };
+  });
+}
+
+export async function removePhotoAction(reference: string, id: string): Promise<Result> {
+  return run(async () => {
+    const { staff, job } = await jobFor(reference);
+    if (!job.photos?.some((p) => p.id === id)) throw new Stop("That photo has already gone.");
+    const saved = await editJob(reference, staff.name, "Deleted a photo", (j) => ({ ...j, photos: (j.photos ?? []).filter((p) => p.id !== id) }));
+    await deleteRow("photos", id);
+    if (saved) refreshJob(saved);
+    return { ok: "Deleted." };
   });
 }
 
@@ -235,6 +326,161 @@ export async function phoneBookingAction(_: Result, form: FormData): Promise<Res
   redirect(`/admin/jobs/${reference}`);
 }
 
+/* The van, stock and time off */
+
+const stockSchema = z.object({
+  name: z.string().trim().min(2, "Name the part.").max(80),
+  code: z.string().trim().max(40),
+  price: pence("The price"),
+  quantity: z.coerce.number().int("Use a whole number.").min(0).max(9999),
+  lowAt: z.coerce.number().int("Use a whole number.").min(0).max(999),
+});
+
+export async function addStockAction(_: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    const { price, ...s } = read(stockSchema, form);
+    if ((await listStock()).some((r) => r.data.name.toLowerCase() === s.name.toLowerCase())) throw new Stop("That's already on the list.");
+    await insertRow<StockItem>("stock", crypto.randomUUID(), { ...s, pence: price });
+    await logActivity(staff.name, `Added ${s.name} to the stock list`);
+    revalidateDesks();
+    return { ok: "Added." };
+  });
+}
+
+export async function updateStockAction(id: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    if (form.get("do") === "delete") {
+      const gone = (await getRow<StockItem>("stock", id))?.data.name;
+      await deleteRow("stock", id);
+      await logActivity(staff.name, `Took ${gone ?? "a part"} off the stock list`);
+    } else {
+      const { price, ...s } = read(stockSchema, form);
+      await updateRow<StockItem>("stock", id, () => ({ ...s, pence: price }));
+      await logActivity(staff.name, `Changed ${s.name} on the stock list`);
+    }
+    revalidateDesks();
+    return { ok: "Saved." };
+  });
+}
+
+/** One used or one put back. Anyone working from the van can do this. */
+export async function countStockAction(id: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    await requireStaff("jobs_own", "jobs_all");
+    const by = form.get("by") === "1" ? 1 : -1;
+    const saved = await updateRow<StockItem>("stock", id, (s) => ({ ...s, quantity: Math.max(0, s.quantity + by) }));
+    if (!saved) throw new Stop("That part is no longer on the list.");
+    revalidateDesks();
+    return {};
+  });
+}
+
+export async function vanCheckAction(_: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_own", "jobs_all");
+    const v = read(z.object({ van: z.string().trim().min(2, "Enter the van's registration.").max(12), mileage: z.coerce.number({ invalid_type_error: "Enter the mileage." }).int().min(1, "Enter the mileage.").max(999_999), note: z.string().trim().max(500) }), form);
+    if (VAN_ITEMS.some((_item, i) => !form.get(`item-${i}`))) throw new Stop("Mark every line as fine or a problem.");
+    const problems = VAN_ITEMS.filter((_item, i) => form.get(`item-${i}`) === "problem");
+    if (problems.length && v.note.length < 3) throw new Stop("Say what the problem is.");
+    const date = today();
+    const record: VanCheck = { ...v, van: v.van.toUpperCase(), date, staffId: staff.id, who: staff.name, problems, at: new Date().toISOString() };
+    await putRow<VanCheck>("vanchecks", vanCheckId(date, staff.id), record);
+    revalidateDesks();
+    return { ok: problems.length ? "Saved. The office can see the problem. Don't drive it if it isn't safe." : "Saved. The van's good to go." };
+  });
+}
+
+export async function sortVanAction(id: string): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    await updateRow<VanCheck>("vanchecks", id, (v) => ({ ...v, sorted: { who: staff.name, at: new Date().toISOString() } }));
+    await logActivity(staff.name, "Marked a van problem as sorted");
+    revalidateDesks();
+    return { ok: "Saved." };
+  });
+}
+
+export async function askTimeOffAction(_: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff();
+    const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick the first and last day.");
+    const t = read(z.object({ from: day, to: day, note: z.string().trim().max(200) }), form);
+    if (t.from < today()) throw new Stop("Pick a day that hasn't passed.");
+    if (t.to < t.from) throw new Stop("The last day is before the first.");
+    if (t.to > addDays(t.from, 60)) throw new Stop("Ask for up to 60 days at a time.");
+    await updateRow<StaffRecord>("staff", staff.id, (s) => ({ ...s, timeOff: [...(s.timeOff ?? []), { id: crypto.randomUUID(), ...t, status: "asked" }] }));
+    revalidateDesks();
+    return { ok: "Sent to the office." };
+  });
+}
+
+export async function cancelTimeOffAction(id: string): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff();
+    await updateRow<StaffRecord>("staff", staff.id, (s) => ({ ...s, timeOff: (s.timeOff ?? []).filter((t) => t.id !== id) }));
+    revalidateDesks();
+    return { ok: "Taken off." };
+  });
+}
+
+export async function answerTimeOffAction(staffId: string, id: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    const status = form.get("answer") === "yes" ? "approved" : "declined";
+    const saved = await updateRow<StaffRecord>("staff", staffId, (s) => ({ ...s, timeOff: (s.timeOff ?? []).map((t) => (t.id === id ? { ...t, status } : t)) }));
+    await logActivity(staff.name, `${status === "approved" ? "Approved" : "Declined"} time off for ${saved?.name ?? "someone"}`);
+    revalidateDesks();
+    return { ok: "Saved." };
+  });
+}
+
+export async function staffPasswordAction(_: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff();
+    const p = read(z.object({ current: z.string().max(200), next: z.string().min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters.`).max(200) }), form);
+    const result = await changeStaffPassword(staff.id, p.current, p.next);
+    if (result.error) return result;
+    await logActivity(staff.name, "Changed their password");
+    return { ok: "Changed. Anywhere else you were signed in has been signed out." };
+  });
+}
+
+/* Clients */
+
+/** For customers who'd like an account, or can't get their email link. The link proves who they are, so it only goes to them. */
+export async function inviteClientAction(email: string): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("customers");
+    if (!z.string().email().safeParse(email).success) throw new Stop("That customer has no email address.");
+    const link = (await makeClientLink(email, { force: true }))!;
+    const url = `${SITE_URL}${link.path}`;
+    const sent = await notifyClientLink(email, url, link.isNew);
+    await logActivity(staff.name, `Sent ${email} an account link`);
+    revalidateDesks();
+    return sent ? { ok: `We've emailed ${email} a link.` } : { ok: "Email isn't set up, so send this link to the customer yourself. It works once and lasts a day.", link: url };
+  });
+}
+
+export async function replyToClientAction(id: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("enquiries");
+    const { text: words } = read(z.object({ text: z.string().trim().min(1, "Write something first.").max(2000) }), form);
+    const saved = await addMessage(id, "team", staff.name, words);
+    if (!saved) throw new Stop("That account has been closed.");
+    const sent = await notifyTeamReply(saved.email, id, saved.messages.at(-1)!.at);
+    revalidateDesks();
+    return { ok: sent ? "Sent, and we've emailed them to say so." : "Sent. They'll see it when they sign in." };
+  });
+}
+
+export async function readClientAction(id: string): Promise<void> {
+  await requireStaff("enquiries");
+  await updateRow<ClientRecord>("clients", id, (c) => ({ ...c, teamReadAt: new Date().toISOString() }));
+  revalidateDesks();
+}
+
 /* Enquiries */
 
 export async function enquiryStatusAction(reference: string, _: Result, form: FormData): Promise<Result> {
@@ -300,7 +546,7 @@ export async function bookingRulesAction(_: Result, form: FormData): Promise<Res
 
 export async function chatSettingsAction(_: Result, form: FormData): Promise<Result> {
   return run(async () => {
-    const c = read(z.object({ greeting: text(300).pipe(z.string().min(5, "Write a greeting.")), facts: text(3000), dailyLimit: z.coerce.number().int().min(0).max(5000) }), form);
+    const c = read(z.object({ name: z.string().trim().regex(/^[\p{L}][\p{L} '-]{1,19}$/u, "Use a first name, up to 20 letters."), greeting: text(300).pipe(z.string().min(5, "Write a greeting.")), facts: text(3000), dailyLimit: z.coerce.number().int().min(0).max(5000) }), form);
     return saveSettings((s) => ({ ...s, chat: { ...c, on: form.get("on") === "on", upsell: form.get("upsell") === "on" } }), "Changed the chat settings");
   });
 }

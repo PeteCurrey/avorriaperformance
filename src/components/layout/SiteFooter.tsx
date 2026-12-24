@@ -80,6 +80,7 @@ export function SiteFooter({ business }: { business: SiteSettings["business"] })
         <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
           <p className="max-w-2xl">© {new Date().getFullYear()} Avorria Performance{registered && `. ${registered}`}</p>
           <div className="flex gap-6">
+            <Link href="/login" className="hover:text-ink">Sign in</Link>
             <Link href="/terms" className="hover:text-ink">Booking terms</Link>
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           </div>

@@ -8,7 +8,7 @@ import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
  * Storage for everything behind /admin. Hosted sites use the control_records table in Supabase;
  * local demo builds use a file. If neither is there it throws, so nothing is ever silently lost.
  */
-export type Collection = "staff" | "jobs" | "settings" | "events" | "reviews" | "passports" | "chats" | "audit";
+export type Collection = "staff" | "jobs" | "settings" | "events" | "reviews" | "passports" | "chats" | "audit" | "clients" | "photos" | "stock" | "vanchecks";
 
 export interface Row<T> {
   id: string;
@@ -71,6 +71,23 @@ export async function listRows<T>(collection: Collection, limit = 1000): Promise
     .eq("collection", collection)
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (error) fail(error);
+  return data.map((r) => ({ id: r.id, data: r.data as T, version: r.version, createdAt: r.created_at }));
+}
+
+/** Records where one field inside `data` has this value, such as every visit for one customer. */
+export async function listRowsBy<T>(collection: Collection, path: string[], value: string): Promise<Row<T>[]> {
+  if (isDemoMode()) {
+    const at = (data: unknown) => path.reduce<unknown>((v, key) => (v as Record<string, unknown> | undefined)?.[key], data);
+    return (await listRows<T>(collection, Infinity)).filter((r) => at(r.data) === value);
+  }
+  const column = `data->${path.map((key, i) => (i === path.length - 1 ? `>${key}` : key)).join("->")}`;
+  const { data, error } = await table()
+    .select("id, data, version, created_at")
+    .eq("collection", collection)
+    .eq(column, value)
+    .order("created_at", { ascending: false })
+    .limit(1000);
   if (error) fail(error);
   return data.map((r) => ({ id: r.id, data: r.data as T, version: r.version, createdAt: r.created_at }));
 }

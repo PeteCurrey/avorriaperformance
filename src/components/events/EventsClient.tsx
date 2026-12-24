@@ -179,10 +179,10 @@ export function EventsClient({
                 </div>
               ) : (
                 <Link
-                  href="/login"
+                  href="/contact"
                   className="bg-accent-fill px-5 py-2.5 mono-label text-on-fill hover:bg-invert transition-colors"
                 >
-                  Sign In to Register
+                  Ask for a place
                 </Link>
               )}
             </div>

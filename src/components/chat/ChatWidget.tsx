@@ -1,9 +1,10 @@
 "use client";
 
-import { MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { RotateCcw, Send, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Avatar } from "@/components/chat/Avatar";
 import { ChatBookingForm, ChatMessageForm } from "@/components/chat/ChatForms";
 import { EMPTY_DRAFT, type ChatCard, type ChatDraft, type ChatReply } from "@/lib/chat/types";
 
@@ -21,18 +22,41 @@ interface Saved {
 }
 
 const KEY = "avorria-chat";
+const HELLO_KEY = "avorria-chat-hello";
+/** A reply that lands instantly feels like a form. This is about as long as a quick typist takes. */
+const SHORTEST_REPLY_MS = 900;
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const bubbles = (text: string) => text.split(/\n{2,}/).map((t) => t.trim()).filter(Boolean);
+
 const STARTERS = ["Regular service", "Something's wrong", "How much is it?", "Do you cover my area?"];
 
 /** On these pages the button would sit on top of a form or a private page. */
-const HIDDEN_ON = /^\/(login|forgot-password|visit)(\/|$)/;
+const HIDDEN_ON = /^\/visit(\/|$)/;
 
-export function ChatWidget({ greeting }: { greeting: string }) {
+/** One turn from the assistant, sent as a few short messages the way a person would. */
+function Says({ name, text }: { name: string; text: string }) {
+  return (
+    <div className="flex items-end gap-2.5">
+      <Avatar className="h-8 w-8" />
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <span className="sr-only">{name}: </span>
+        {bubbles(text).map((t, i) => (
+          <p key={i} style={{ animationDelay: `${i * 260}ms` }} className="chat-bubble rounded-card w-fit max-w-full whitespace-pre-line break-words bg-raised px-4 py-3">{t}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ChatWidget({ name, greeting }: { name: string; greeting: string }) {
   const pathname = usePathname();
   const fresh = (): Saved => ({ id: "", lines: [{ role: "assistant", text: greeting }], draft: EMPTY_DRAFT, suggestions: STARTERS });
   const [open, setOpen] = useState(false);
   const [chat, setChat] = useState<Saved>(fresh);
   const [typing, setTyping] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hello, setHello] = useState(false);
   const [text, setText] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,6 +84,26 @@ export function ChatWidget({ greeting }: { greeting: string }) {
   }, [pathname]);
 
   useEffect(() => {
+    // Says hello once, to someone who has read past the first screen, so it never covers the postcode check.
+    if (open || HIDDEN_ON.test(pathname) || pathname.startsWith("/account") || pathname === "/book") return;
+    if (sessionStorage.getItem(HELLO_KEY) || sessionStorage.getItem(KEY)) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (timer || window.scrollY < window.innerHeight) return;
+      timer = setTimeout(() => {
+        sessionStorage.setItem(HELLO_KEY, "1");
+        setHello(true);
+      }, 4000);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [open, pathname]);
+
+  useEffect(() => {
+    if (open) setHello(false);
     if (open) inputRef.current?.focus({ preventScroll: true });
   }, [open]);
 
@@ -88,6 +132,7 @@ export function ChatWidget({ greeting }: { greeting: string }) {
     setText("");
     setError(null);
     setTyping("");
+    const started = Date.now();
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -114,6 +159,7 @@ export function ChatWidget({ greeting }: { greeting: string }) {
         }
       }
       if (!reply) throw new Error();
+      if (!partial) await wait(Math.max(0, SHORTEST_REPLY_MS - (Date.now() - started)));
       save({ id, lines: [...lines, { role: "assistant", text: reply.text, card: reply.card }], draft: reply.draft, suggestions: reply.suggestions });
     } catch (e) {
       setError((e instanceof Error && e.message) || "That didn't send. Check your connection and try again.");
@@ -134,29 +180,38 @@ export function ChatWidget({ greeting }: { greeting: string }) {
 
   return (
     <div data-behind-menu className="theme-dark">
+      {hello && !open && (
+        <div className="chat-hello rounded-card fixed bottom-24 right-6 z-40 hidden max-w-[17rem] items-start border border-line bg-panel shadow-lg shadow-black/20 sm:flex">
+          <button type="button" onClick={() => setOpen(true)} className="px-4 py-3 text-left hover:text-accent">Hi, I'm {name}. Shout if I can help with your bike.</button>
+          <button type="button" onClick={() => setHello(false)} aria-label={`Dismiss ${name}'s message`} className="grid h-11 w-11 shrink-0 place-items-center text-muted hover:text-ink"><X className="h-4 w-4" /></button>
+        </div>
+      )}
       <button
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="chat-panel"
-        className={`btn btn-primary fixed bottom-4 right-4 z-40 min-h-12 px-3.5 shadow-lg shadow-black/20 sm:bottom-6 sm:right-6 sm:px-5 ${open ? "max-sm:hidden" : ""}`}
+        className={`btn btn-primary fixed bottom-4 right-4 z-40 min-h-14 rounded-full p-1.5 shadow-lg shadow-black/20 sm:bottom-6 sm:right-6 sm:pr-5 ${open ? "max-sm:hidden" : ""}`}
       >
-        {open ? <X className="h-5 w-5" aria-hidden="true" /> : <MessageCircle className="h-5 w-5" aria-hidden="true" />}
-        <span className="max-sm:sr-only">{open ? "Close" : "Ask or book"}</span>
+        {open ? <span className="grid h-11 w-11 place-items-center"><X className="h-5 w-5" aria-hidden="true" /></span> : <Avatar className="h-11 w-11" />}
+        <span className="max-sm:sr-only">{open ? "Close" : `Ask ${name}`}</span>
       </button>
 
       {open && (
         <section
           id="chat-panel"
-          aria-label="Chat with the booking assistant"
+          aria-label={`Chat with ${name}, our AI assistant`}
           onKeyDown={(e) => e.key === "Escape" && close()}
           className="chat-panel rounded-card fixed inset-x-0 bottom-0 z-[60] flex h-[88svh] flex-col overflow-hidden border border-line bg-panel shadow-2xl shadow-black/40 sm:inset-x-auto sm:bottom-24 sm:right-6 sm:h-[min(680px,calc(100svh-8rem))] sm:w-[410px]"
         >
           <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <div>
-              <h2 className="font-display text-xl">Booking assistant</h2>
-              <p className="text-sm text-muted">Automated. Ask for a person any time.</p>
+            <div className="flex items-center gap-3">
+              <Avatar className="h-12 w-12" />
+              <div>
+                <h2 className="font-display text-xl">{name}</h2>
+                <p className="text-sm text-muted">AI assistant. Ask for a person any time.</p>
+              </div>
             </div>
             <div className="flex">
               <button type="button" onClick={() => save(fresh())} aria-label="Start again" className="grid h-11 w-11 place-items-center text-muted hover:text-ink">
@@ -171,12 +226,11 @@ export function ChatWidget({ greeting }: { greeting: string }) {
           <div ref={logRef} role="log" aria-live="polite" className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5">
             {chat.lines.map((line, i) => (
               <div key={i} data-line className={line.role === "user" ? "flex justify-end" : ""}>
-                <p
-                  className={`rounded-card whitespace-pre-line px-4 py-3 ${line.role === "user" ? "max-w-[85%] bg-accent-fill text-on-fill" : "max-w-[92%] border-l-2 border-livery bg-raised"}`}
-                >
-                  <span className="sr-only">{line.role === "user" ? "You: " : "Assistant: "}</span>
-                  {line.text}
-                </p>
+                {line.role === "user" ? (
+                  <p className="rounded-card max-w-[85%] whitespace-pre-line break-words bg-accent-fill px-4 py-3 text-on-fill"><span className="sr-only">You: </span>{line.text}</p>
+                ) : (
+                  <Says name={name} text={line.text} />
+                )}
                 {line.card && i === lastCard && (
                   <div className="mt-3">
                     {line.card.kind === "booking" ? <ChatBookingForm key={i} draft={line.card.draft} /> : <ChatMessageForm key={i} />}
@@ -185,9 +239,12 @@ export function ChatWidget({ greeting }: { greeting: string }) {
               </div>
             ))}
             {typing !== null && (
-              <p className="rounded-card max-w-[92%] whitespace-pre-line border-l-2 border-livery bg-raised px-4 py-3">
-                {typing || <span className="chat-dots" aria-label="Thinking"><i /><i /><i /></span>}
-              </p>
+              typing ? <Says name={name} text={typing} /> : (
+                <div className="flex items-end gap-2.5">
+                  <Avatar className="h-8 w-8" />
+                  <p className="rounded-card bg-raised px-4 py-3"><span className="chat-dots" aria-label={`${name} is typing`}><i /><i /><i /></span></p>
+                </div>
+              )
             )}
             {error && <p role="alert" className="border-l-4 border-red-500 pl-3">{error}</p>}
           </div>
@@ -213,7 +270,7 @@ export function ChatWidget({ greeting }: { greeting: string }) {
           >
             <div className="flex gap-2">
               <label htmlFor="chat-text" className="sr-only">Your message</label>
-              <input id="chat-text" ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} maxLength={600} autoComplete="off" placeholder="Type a message" className="field" />
+              <input id="chat-text" ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} maxLength={600} autoComplete="off" placeholder={`Message ${name}`} className="field" />
               <button type="submit" disabled={!text.trim() || typing !== null} aria-label="Send" className="btn btn-primary w-12 shrink-0 px-0 disabled:opacity-50">
                 <Send className="h-5 w-5" />
               </button>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Status, Title } from "@/components/admin/ui";
 import { listJobs } from "@/lib/control/jobs";
 import { addDays, getSettings, today } from "@/lib/control/settings";
-import { can, requireStaff, type StaffRecord } from "@/lib/control/staff";
+import { can, isOff, requireStaff, type StaffRecord } from "@/lib/control/staff";
 import { listRows } from "@/lib/control/store";
 import { niceDate } from "@/lib/dates";
 
@@ -39,10 +39,12 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
         {days.map((d) => {
           const list = mine.filter((j) => j.date === d).sort((a, b) => (SLOTS.indexOf(a.window) - SLOTS.indexOf(b.window)) || (a.time ?? "").localeCompare(b.time ?? ""));
           const closed = bookings.closedDates.includes(d) || (!bookings.sundays && new Date(`${d}T12:00:00Z`).getUTCDay() === 0);
+          const off = team.filter((t) => t.data.active && isOff(t.data, d) && (can(staff, "jobs_all") || t.id === staff.id));
           return (
             <li key={d} className={`rounded-card min-h-32 border p-3 ${d === day ? "border-accent" : "border-line"} ${closed ? "bg-panel" : "bg-raised"}`}>
               <h2 className="text-base">{niceDate(d, { weekday: "short", day: "numeric", month: "short" })}</h2>
               {closed && <p className="text-sm text-muted">Closed</p>}
+              {off.length > 0 && <p className="text-sm text-muted">Off: {off.map((t) => t.data.name).join(", ")}</p>}
               <ul className="mt-2 space-y-2">
                 {list.map((j) => (
                   <li key={j.reference}>
@@ -50,7 +52,7 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
                       {j.time ?? j.window}
                       <span className="block">{j.customer.name}</span>
                       <span className="block text-sm text-muted">{j.postcode}, {Math.round(j.minutes / 6) / 10} hr</span>
-                      <span className="block text-sm text-muted">{team.find((t) => t.id === j.assignedTo)?.data.name ?? "No technician"}</span>
+                      <span className="block text-sm text-muted">{team.find((t) => t.id === j.assignedTo)?.data.name ?? "No engineer"}</span>
                       <span className="mt-1.5 block [&>span]:whitespace-normal"><Status status={j.status} /></span>
                     </Link>
                   </li>

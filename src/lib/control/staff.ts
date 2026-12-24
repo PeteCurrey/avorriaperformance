@@ -21,7 +21,19 @@ export interface StaffRecord {
   failedLogins?: number;
   lockedUntil?: string;
   lastLoginAt?: string;
+  timeOff?: TimeOff[];
 }
+
+export interface TimeOff {
+  id: string;
+  from: string;
+  to: string;
+  note: string;
+  status: "asked" | "approved" | "declined";
+}
+
+export const isOff = (s: Pick<StaffRecord, "timeOff">, date: string) =>
+  (s.timeOff ?? []).some((t) => t.status === "approved" && t.from <= date && date <= t.to);
 
 export interface Staff {
   id: string;
@@ -35,7 +47,7 @@ const COOKIE = "avorria_staff";
 const HOURS = 12;
 export const MIN_PASSWORD = 12;
 
-const sha = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
+export const sha = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
 const sign = (body: string) => crypto.createHmac("sha256", sessionSecret()).update(`staff:${body}`).digest("base64url");
 
 export function safeEqual(a: string, b: string) {
@@ -113,11 +125,14 @@ export const currentStaff = cache(async (): Promise<Staff | null> => {
   return { id: row.id, name, email, role, permissions: permissionsOf(row.data) };
 });
 
+/** Someone who only does visits works from /engineer. Everyone else starts in /admin. */
+export const homeFor = (staff: Staff) => (staff.permissions.some((p) => p !== "jobs_own") || !staff.permissions.length ? "/admin" : "/engineer");
+
 /** For pages: sends people to sign in, or back to the start if they lack the permission. */
 export async function requireStaff(...anyOf: Permission[]): Promise<Staff> {
   const staff = await currentStaff();
-  if (!staff) redirect("/admin/login");
-  if (anyOf.length && !anyOf.some((p) => can(staff, p))) redirect("/admin?denied=1");
+  if (!staff) redirect("/login?as=admin");
+  if (anyOf.length && !anyOf.some((p) => can(staff, p))) redirect(`${homeFor(staff)}?denied=1`);
   return staff;
 }
 
@@ -205,6 +220,15 @@ export async function acceptInvite(token: string, password: string): Promise<{ e
   });
   if (!used || !saved) return { error: "This link has expired or been used. Ask the owner for a new one." };
   await startSession(row.id, saved.sessionVersion);
+  return {};
+}
+
+/** Signs out every other device, and keeps this one signed in. */
+export async function changeStaffPassword(id: string, current: string, next: string): Promise<{ error?: string }> {
+  const row = await getRow<StaffRecord>("staff", id);
+  if (!row?.data.passwordHash || !verifyPassword(current, row.data.passwordHash)) return { error: "Your current password isn't right." };
+  const saved = await updateRow<StaffRecord>("staff", id, (s) => ({ ...s, passwordHash: hashPassword(next), sessionVersion: s.sessionVersion + 1 }));
+  if (saved) await startSession(id, saved.sessionVersion);
   return {};
 }
 

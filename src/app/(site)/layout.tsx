@@ -31,7 +31,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         {children}
       </main>
       <SiteFooter business={business} />
-      {chat.on && <ChatWidget greeting={chat.greeting} />}
+      {chat.on && <ChatWidget name={chat.name} greeting={chat.greeting} />}
       <ScrollReveal />
     </>
   );

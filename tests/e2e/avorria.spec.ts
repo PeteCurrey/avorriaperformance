@@ -106,26 +106,7 @@ test("booking workflow validates postcode, calculates quote, and creates booking
   await expect(page.getByText(/Reference:\s*AV-/)).toBeVisible();
 });
 
-test("Directive 003 end-to-end: customer login, guided bike registration, passport QR & component inventory", async ({
-  page,
-}, testInfo) => {
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Rider Account" }).click();
-  await page.getByRole("button", { name: "Sign In", exact: true }).last().click();
-
-  await expect(page).toHaveURL(/\/account/);
-  await expect(page.getByText("Unified Customer Account")).toBeVisible();
-
-  await page.getByRole("button", { name: "Register Bike" }).click();
-  await page.getByPlaceholder("Manufacturer (e.g. Canyon) *").fill("Pinarello");
-  await page.getByPlaceholder("Model (e.g. Aeroad CFR) *").fill("Dogma F");
-  await page.getByPlaceholder("Frame Serial Number *").fill(`PIN-${Date.now()}`);
-  await page.getByRole("button", { name: "Next Step →" }).click();
-  await page.getByRole("button", { name: "Next Step →" }).click();
-  await page.getByRole("button", { name: "Activate & Generate QR Bike Passport" }).click();
-
-  await expect(page.getByText("Pinarello Dogma F").first()).toBeVisible();
-
+test("the example Passport shows its record and QR code", async ({ page }, testInfo) => {
   await page.goto("/passport/AV-BIKE-1001");
   await expect(page.getByText("AV-BIKE-1001").first()).toBeVisible();
   await expect(page.getByAltText("QR code for Bike Passport AV-BIKE-1001")).toBeVisible();
@@ -180,4 +161,19 @@ test("full-screen menu opens, holds the page still, and closes", async ({ page }
   await menu.getByRole("link", { name: /Workplace days/ }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/workplace$/);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the login page has three cards, each with its own sign-in", async ({ page }) => {
+  await page.goto("/login");
+  for (const [card, title] of [["Client", "Client sign in"], ["Engineer", "Engineer sign in"], ["Admin", "Admin sign in"]]) {
+    const button = page.getByRole("button", { name: new RegExp(`^${card}`) });
+    await button.click();
+    await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+    await expect(page.locator("#email")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
+  }
+  await page.goto("/login?as=engineer");
+  await expect(page.getByRole("dialog", { name: "Engineer sign in" })).toBeVisible();
 });

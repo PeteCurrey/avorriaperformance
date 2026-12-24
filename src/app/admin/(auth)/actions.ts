@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { acceptInvite, createFirstOwner, endSession, logActivity, MIN_PASSWORD, signIn } from "@/lib/control/staff";
+import { acceptInvite, createFirstOwner, endSession, logActivity, MIN_PASSWORD } from "@/lib/control/staff";
 import { ControlUnavailableError } from "@/lib/control/store";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -26,13 +26,6 @@ async function attempt(work: () => Promise<Result>): Promise<Result> {
 
 const password = z.string().min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters.`).max(200);
 
-export async function signInAction(_: Result, form: FormData): Promise<Result> {
-  const email = String(form.get("email") ?? "").slice(0, 200);
-  const result = await attempt(() => signIn(email, String(form.get("password") ?? "").slice(0, 200)));
-  if (result.error) return result;
-  redirect("/admin");
-}
-
 export async function setupAction(_: Result, form: FormData): Promise<Result> {
   const parsed = z
     .object({ code: z.string().min(1, "Enter the setup code.").max(200), name: z.string().trim().min(2, "Enter your name.").max(80), email: z.string().trim().email("Enter a valid email."), password })
@@ -54,5 +47,5 @@ export async function joinAction(_: Result, form: FormData): Promise<Result> {
 
 export async function signOutAction() {
   await endSession();
-  redirect("/admin/login");
+  redirect("/login");
 }

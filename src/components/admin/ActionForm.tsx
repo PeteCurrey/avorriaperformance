@@ -13,6 +13,7 @@ export function ActionForm({
   className = "",
   confirm,
   reset,
+  showLink,
 }: {
   action: (previous: Result, form: FormData) => Promise<Result>;
   children: ReactNode;
@@ -21,6 +22,8 @@ export function ActionForm({
   confirm?: string;
   /** Empties the form once it's saved. */
   reset?: boolean;
+  /** Shows a returned link as one to follow, not one to copy. */
+  showLink?: boolean;
 }) {
   const [result, run, saving] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
@@ -44,7 +47,8 @@ export function ActionForm({
       <div aria-live="polite" className="col-span-full w-full empty:hidden">
         {result.error && <p className="border-l-4 border-red-600 pl-3">{result.error}</p>}
         {result.ok && <p className="border-l-4 border-livery pl-3">{result.ok}</p>}
-        {result.link && <input readOnly aria-label="One-time link" value={result.link} onFocus={(e) => e.currentTarget.select()} className="field mt-2" />}
+        {result.link && showLink && <a href={result.link} className="btn btn-outline mt-3">Open the link</a>}
+        {result.link && !showLink && <input readOnly aria-label="One-time link" value={result.link} onFocus={(e) => e.currentTarget.select()} className="field mt-2" />}
       </div>
     </form>
   );

@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PrintButton } from "@/components/dash/PrintButton";
+import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
+import { formatGBP, getServiceBySlug } from "@/data/services";
+import { chargeableExtras } from "@/lib/booking-calculator";
+import { clientArea } from "@/lib/control/client-area";
+import { jobTotal } from "@/lib/control/jobs";
+import { getSettings } from "@/lib/control/settings";
+import { niceDate } from "@/lib/dates";
+
+export const metadata: Metadata = { title: "Receipt" };
+
+const FULL = { day: "numeric", month: "long", year: "numeric" } as const;
+
+export default async function ReceiptPage({ params }: { params: Promise<{ ref: string }> }) {
+  const [{ ref }, { client, jobs }, { business }] = await Promise.all([params, clientArea(), getSettings()]);
+  // Only from this client's own list, so a guessed reference finds nothing.
+  const job = jobs.find((j) => j.reference === ref);
+  if (!job || (job.status !== "done" && !job.paid)) notFound();
+  const lines: Array<[string, number | null]> = [
+    ...job.bikes.map((b): [string, null] => {
+      const s = getServiceBySlug(b.serviceSlug);
+      return [`${b.name}: ${s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug}`, null];
+    }),
+    ["Labour", job.labourPence],
+    ...(job.callOutPence ? [["Call-out", job.callOutPence] as [string, number]] : []),
+    ...(job.travelFeePence ? [["Travel", job.travelFeePence] as [string, number]] : []),
+    ...job.parts.filter((p) => p.status === "approved").map((p): [string, number] => [`${p.name}, fitted`, p.pence]),
+  ];
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 print:hidden"><Link href="/account/payments" className="text-muted underline underline-offset-4">Payments</Link><PrintButton /></div>
+      <article className="rounded-card max-w-3xl border border-line bg-raised p-6 sm:p-10 print:border-0 print:p-0">
+        <div className="flex flex-wrap justify-between gap-6">
+          <div><AvorriaWordmark className="h-5" /><p className="mt-4 whitespace-pre-line text-muted">{[business.legalName, business.address, business.companyNumber && `Company number ${business.companyNumber}`, business.email, business.phone].filter(Boolean).join("\n")}</p></div>
+          <div className="sm:text-right"><h1 className="font-display text-3xl">{job.paid ? "Receipt" : "To pay"}</h1><p className="mt-2 text-muted">{job.reference}<br />{niceDate(job.date, FULL)}</p></div>
+        </div>
+        <p className="mt-8 whitespace-pre-line">{[client.company, job.customer.name, job.address, job.postcode].filter(Boolean).join("\n")}</p>
+        <table className="mt-8 w-full text-left">
+          <tbody>
+            {lines.map(([label, pence], i) => <tr key={i} className="border-t border-line"><td className="py-3 pr-4">{label}</td><td className="py-3 text-right">{pence === null ? "" : formatGBP(pence)}</td></tr>)}
+            <tr className="border-t border-ink text-xl"><td className="py-4">Total</td><td className="py-4 text-right">{formatGBP(jobTotal(job))}</td></tr>
+          </tbody>
+        </table>
+        <p>{job.paid ? `Paid ${formatGBP(job.paid.pence)} by ${job.paid.method.toLowerCase()} on ${niceDate(job.paid.at, FULL)}.` : "Not marked as paid yet."}</p>
+      </article>
+    </>
+  );
+}

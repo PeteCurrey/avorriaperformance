@@ -13,7 +13,7 @@ export default async function SetupPage() {
       <>
         <h1 className="font-display text-3xl">{first === null ? "Not ready yet" : "Already set up"}</h1>
         <p className="mt-4 text-muted">{first === null ? "Run migration 0013 in Supabase, then come back to this page." : "The owner account exists."}</p>
-        {first === false && <Link href="/admin/login" className="btn btn-primary mt-6">Sign in</Link>}
+        {first === false && <Link href="/login?as=admin" className="btn btn-primary mt-6">Sign in</Link>}
       </>
     );
   }

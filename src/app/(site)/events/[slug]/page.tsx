@@ -99,10 +99,10 @@ export default async function EventDetailPage({
               {evt.pricePence === 0 ? "Free Entry" : formatGBP(evt.pricePence)}
             </span>
             <Link
-              href={session ? "/events" : "/login"}
+              href={session ? "/events" : "/contact"}
               className="bg-accent-fill px-7 py-3.5 mono-label text-on-fill hover:bg-invert"
             >
-              {session ? "Manage Registration on Calendar" : "Sign In to Register"}
+              {session ? "Manage Registration on Calendar" : "Ask for a place"}
             </Link>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { formatGBP, getServiceBySlug } from "@/data/services";
 import { CANCEL_SHORT } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { getJobByLink, jobTotal, partsPence, type JobStatus } from "@/lib/control/jobs";
+import { currentClient } from "@/lib/control/clients";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,9 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
   const { token } = await params;
   const job = await getJobByLink(decodeURIComponent(token)).catch(() => null);
   if (!job) notFound();
+  const signedIn = (await currentClient().catch(() => null))?.email === job.customer.email;
+  const photos = job.photos ?? [];
+  const due = job.onWay && new Date(Date.parse(job.onWay.at) + job.onWay.minutes * 60_000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
 
   const asked = job.parts.filter((p) => p.status === "asked");
   const answered = job.parts.filter((p) => p.status !== "asked");
@@ -33,11 +37,12 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
 
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-12 sm:px-8 lg:py-16">
-      <p className="text-muted">Visit {job.reference}</p>
-      <h1 className="font-display mt-2 text-4xl sm:text-5xl">{HEADLINE[job.status]}</h1>
+      <p className="text-muted">{signedIn && <><Link href="/account/visits" className="underline underline-offset-4">Your visits</Link> / </>}Visit {job.reference}</p>
+      <h1 className="font-display mt-2 text-4xl sm:text-5xl">{due && job.status === "confirmed" ? "We're on our way" : HEADLINE[job.status]}</h1>
       <p className="mt-4 text-xl">
         {niceDate(job.date)}, {job.time ? `arriving about ${job.time}` : WINDOW_LABEL[job.window].toLowerCase()}
       </p>
+      {due && job.status === "confirmed" && <p className="mt-4 border-l-4 border-livery pl-3">We should be with you about {due}. Please leave us a parking space.</p>}
       {job.status === "new" && <p className="mt-2 text-muted">This is the day you asked for. It's booked once we confirm it.</p>}
 
       {job.status !== "cancelled" && (
@@ -88,6 +93,23 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
               );
             })}
           </ul>
+          {photos.length > 0 && (
+            <>
+              <h2 className="font-display mt-10 text-2xl">Photos from the visit</h2>
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {photos.map((p) => {
+                  const src = `/api/photos/${p.id}?visit=${encodeURIComponent(token)}`;
+                  return (
+                    <li key={p.id}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- private, so it can't go through the image optimiser */}
+                      <a href={src} target="_blank" rel="noreferrer"><img src={src} alt={`Your bike: ${p.label.toLowerCase()}`} loading="lazy" className="rounded-card aspect-[4/3] w-full object-cover" /></a>
+                      <p className="mt-1 text-sm text-muted">{p.label}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
           <h2 className="font-display mt-10 text-2xl">Where</h2>
           <p className="mt-2">{job.address}, {job.postcode}</p>
         </section>
@@ -146,6 +168,7 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
       )}
 
       <p className="mt-12 text-muted">Something else? <Link href="/contact" className="underline">Send us a message</Link>. This page is private to you, so please don't share the link.</p>
+      {!signedIn && <p className="mt-3 text-muted"><Link href="/login?as=client&new=1" className="underline underline-offset-4">Open an account</Link> with the email you booked with, to keep every visit and bike in one place.</p>}
     </div>
   );
 }

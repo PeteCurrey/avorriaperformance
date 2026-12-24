@@ -27,6 +27,17 @@ describe("guided chat", () => {
     expect(draftProblem(r.draft)).toBeNull();
   });
 
+  it("says plainly that it's an AI when asked, by name", () => {
+    for (const q of ["Are you a real person?", "am I talking to a robot", "who are you", "What's your name?"]) expect(talk(q).text).toMatch(/I'm Robin, Avorria's AI assistant, so not a person/);
+    expect(talk("Can I talk to a real person").card).toEqual({ kind: "message" });
+  });
+
+  it("answers a hello or a thank you like a person would", () => {
+    expect(talk("Hi there").text).toMatch(/^Hello/);
+    expect(talk("Regular service", "thanks").text).toMatch(/carry on with your booking/);
+    expect(talk("Regular service", "thanks", "Yes, carry on").text).toMatch(/sort of bike/);
+  });
+
   it("understands everything in one sentence", () => {
     const r = talk("book a service for my electric bike at NG1 1AA on 8 january in the morning");
     expect(r.draft).toMatchObject({ postcode: "NG1 1AA", date: "2027-01-08", window: "morning", bikes: [{ type: "e-bike", serviceSlug: "e-bike" }] });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { CANCEL_SHORT } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
@@ -49,10 +49,23 @@ const TICKS = [
   { name: "acceptedAdditionalWorkPolicy", label: "I understand parts are extra and need my yes" },
 ];
 
+interface Me { name: string; email: string; phone: string; address: string; postcode: string; place: string }
+
+/** What a signed-in client has saved. It goes into the form only, never into the chat. */
+function useMe() {
+  const [me, setMe] = useState<Me | null>(null);
+  useEffect(() => {
+    fetch("/api/account/me").then((r) => (r.ok ? r.json() : null)).then(setMe, () => {});
+  }, []);
+  return me;
+}
+
 /** Contact details go from here straight to the booking system. They never pass through the chat. */
 export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
   const { busy, error, done, send } = useSend<{ reference: string; message: string; visitPath?: string }>();
   const quote = quoteDraft(draft);
+  const me = useMe();
+  const sameHome = me && me.postcode.replace(/\s/g, "") === draft.postcode?.replace(/\s/g, "");
 
   if (done) {
     return (
@@ -88,7 +101,7 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-card space-y-4 border border-line bg-raised p-4">
+    <form key={me?.email ?? "guest"} onSubmit={submit} className="rounded-card space-y-4 border border-line bg-raised p-4">
       <dl className="space-y-1 border-b border-line pb-4">
         {draft.bikes.map((b, i) => {
           const s = getServiceBySlug(b.serviceSlug!)!;
@@ -111,18 +124,18 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
       {draft.bikes.map((b, i) => (
         <Field key={i} name={`bike${i}`} label={`${BIKE_LABEL[b.type!]} bike: make and model`} minLength={2} maxLength={120} />
       ))}
-      <Field name="addressLine" label={`Address and where to park (${draft.postcode})`} minLength={4} maxLength={200} autoComplete="street-address" />
+      <Field name="addressLine" label={`Address and where to park (${draft.postcode})`} minLength={4} maxLength={200} autoComplete="street-address" defaultValue={sameHome ? me.address : ""} />
       <div>
         <label htmlFor="chat-place" className="mono-label">Place</label>
-        <select id="chat-place" name="serviceLocation" className="field mt-1">
+        <select id="chat-place" name="serviceLocation" defaultValue={sameHome ? me.place : "home"} className="field mt-1">
           <option value="home">Home</option>
           <option value="workplace">Work</option>
           <option value="other">Somewhere else</option>
         </select>
       </div>
-      <Field name="customerName" label="Name" minLength={2} maxLength={120} autoComplete="name" />
-      <Field name="customerEmail" label="Email" type="email" autoComplete="email" />
-      <Field name="customerPhone" label="Phone" type="tel" minLength={7} maxLength={30} autoComplete="tel" />
+      <Field name="customerName" label="Name" minLength={2} maxLength={120} autoComplete="name" defaultValue={me?.name} />
+      <Field name="customerEmail" label="Email" type="email" autoComplete="email" defaultValue={me?.email} />
+      <Field name="customerPhone" label="Phone" type="tel" minLength={7} maxLength={30} autoComplete="tel" defaultValue={me?.phone} />
       <div className="space-y-3 border-t border-line pt-4 text-[15px]">
         {TICKS.map((t) => (
           <label key={t.name} className="flex gap-3">
@@ -140,6 +153,7 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
 
 export function ChatMessageForm() {
   const { busy, error, done, send } = useSend<{ reference: string }>();
+  const me = useMe();
   if (done) {
     return (
       <p role="status" className="rounded-card border-l-4 border-livery bg-raised p-4">
@@ -149,6 +163,7 @@ export function ChatMessageForm() {
   }
   return (
     <form
+      key={me?.email ?? "guest"}
       onSubmit={(e) => {
         e.preventDefault();
         const body = Object.fromEntries(new FormData(e.currentTarget));
@@ -156,8 +171,8 @@ export function ChatMessageForm() {
       }}
       className="rounded-card space-y-4 border border-line bg-raised p-4"
     >
-      <Field name="name" label="Name" minLength={2} autoComplete="name" />
-      <Field name="email" label="Email" type="email" autoComplete="email" />
+      <Field name="name" label="Name" minLength={2} autoComplete="name" defaultValue={me?.name} />
+      <Field name="email" label="Email" type="email" autoComplete="email" defaultValue={me?.email} />
       <div>
         <label htmlFor="chat-message" className="mono-label">Message</label>
         <textarea id="chat-message" name="message" required minLength={10} maxLength={2000} rows={4} className="field mt-1" />

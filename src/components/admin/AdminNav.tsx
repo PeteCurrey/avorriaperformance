@@ -2,14 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
-export function AdminNav({ links }: { links: Array<{ href: string; label: string; count?: number }> }) {
+export function AdminNav({ label, links }: { label: string; links: Array<{ href: string; label: string; count?: number }> }) {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // On a phone the tabs scroll sideways, so bring the current one into view.
+    const tab = nav.current?.querySelector<HTMLElement>("[aria-current]");
+    if (nav.current && tab) nav.current.scrollLeft = tab.offsetLeft - (nav.current.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
   return (
-    <nav aria-label="Admin" className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+    <nav ref={nav} aria-label={label} className="relative -mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
       <ul className="flex gap-1 lg:flex-col">
         {links.map((l) => {
-          const here = l.href === "/admin" ? pathname === l.href : pathname.startsWith(l.href);
+          const here = l.href === links[0].href ? pathname === l.href : (pathname === l.href || pathname.startsWith(`${l.href}/`));
           return (
             <li key={l.href} className="shrink-0">
               <Link

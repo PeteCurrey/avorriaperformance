@@ -10,7 +10,6 @@ import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calcula
 import type { Availability } from "@/lib/control/settings";
 import { dayProblem } from "@/lib/dates";
 import { BicycleType } from "@/types/domain";
-import { VerifiedEntitlementSummary } from "@/lib/entitlements";
 
 interface BikeDraft {
   id: string;
@@ -18,7 +17,17 @@ interface BikeDraft {
   makeAndModel: string;
   serviceSlug: string;
   extraIds: string[];
-  registeredBikeId?: string;
+}
+
+/** What a signed-in client has saved, so they don't type it again. */
+export interface BookingAccount {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  place: "home" | "workplace" | "other";
+  bikes: Array<{ key: string; name: string; type: BicycleType; label: string }>;
 }
 
 interface BookingConfirmation {
@@ -49,33 +58,30 @@ function showConfirmation(el: HTMLElement | null) {
 export function BookingFlow({
   initialServiceSlug,
   initialPostcode = "",
-  registeredBikes = [],
-  entitlementSummary = null,
+  account = null,
+  bikeKey,
 }: {
   initialServiceSlug?: string;
   initialPostcode?: string;
-  registeredBikes?: Array<{
-    passportId: string;
-    make: string;
-    model: string;
-    bicycleType: string;
-  }>;
-  entitlementSummary?: VerifiedEntitlementSummary | null;
+  account?: BookingAccount | null;
+  /** A saved bike to start with. */
+  bikeKey?: string;
 }) {
   const services = useMemo(() => getPublishedServices(), []);
+  const saved = account?.bikes.find((b) => b.key === bikeKey);
   const defaultSlug =
-    services.find((s) => s.slug === initialServiceSlug)?.slug ?? "essential-service";
+    services.find((s) => s.slug === initialServiceSlug)?.slug ?? (saved?.type === "e-bike" ? "e-bike" : "essential-service");
 
   const defaultTypes = services.find((s) => s.slug === defaultSlug)!.eligibleBicycleTypes;
 
-  const [postcode, setPostcode] = useState(initialPostcode);
-  const [serviceLocation, setServiceLocation] = useState<"home" | "workplace" | "other">("home");
-  const [addressLine, setAddressLine] = useState("");
+  const [postcode, setPostcode] = useState(initialPostcode || account?.postcode || "");
+  const [serviceLocation, setServiceLocation] = useState<"home" | "workplace" | "other">(account?.place ?? "home");
+  const [addressLine, setAddressLine] = useState(account?.address ?? "");
   const [bikes, setBikes] = useState<BikeDraft[]>([
     {
       id: "bike-1",
-      bicycleType: defaultTypes.includes("road") ? "road" : defaultTypes[0],
-      makeAndModel: "",
+      bicycleType: saved && defaultTypes.includes(saved.type) ? saved.type : defaultTypes.includes("road") ? "road" : defaultTypes[0],
+      makeAndModel: saved?.name ?? "",
       serviceSlug: defaultSlug,
       extraIds: [],
     },
@@ -85,13 +91,12 @@ export function BookingFlow({
   const [preferredWindow, setPreferredWindow] = useState<"morning" | "midday" | "afternoon">(
     "morning",
   );
-  const [customerName, setCustomerName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerName, setCustomerName] = useState(account?.name ?? "");
+  const [customerEmail, setCustomerEmail] = useState(account?.email ?? "");
+  const [customerPhone, setCustomerPhone] = useState(account?.phone ?? "");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [requestedEarlyStart, setRequestedEarlyStart] = useState(false);
   const [acceptedAdditionalWorkPolicy, setAcceptedAdditionalWorkPolicy] = useState(false);
-  const [useEntitlementId, setUseEntitlementId] = useState<string>("");
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -108,9 +113,8 @@ export function BookingFlow({
       calculateBookingQuote(
         postcode,
         bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds })),
-        { waiveVisitCharges: Boolean(entitlementSummary?.verifiedMembershipPayment || useEntitlementId) },
       ),
-    [postcode, bikes, entitlementSummary, useEntitlementId],
+    [postcode, bikes],
   );
 
   const [availability, setAvailability] = useState<Availability | null>(null);
@@ -189,13 +193,7 @@ export function BookingFlow({
           postcode,
           serviceLocation,
           addressLine,
-          bikes: bikes.map(({ bicycleType, makeAndModel, serviceSlug, extraIds, registeredBikeId }) => ({
-            bicycleType,
-            makeAndModel,
-            serviceSlug,
-            extraIds,
-            registeredBikeId,
-          })),
+          bikes: bikes.map(({ bicycleType, makeAndModel, serviceSlug, extraIds }) => ({ bicycleType, makeAndModel, serviceSlug, extraIds })),
           additionalNotes,
           preferredDate,
           preferredWindow,
@@ -206,7 +204,6 @@ export function BookingFlow({
           acceptedTerms,
           requestedEarlyStart,
           acceptedAdditionalWorkPolicy,
-          useEntitlementId: useEntitlementId || undefined,
         }),
       });
 
@@ -404,35 +401,20 @@ export function BookingFlow({
                     )}
                   </div>
 
-                  {registeredBikes.length > 0 && (
+                  {account && account.bikes.length > 0 && (
                     <div>
-                      <label className="block mono-label text-accent mb-2">
-                        Use a saved bike
-                      </label>
+                      <label htmlFor={`${bike.id}-saved`} className="block mono-label mb-2">Use a saved bike</label>
                       <select
-                        value={bike.registeredBikeId ?? ""}
+                        id={`${bike.id}-saved`}
+                        value={account.bikes.find((b) => b.name === bike.makeAndModel && b.type === bike.bicycleType)?.key ?? ""}
                         onChange={(e) => {
-                          const selected = registeredBikes.find(
-                            (rb) => rb.passportId === e.target.value,
-                          );
-                          if (selected) {
-                            updateBike(bike.id, {
-                              registeredBikeId: selected.passportId,
-                              makeAndModel: `${selected.make} ${selected.model}`,
-                              bicycleType: selected.bicycleType as BicycleType,
-                            });
-                          } else {
-                            updateBike(bike.id, { registeredBikeId: undefined });
-                          }
+                          const pick = account.bikes.find((b) => b.key === e.target.value);
+                          updateBike(bike.id, pick ? { makeAndModel: pick.name, bicycleType: pick.type } : { makeAndModel: "" });
                         }}
                         className="field"
                       >
-                        <option value="">Enter it below</option>
-                        {registeredBikes.map((rb) => (
-                          <option key={rb.passportId} value={rb.passportId}>
-                            {rb.passportId} — {rb.make} {rb.model}
-                          </option>
-                        ))}
+                        <option value="">Another bike</option>
+                        {account.bikes.map((b) => <option key={b.key} value={b.key}>{b.name}{b.label && ` (${b.label})`}</option>)}
                       </select>
                     </div>
                   )}
@@ -758,39 +740,6 @@ export function BookingFlow({
               <p className="text-xs text-accent">{quote.travelWaivedReason}</p>
             )}
           </div>
-
-          {entitlementSummary && (
-            <div className="border-t border-line pt-4 space-y-3 text-xs">
-              <div className="flex justify-between">
-                <span className="text-muted">Care plan</span>
-                <span className="font-mono text-accent">
-                  {entitlementSummary.membershipTier.toUpperCase()}
-                  {entitlementSummary.labourDiscountPercent > 0
-                    ? ` (${entitlementSummary.labourDiscountPercent}% off)`
-                    : ""}
-                </span>
-              </div>
-              {entitlementSummary.activePlans.length > 0 && (
-                <div>
-                  <label className="block mono-label text-muted mb-1.5">
-                    Use an included visit
-                  </label>
-                  <select
-                    value={useEntitlementId}
-                    onChange={(e) => setUseEntitlementId(e.target.value)}
-                    className="w-full border border-line bg-page px-3 py-2 text-xs text-ink"
-                  >
-                    <option value="">Not this time</option>
-                    {entitlementSummary.activePlans.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.planName} ({p.remainingVisits} remaining)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-            </div>
-          )}
 
           {!quote.meetsMinimumBooking && (
             <div className="rounded-card border border-accent bg-accent-fill/10 p-3 text-xs text-ink">

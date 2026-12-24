@@ -31,12 +31,20 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
     p: "Each booking has a private link where you can see the visit, approve parts and ask to change it. Anyone with the link can open it, so keep it to yourself. A Passport page shows the bike, the work and the readings, never your name or address.",
   },
   {
+    h: "Your account",
+    p: "If you open an account, we keep your name, contact details, address, saved bikes and any messages you send us. You confirm your email first, so only you can see visits booked with it. Signing in sets one cookie that keeps you signed in for up to 30 days. You can download your data or close your account at any time from the Details page.",
+  },
+  {
+    h: "Photos of your bike",
+    p: "Our engineers may photograph your bike before, during and after the work, so you can see what we found. Only you, our team and anyone you give your visit link to can see them. Ask us if you'd like one removed.",
+  },
+  {
     h: "Who else handles it",
     p: "Our website is hosted by Vercel, booking details are stored with Supabase and our emails are sent by Resend. They process data on our behalf.",
   },
   {
     h: "How long we keep it",
-    p: "Booking records are kept for as long as needed for tax and warranty purposes. You can leave the Care list at any time.",
+    p: "Booking records are kept for as long as needed for tax and warranty purposes. You can leave the Care list at any time. Closing your account deletes your sign-in, saved bikes and messages, but not the records of past visits.",
   },
   {
     h: "Your rights",

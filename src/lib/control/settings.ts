@@ -6,7 +6,7 @@ export interface SiteSettings {
   business: { legalName: string; companyNumber: string; address: string; phone: string; email: string };
   banner: { on: boolean; text: string; href: string };
   bookings: { paused: boolean; pausedMessage: string; noticeDays: number; sundays: boolean; maxVisitsPerDay: number; closedDates: string[] };
-  chat: { on: boolean; greeting: string; upsell: boolean; facts: string; dailyLimit: number };
+  chat: { on: boolean; name: string; greeting: string; upsell: boolean; facts: string; dailyLimit: number };
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -22,7 +22,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   chat: {
     on: true,
-    greeting: "Hello. Tell me what the bike needs and I'll price it and book it in. Or ask me anything about how we work.",
+    name: "Robin",
+    greeting: "Hi, I'm Robin. What's the bike up to? Tell me what it needs and I'll price it and get you booked in.",
     upsell: true,
     facts: "",
     dailyLimit: 300,

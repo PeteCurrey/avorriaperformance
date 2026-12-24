@@ -8,7 +8,7 @@ import { ExploreMenu } from "@/components/layout/ExploreMenu";
 import type { MegaMenuSection } from "@/data/mega-menu";
 
 /** Only these open without a photo. Everywhere else the header is clear until you scroll. */
-const PLAIN_TOP = /^\/(login|forgot-password|account|engineer|fleet|visit|events\/[^/]+|passport\/[^/]+)(\/|$)/;
+const PLAIN_TOP = /^\/(visit|events\/[^/]+|passport\/[^/]+)(\/|$)/;
 
 export function SiteHeader({ menu }: { menu: MegaMenuSection[] }) {
   const pathname = usePathname();
@@ -80,6 +80,7 @@ export function SiteHeader({ menu }: { menu: MegaMenuSection[] }) {
               <span />
             </span>
           </button>
+          <Link href="/login" onClick={() => setOpen(false)} className="hidden min-h-11 items-center px-3 text-[15px] hover:text-accent md:inline-flex">Sign in</Link>
           <Link
             href="/book"
             onClick={() => setOpen(false)}
