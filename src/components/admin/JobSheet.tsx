@@ -2,11 +2,14 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
 import { Box, Empty, Labelled } from "@/components/admin/ui";
-import { addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction } from "@/app/admin/(desk)/actions";
-import { formatGBP, getServiceBySlug } from "@/data/services";
+import { answerFaultAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction } from "@/app/admin/(desk)/actions";
+import { formatGBP, getPublishedServices, getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import type { StockItem } from "@/lib/control/field";
-import { jobTotal, mapLink, READING_LABEL, visitPath, type Job, type Readings } from "@/lib/control/jobs";
+import type { Fault } from "@/lib/control/fleet";
+import { FAULT_KINDS } from "@/lib/control/labels";
+import { addDays, today } from "@/lib/control/settings";
+import { bikeTitle, jobTotal, mapLink, READING_LABEL, visitPath, type Job, type Readings } from "@/lib/control/jobs";
 import type { Row } from "@/lib/control/store";
 
 /** The parts of a job sheet, shared by /admin and /engineer. */
@@ -20,7 +23,7 @@ export function BikeWork({ job }: { job: Job }) {
     {job.bikes.map((b, i) => {
       const s = getServiceBySlug(b.serviceSlug);
       return (
-        <Box key={i} title={b.name}>
+        <Box key={i} title={bikeTitle(b)}>
           <p className="text-muted">{s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug} · {b.type}</p>
           {job.status === "new" || job.status === "cancelled" ? null : (
             <ActionForm action={saveWorkAction.bind(null, job.reference)} className="mt-5 grid gap-5">
@@ -42,6 +45,12 @@ export function BikeWork({ job }: { job: Job }) {
               </div>
               <Labelled id={`work-${i}`} label="What was done" hint="The customer sees this, and it goes in the Passport."><textarea id={`work-${i}`} name="workDone" rows={3} maxLength={1500} defaultValue={b.workDone} className="field" /></Labelled>
               <Labelled id={`due-${i}`} label="Due next"><input id={`due-${i}`} name="dueNext" maxLength={300} defaultValue={b.dueNext} className="field" /></Labelled>
+              <fieldset className="grid gap-4 sm:grid-cols-2">
+                <legend className="mb-2">Offer the next visit <span className="text-muted">(optional)</span></legend>
+                <Labelled id={`dueDate-${i}`} label="Due by"><input id={`dueDate-${i}`} name="dueDate" type="date" min={addDays(today(), 1)} defaultValue={b.dueDate ?? ""} className="field" /></Labelled>
+                <Labelled id={`dueService-${i}`} label="For"><select id={`dueService-${i}`} name="dueService" defaultValue={b.dueService ?? ""} className="field"><option value="">Nothing yet</option>{getPublishedServices().filter((x) => x.pricePence > 0 && x.eligibleBicycleTypes.includes(b.type)).map((x) => <option key={x.slug} value={x.slug}>{x.name}</option>)}</select></Labelled>
+                <p className="text-sm text-muted sm:col-span-2">When it comes round, we can offer them a day we're already nearby, at a set price.</p>
+              </fieldset>
               <div className="flex flex-wrap items-center gap-4"><SubmitButton kind="outline">Save this bike</SubmitButton>{b.passportId && <Link href={`/passport/${b.passportId}`} className="underline underline-offset-4">Open Passport</Link>}</div>
             </ActionForm>
           )}
@@ -49,6 +58,36 @@ export function BikeWork({ job }: { job: Job }) {
       );
     })}
     </>
+  );
+}
+
+/** What riders reported from the bike's tag. Each one needs an answer before the visit can be finished. */
+export function FaultsBox({ job, faults }: { job: Job; faults: Row<Fault>[] }) {
+  if (!faults.length) return null;
+  return (
+    <Box title="Faults riders reported" className="border-l-4 border-l-livery">
+      <ul>
+        {faults.map(({ id, data: f }) => (
+          <li key={id} className="border-t border-line py-4 first:border-0 first:pt-0">
+            <p className="text-lg">{f.label || f.bike}: {FAULT_KINDS[f.kind]}{!f.rideable && <span className="rounded-card ml-3 bg-[#f1d3cb] px-2.5 py-0.5 text-sm text-[#5b1d0e]">Not being ridden</span>}</p>
+            {f.text && <p className="mt-1 whitespace-pre-line">"{f.text}"</p>}
+            <p className="mt-1 text-sm text-muted">{f.label && `${f.bike}. `}{f.reporter ? `${f.reporter}, ` : ""}{stamp(f.at)}</p>
+            {f.photoId && (
+              // eslint-disable-next-line @next/next/no-img-element -- private, so it can't go through the image optimiser
+              <a href={`/api/photos/${f.photoId}?fault=${id}`} target="_blank" rel="noreferrer"><img src={`/api/photos/${f.photoId}?fault=${id}`} alt="The fault, taken by the rider" loading="lazy" className="rounded-card mt-3 h-40 w-56 object-cover" /></a>
+            )}
+            {f.answer && <p className="mt-3 border-l-4 border-livery pl-3">{f.answer.fixed ? "Fixed" : "Not fixed"}{f.answer.note && `: ${f.answer.note}`}</p>}
+            {job.status === "in_progress" && f.status === "booked" && (
+              <ActionForm action={answerFaultAction.bind(null, job.reference, id)} className="mt-3 flex flex-wrap items-end gap-3">
+                <div className="min-w-56 flex-1"><Labelled id={`fault-${id}`} label="Note for the customer"><input id={`fault-${id}`} name="note" maxLength={300} defaultValue={f.answer?.note} className="field" /></Labelled></div>
+                <SubmitButton name="answer" value="fixed">Fixed</SubmitButton>
+                <SubmitButton name="answer" value="not" kind="outline">Not fixed</SubmitButton>
+              </ActionForm>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Box>
   );
 }
 

@@ -20,6 +20,7 @@ export default async function DeskLayout({ children }: Readonly<{ children: Reac
     { href: "/admin", label: "Today" },
     { href: "/admin/jobs", label: can(staff, "jobs_all") ? "Visits" : "My visits", count: jobs.filter((j) => j.status === "new" || j.request).length },
     { href: "/admin/diary", label: "Diary" },
+    can(staff, "jobs_all") && { href: "/admin/reminders", label: "Service offers" },
     can(staff, "customers") && { href: "/admin/customers", label: "Customers" },
     can(staff, "enquiries") && { href: "/admin/messages", label: "Messages", count: clients.filter((c) => unreadForTeam(c.data)).length },
     can(staff, "enquiries") && { href: "/admin/enquiries", label: "Enquiries", count: enquiries.filter((e) => e.status === "new").length },

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { CANCEL_SHORT } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
-import { quoteDraft } from "@/lib/chat/quote";
+import { isFreeDay, quoteDraft } from "@/lib/chat/quote";
 import { BIKE_LABEL, type ChatDraft } from "@/lib/chat/types";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
 
@@ -93,6 +93,8 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
         customerName: f.customerName,
         customerEmail: f.customerEmail,
         customerPhone: f.customerPhone,
+        noReminders: f.noReminders === "on",
+        nearbyPrice: isFreeDay(draft) || undefined,
         acceptedTerms: f.acceptedTerms === "on",
         requestedEarlyStart: f.requestedEarlyStart === "on",
         acceptedAdditionalWorkPolicy: f.acceptedAdditionalWorkPolicy === "on",
@@ -143,6 +145,10 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
             <span>{t.label}</span>
           </label>
         ))}
+        <label className="flex gap-3">
+          <input type="checkbox" name="noReminders" className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" />
+          <span>Don't email me when my bike is next due</span>
+        </label>
       </div>
       <button type="submit" disabled={busy} className="btn btn-primary w-full disabled:opacity-70">{busy ? "Sending…" : "Send booking request"}</button>
       {error && <p role="alert" className="border-l-4 border-red-500 pl-3">{error}</p>}

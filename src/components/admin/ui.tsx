@@ -42,7 +42,8 @@ export { Labelled } from "@/components/admin/Labelled";
 export const Empty = ({ children }: { children: ReactNode }) => <p className="border-t border-line py-5 text-muted">{children}</p>;
 
 export function JobRow({ job, who, area = "/admin" }: { job: Job; who?: string; area?: "/admin" | "/engineer" }) {
-  const services = job.bikes.map((b) => getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug).join(", ");
+  const names = job.bikes.map((b) => getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug);
+  const services = [...new Set(names)].map((n) => (names.length > 1 ? `${names.filter((x) => x === n).length} × ${n}` : n)).join(", ");
   return (
     <li className="border-t border-line">
       <Link href={`${area}/jobs/${job.reference}`} className="grid gap-x-6 gap-y-1 py-4 transition-colors hover:bg-panel/60 sm:grid-cols-[9.5rem_1fr_auto] sm:items-center sm:px-2">
@@ -55,6 +56,7 @@ export function JobRow({ job, who, area = "/admin" }: { job: Job; who?: string; 
           <span className="block text-sm text-muted">{services}{who && ` · ${who}`}</span>
         </span>
         <span className="flex flex-wrap items-center gap-2">
+          {job.joined && <span className="rounded-card border border-line px-2.5 py-0.5 text-sm">Street Day</span>}
           {job.request && <span className="rounded-card bg-[#f1d3cb] px-2.5 py-0.5 text-sm text-[#5b1d0e]">Wants to {job.request.kind}</span>}
           <Status status={job.status} />
         </span>

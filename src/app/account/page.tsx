@@ -4,8 +4,10 @@ import { Box, Empty, Title } from "@/components/admin/ui";
 import { PartQuestion, servicesOf, VisitRow } from "@/components/dash/ClientParts";
 import { photo } from "@/data/photos";
 import { bikeStatus, clientArea } from "@/lib/control/client-area";
+import { offerPath, offersForEmail, offerTotal } from "@/lib/control/offers";
 import { unreadForClient } from "@/lib/control/clients";
 import { visitPath } from "@/lib/control/jobs";
+import { formatGBP, getServiceBySlug } from "@/data/services";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
 
 const SAYS = { new: "Waiting for us to confirm", confirmed: "Your next visit", in_progress: "We're working on it now" } as Record<string, string>;
@@ -14,6 +16,7 @@ export default async function AccountPage() {
   const { client, jobs, upcoming, toAnswer, bikes, past } = await clientArea();
   const next = upcoming[0];
   const due = bikes.filter((b) => b.passport?.entries[0]?.dueNext && !bikeStatus(b, jobs).next);
+  const offers = await offersForEmail(client.email);
   const unread = unreadForClient(client);
   return (
     <>
@@ -23,6 +26,13 @@ export default async function AccountPage() {
       {toAnswer.length > 0 && (
         <section className="mb-8"><h2 className="font-display mb-4 text-2xl">We need a yes or no</h2><ul className="space-y-4">{toAnswer.map(({ job, part }) => <PartQuestion key={part.id} job={job} part={part} />)}</ul></section>
       )}
+
+      {offers.map(({ id, data: o }) => (
+        <section key={id} className="rounded-card mb-6 flex flex-wrap items-center justify-between gap-4 border-l-4 border-livery bg-raised p-5 sm:p-6">
+          <div><h2 className="font-display text-xl">We're nearby on {niceDate(o.date)} at {o.time}</h2><p className="mt-1 text-muted">Your {o.bike.name} is due: {getServiceBySlug(o.serviceSlug)?.name}, {formatGBP(offerTotal(o))} before parts.</p></div>
+          <Link href={offerPath(id)} className="btn btn-primary">See the offer</Link>
+        </section>
+      ))}
 
       <section className="theme-dark rounded-card relative mb-6 overflow-hidden bg-panel">
         <Image src={photo("vanDriveway").src} alt="" fill priority sizes="(max-width: 1023px) 100vw, 1100px" className="object-cover object-[60%_50%]" />

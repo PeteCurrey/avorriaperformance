@@ -8,6 +8,7 @@ import { saveChat, takeAiTurn } from "@/lib/chat/log";
 import { BIKE_LABEL, type ChatDraft, type ChatReply } from "@/lib/chat/types";
 import { clientIp } from "@/lib/client-ip";
 import { getAvailability, getSettings, today } from "@/lib/control/settings";
+import { findNearbyDays } from "@/lib/control/street";
 import { checkRateLimit } from "@/lib/rate-limit";
 import type { BicycleType } from "@/types/domain";
 
@@ -55,7 +56,9 @@ export async function POST(request: NextRequest) {
   const messages = parsed.data.messages.map((m) => ({ ...m, text: redact(m.text) }));
   // The model needs the first turn to be the customer's.
   const fromCustomer = messages.slice(messages.findIndex((m) => m.role === "user"));
-  const draft: ChatDraft = parsed.data.draft;
+  // The newest postcode they've typed, so a day we're already nearby can be offered in this reply.
+  const typed = messages.filter((m) => m.role === "user").flatMap((m) => m.text.match(/\b[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}\b/gi) ?? []).at(-1);
+  const draft: ChatDraft = { ...parsed.data.draft, freeDays: (await findNearbyDays(typed ?? parsed.data.draft.postcode ?? "")).slice(0, 3).map((d) => d.date) };
   const availability = await getAvailability();
   const day = today();
   const useAi = isClaudeConfigured() && (await takeAiTurn(day, settings.chat.dailyLimit));

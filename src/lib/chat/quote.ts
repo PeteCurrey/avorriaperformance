@@ -3,10 +3,13 @@ import { calculateBookingQuote, chargeableExtras, lookupPostcodeArea } from "@/l
 import { ukPostcodeRegex } from "@/lib/validation";
 import type { ChatDraft } from "@/lib/chat/types";
 
+/** A day the van is already nearby. */
+export const isFreeDay = (draft: ChatDraft) => Boolean(draft.date && draft.freeDays?.includes(draft.date));
+
 /** The website's own calculator, so the chat can never quote a different price from the booking form. */
 export function quoteDraft(draft: ChatDraft) {
   const bikes = draft.bikes.filter((b) => b.serviceSlug).map((b) => ({ serviceSlug: b.serviceSlug!, extraIds: b.extraIds }));
-  return calculateBookingQuote(draft.postcode ?? "", bikes);
+  return calculateBookingQuote(draft.postcode ?? "", bikes, { waiveVisitCharges: isFreeDay(draft) });
 }
 
 export function describePrice(draft: ChatDraft): string {
@@ -16,6 +19,7 @@ export function describePrice(draft: ChatDraft): string {
     q.travelFeePence ? `${formatGBP(q.travelFeePence)} travel` : "",
   ].filter(Boolean);
   const labour = formatGBP(q.subtotalPence);
+  if (isFreeDay(draft)) return `${labour} before any parts, with no call-out or travel because we're already near you that day`;
   return added.length ? `${labour} labour plus ${added.join(" and ")}, so ${formatGBP(q.totalPence)} before any parts` : `${labour} before any parts`;
 }
 

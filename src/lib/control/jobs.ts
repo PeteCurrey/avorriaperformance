@@ -6,7 +6,15 @@ import type { PHOTO_LABELS } from "@/lib/control/labels";
 import type { BicycleType, BookingRecord } from "@/types/domain";
 
 export type JobStatus = "new" | "confirmed" | "in_progress" | "done" | "cancelled";
-export type JobSource = "website" | "chat" | "phone";
+export type JobSource = "website" | "chat" | "phone" | "fleet" | "reminder";
+
+export const SOURCE_LABEL: Record<JobSource, string> = {
+  website: "Booked on the website",
+  chat: "Booked in the chat",
+  phone: "Booked by phone",
+  fleet: "Booked from a fleet dashboard",
+  reminder: "Booked from a service offer",
+};
 
 export const STATUS_LABEL: Record<JobStatus, string> = {
   new: "Needs confirming",
@@ -39,7 +47,13 @@ export interface JobBike {
   readings: Readings;
   workDone: string;
   dueNext: string;
+  /** When it should be seen again, and for what. Both together let us offer the customer a day. */
+  dueDate?: string;
+  dueService?: string;
   passportId?: string;
+  /** The bike in the client's account, so two of the same model stay separate. */
+  bikeId?: string;
+  label?: string;
 }
 
 export interface JobPart {
@@ -95,6 +109,14 @@ export interface Job {
   /** Set when the technician sets off, and cleared when they start work. */
   onWay?: { at: string; minutes: number };
   photos?: JobPhoto[];
+  /** In the link a customer shares so neighbours can book the same day. Set when we confirm. */
+  streetCode?: string;
+  /** Booked onto a day the van was already nearby. */
+  joined?: boolean;
+  /** False if they said no to service reminders. Missing if nobody asked. */
+  reminders?: boolean;
+  /** A business customer's own order number, for the invoice. */
+  po?: string;
 }
 
 export interface PassportEntry {
@@ -105,6 +127,8 @@ export interface PassportEntry {
   parts: string[];
   readings: Readings;
   dueNext: string;
+  dueDate?: string;
+  dueService?: string;
 }
 
 export interface PassportRecord {
@@ -112,8 +136,12 @@ export interface PassportRecord {
   type: BicycleType;
   /** Used to match the bike next time. Never shown on the public page. */
   ownerEmail: string;
+  bikeId?: string;
   entries: PassportEntry[];
 }
+
+/** Its name, with the tag or colour that tells it apart from others like it. */
+export const bikeTitle = (b: Pick<JobBike, "name" | "label">) => (b.label ? `${b.name} (${b.label})` : b.name);
 
 const now = () => new Date().toISOString();
 
@@ -148,6 +176,8 @@ export function jobFromBooking(record: BookingRecord, source: JobSource): Job {
       readings: {},
       workDone: "",
       dueNext: "",
+      bikeId: bike.savedBikeId,
+      label: bike.label || undefined,
     })),
     labourPence: record.estimatedSubtotalPence,
     callOutPence: record.callOutPence ?? 0,
@@ -156,7 +186,10 @@ export function jobFromBooking(record: BookingRecord, source: JobSource): Job {
     parts: [],
     customerNotes: b.additionalNotes || undefined,
     notes: [],
-    history: [{ at: record.createdAt, who: "Customer", what: `Asked for a visit (${source})` }],
+    joined: record.joined || undefined,
+    reminders: b.noReminders === undefined ? undefined : !b.noReminders,
+    po: record.po,
+    history: [{ at: record.createdAt, who: "Customer", what: `${SOURCE_LABEL[source]}${record.joined ? ", on a day the van was already nearby" : ""}` }],
   };
 }
 
@@ -257,6 +290,7 @@ export function answerPart(job: Job, partId: string, yes: boolean, who: string):
 export async function writePassports(job: Job): Promise<Job> {
   const existing = await listRows<PassportRecord>("passports");
   const bikes: JobBike[] = [];
+  const used = new Set<string>();
   for (const [index, bike] of job.bikes.entries()) {
     const entry: PassportEntry = {
       jobReference: job.reference,
@@ -266,19 +300,29 @@ export async function writePassports(job: Job): Promise<Job> {
       parts: job.bikes.length === 1 || index === 0 ? job.parts.filter((p) => p.status === "approved").map((p) => p.name) : [],
       readings: bike.readings,
       dueNext: bike.dueNext,
+      dueDate: bike.dueDate,
+      dueService: bike.dueService,
     };
-    const same = existing.find(
+    const byId = bike.bikeId ? existing.find((r) => r.data.bikeId === bike.bikeId && r.data.ownerEmail === job.customer.email) : undefined;
+    const alike = existing.filter(
       (r) =>
+        !used.has(r.id) &&
+        // One that belongs to a different saved bike of the same model isn't this one.
+        (!r.data.bikeId || !bike.bikeId) &&
         r.data.ownerEmail === job.customer.email &&
         r.data.type === bike.type &&
         r.data.bike.trim().toLowerCase() === bike.name.trim().toLowerCase(),
     );
+    // With several tagged bikes of one model and no id on this one, guessing could write to the wrong record.
+    const same = byId ?? (alike.length === 1 || alike.every((r) => !r.data.bikeId) ? alike[0] : undefined);
     const id = bike.passportId ?? same?.id ?? `AVP-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+    used.add(id);
     const added = await updateRow<PassportRecord>("passports", id, (p) => ({
       ...p,
+      ...(bike.bikeId ? { bikeId: bike.bikeId } : {}),
       entries: [entry, ...p.entries.filter((e) => e.jobReference !== job.reference)],
     }));
-    if (!added) await insertRow<PassportRecord>("passports", id, { bike: bike.name, type: bike.type, ownerEmail: job.customer.email, entries: [entry] });
+    if (!added) await insertRow<PassportRecord>("passports", id, { bike: bike.name, type: bike.type, ownerEmail: job.customer.email, ...(bike.bikeId ? { bikeId: bike.bikeId } : {}), entries: [entry] });
     bikes.push({ ...bike, passportId: id });
   }
   return { ...job, bikes };

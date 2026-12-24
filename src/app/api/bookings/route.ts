@@ -8,7 +8,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { notifyBooking } from "@/lib/notify";
 import { IntakeUnavailableError, saveIntake } from "@/lib/intake";
 import { addJob, visitPath } from "@/lib/control/jobs";
+import { currentClient } from "@/lib/control/clients";
+import { bookFaults } from "@/lib/control/fleet";
+import { setReminders } from "@/lib/control/reminders";
 import { getAvailability } from "@/lib/control/settings";
+import { findNearbyDays } from "@/lib/control/street";
 import { dayProblem } from "@/lib/dates";
 import { SITE_URL } from "@/lib/site";
 import { getCurrentSession } from "@/lib/auth";
@@ -57,6 +61,21 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const { nearbyPrice, ...booking } = parsed.data;
+    const joined = (await findNearbyDays(booking.postcode, booking.customerEmail)).some((d) => d.date === booking.preferredDate);
+    if (nearbyPrice && !joined) {
+      return NextResponse.json({ error: "The nearby price for that day has just gone, or the visit that day is already yours. Check the new total, then send it again.", nearbyGone: true }, { status: 409 });
+    }
+    // A saved bike is only linked if it's in the signed-in client's own account.
+    const client = booking.bikes.some((b) => b.savedBikeId) ? await currentClient().catch(() => null) : null;
+    const input = {
+      ...booking,
+      bikes: booking.bikes.map(({ savedBikeId, ...b }) => {
+        const saved = client?.email === booking.customerEmail.toLowerCase() ? client.bikes.find((x) => x.id === savedBikeId) : undefined;
+        return saved ? { ...b, savedBikeId: saved.id, label: saved.label } : b;
+      }),
+    };
+
     const session = await getCurrentSession();
     const db = await readEcosystemDb();
 
@@ -65,6 +84,7 @@ export async function POST(request: NextRequest) {
       postcode: parsed.data.postcode,
       bikes: parsed.data.bikes,
       useEntitlementId: parsed.data.useEntitlementId,
+      waiveVisitCharges: joined,
     });
 
     if (!pricing.meetsMinimumBooking && !pricing.appliedEntitlementId) {
@@ -76,7 +96,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const record = await createBookingRecord(parsed.data, parsed.data.source);
+    const record = await createBookingRecord(input, input.source, { joined });
 
     // Override with server-verified entitlement/member pricing
     record.estimatedSubtotalPence = pricing.finalSubtotalPence;
@@ -99,6 +119,9 @@ export async function POST(request: NextRequest) {
     }
 
     await saveIntake("booking", record.reference, record);
+    const savedIds = input.bikes.flatMap((b) => ("savedBikeId" in b && b.savedBikeId ? [b.savedBikeId] : []));
+    if (client && savedIds.length) await bookFaults(client.id, savedIds, record.reference).catch(() => console.error("Faults not added to the visit", { reference: record.reference }));
+    if (input.noReminders) await setReminders(input.customerEmail, false).catch(() => console.error("Reminder choice not saved", { reference: record.reference }));
     const onBoard = await addJob(record, record.source ?? "website");
     const visitUrl = onBoard ? `${SITE_URL}${visitPath({ reference: record.reference, visitKey: record.visitKey! })}` : undefined;
     const { customerEmailed } = await notifyBooking(record, visitUrl);
@@ -159,7 +182,9 @@ export async function POST(request: NextRequest) {
         appliedBenefitLabel: pricing.appliedBenefitLabel,
         estimatedDurationMinutes: record.estimatedDurationMinutes,
         paymentStatus: record.paymentStatus,
+        joined,
         message:
+          (joined ? "The van's already near you that day, so there's no call-out or travel charge. " : "") +
           "We've got your request. We'll check the date and confirm your slot by email or phone. Nothing has been charged." +
           (customerEmailed ? " We've emailed you a copy." : ""),
       },

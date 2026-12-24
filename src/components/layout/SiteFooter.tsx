@@ -36,6 +36,7 @@ const GROUPS = [
     links: [
       { href: "/mobile-workshop", label: "The workshop" },
       { href: "/areas", label: "Areas we cover" },
+      { href: "/street-days", label: "Street Days" },
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
     ],

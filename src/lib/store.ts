@@ -12,15 +12,18 @@ import { saveIntake } from "@/lib/intake";
 
 export async function createBookingRecord(
   input: BookingRequestInput,
-  source: "website" | "chat" | "phone" = "website",
+  source: NonNullable<BookingRecord["source"]> = "website",
+  { joined = false, po }: { joined?: boolean; po?: string } = {},
 ): Promise<BookingRecord> {
-  const quote = calculateBookingQuote(input.postcode, input.bikes);
+  const quote = calculateBookingQuote(input.postcode, input.bikes, { waiveVisitCharges: joined });
   const reference = `AV-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
   const record: BookingRecord = {
     reference,
     visitKey: newVisitKey(),
     source,
+    ...(joined ? { joined } : {}),
+    ...(po ? { po } : {}),
     createdAt: new Date().toISOString(),
     status: "pending_dispatch_review",
     zone: quote.zone,

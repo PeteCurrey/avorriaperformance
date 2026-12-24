@@ -8,7 +8,9 @@ import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel }
 import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
 import type { Availability } from "@/lib/control/settings";
-import { dayProblem } from "@/lib/dates";
+import { dayProblem, niceDate } from "@/lib/dates";
+import type { NearbyDay } from "@/lib/control/street";
+import { ukPostcodeRegex } from "@/lib/validation";
 import { BicycleType } from "@/types/domain";
 
 interface BikeDraft {
@@ -17,6 +19,8 @@ interface BikeDraft {
   makeAndModel: string;
   serviceSlug: string;
   extraIds: string[];
+  /** Set while it's one of the client's saved bikes. */
+  savedKey?: string;
 }
 
 /** What a signed-in client has saved, so they don't type it again. */
@@ -27,7 +31,7 @@ export interface BookingAccount {
   address: string;
   postcode: string;
   place: "home" | "workplace" | "other";
-  bikes: Array<{ key: string; name: string; type: BicycleType; label: string }>;
+  bikes: Array<{ key: string; name: string; type: BicycleType; label: string; savedId?: string }>;
 }
 
 interface BookingConfirmation {
@@ -60,12 +64,15 @@ export function BookingFlow({
   initialPostcode = "",
   account = null,
   bikeKey,
+  initialDate = "",
 }: {
   initialServiceSlug?: string;
   initialPostcode?: string;
   account?: BookingAccount | null;
   /** A saved bike to start with. */
   bikeKey?: string;
+  /** From a Street Day link. */
+  initialDate?: string;
 }) {
   const services = useMemo(() => getPublishedServices(), []);
   const saved = account?.bikes.find((b) => b.key === bikeKey);
@@ -84,10 +91,11 @@ export function BookingFlow({
       makeAndModel: saved?.name ?? "",
       serviceSlug: defaultSlug,
       extraIds: [],
+      savedKey: saved?.key,
     },
   ]);
   const [additionalNotes, setAdditionalNotes] = useState("");
-  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredDate, setPreferredDate] = useState(initialDate);
   const [preferredWindow, setPreferredWindow] = useState<"morning" | "midday" | "afternoon">(
     "morning",
   );
@@ -97,6 +105,8 @@ export function BookingFlow({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [requestedEarlyStart, setRequestedEarlyStart] = useState(false);
   const [acceptedAdditionalWorkPolicy, setAcceptedAdditionalWorkPolicy] = useState(false);
+
+  const [noReminders, setNoReminders] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -108,13 +118,28 @@ export function BookingFlow({
   }, []);
 
   const postcodeLookup = useMemo(() => lookupPostcodeArea(postcode), [postcode]);
+  const [nearby, setNearby] = useState<NearbyDay[]>([]);
+  const [nearbyCheck, setNearbyCheck] = useState(0);
+  useEffect(() => {
+    setNearby([]);
+    if (!ukPostcodeRegex.test(postcode.trim())) return;
+    let current = true;
+    fetch(`/api/street?postcode=${encodeURIComponent(postcode.trim())}`)
+      .then((r) => (r.ok ? r.json() : { days: [] }))
+      .then((d: { days: NearbyDay[] }) => current && setNearby(d.days), () => {});
+    return () => {
+      current = false;
+    };
+  }, [postcode, nearbyCheck]);
+  const joining = nearby.some((d) => d.date === preferredDate);
   const quote = useMemo(
     () =>
       calculateBookingQuote(
         postcode,
         bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds })),
+        { waiveVisitCharges: joining },
       ),
-    [postcode, bikes],
+    [postcode, bikes, joining],
   );
 
   const [availability, setAvailability] = useState<Availability | null>(null);
@@ -193,7 +218,7 @@ export function BookingFlow({
           postcode,
           serviceLocation,
           addressLine,
-          bikes: bikes.map(({ bicycleType, makeAndModel, serviceSlug, extraIds }) => ({ bicycleType, makeAndModel, serviceSlug, extraIds })),
+          bikes: bikes.map(({ bicycleType, makeAndModel, serviceSlug, extraIds, savedKey }) => ({ bicycleType, makeAndModel, serviceSlug, extraIds, savedBikeId: account?.bikes.find((b) => b.key === savedKey)?.savedId })),
           additionalNotes,
           preferredDate,
           preferredWindow,
@@ -204,11 +229,14 @@ export function BookingFlow({
           acceptedTerms,
           requestedEarlyStart,
           acceptedAdditionalWorkPolicy,
+          noReminders,
+          nearbyPrice: joining || undefined,
         }),
       });
 
       const data = await response.json();
       if (!response.ok) {
+        if (data.nearbyGone) setNearbyCheck((n) => n + 1);
         setErrorMessage(data.error || "Please check all required fields and try again.");
         setSubmitting(false);
         return;
@@ -406,10 +434,10 @@ export function BookingFlow({
                       <label htmlFor={`${bike.id}-saved`} className="block mono-label mb-2">Use a saved bike</label>
                       <select
                         id={`${bike.id}-saved`}
-                        value={account.bikes.find((b) => b.name === bike.makeAndModel && b.type === bike.bicycleType)?.key ?? ""}
+                        value={bike.savedKey ?? ""}
                         onChange={(e) => {
                           const pick = account.bikes.find((b) => b.key === e.target.value);
-                          updateBike(bike.id, pick ? { makeAndModel: pick.name, bicycleType: pick.type } : { makeAndModel: "" });
+                          updateBike(bike.id, pick ? { makeAndModel: pick.name, bicycleType: pick.type, savedKey: pick.key } : { makeAndModel: "", savedKey: undefined });
                         }}
                         className="field"
                       >
@@ -446,7 +474,7 @@ export function BookingFlow({
                         required
                         placeholder="Specialized Tarmac SL7"
                         value={bike.makeAndModel}
-                        onChange={(e) => updateBike(bike.id, { makeAndModel: e.target.value })}
+                        onChange={(e) => updateBike(bike.id, { makeAndModel: e.target.value, savedKey: undefined })}
                         className="field"
                       />
                     </div>
@@ -536,6 +564,29 @@ export function BookingFlow({
           <p className="text-xs text-muted">
             Pick a day and a rough time. We'll confirm it by email or phone.
           </p>
+
+          {nearby.length > 0 && (
+            <div className="rounded-card border-l-4 border-livery bg-page p-5" role="status">
+              <h3 className="font-display text-lg">We're already near you</h3>
+              <p className="mt-1 text-muted">Pick {nearby.length > 1 ? "one of these days" : "this day"} and there's no call-out or travel charge.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {nearby.map((d) => (
+                  <button
+                    key={d.date}
+                    type="button"
+                    aria-pressed={d.date === preferredDate}
+                    onClick={() => {
+                      setPreferredDate(d.date);
+                      setPreferredWindow(d.window);
+                    }}
+                    className={`btn ${d.date === preferredDate ? "btn-primary" : "btn-outline"}`}
+                  >
+                    {niceDate(d.date)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -680,6 +731,11 @@ export function BookingFlow({
                 work done if I cancel partway, and can't cancel once it's finished.
               </span>
             </label>
+
+            <label className="flex items-start gap-3 border-t border-line pt-4 text-ink cursor-pointer">
+              <input type="checkbox" checked={noReminders} onChange={(e) => setNoReminders(e.target.checked)} className="mt-0.5 accent-accent" />
+              <span>Don't email me when my bike is next due. You can also stop these from any reminder.</span>
+            </label>
           </div>
         </section>
 
@@ -736,6 +792,7 @@ export function BookingFlow({
                 {quote.travelFeePence === 0 ? "£0" : formatGBP(quote.travelFeePence)}
               </span>
             </div>
+            {joining && <p className="text-accent">No call-out or travel, because we're already nearby that day.</p>}
             {quote.travelWaivedReason && (
               <p className="text-xs text-accent">{quote.travelWaivedReason}</p>
             )}

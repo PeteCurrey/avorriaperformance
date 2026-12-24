@@ -7,6 +7,7 @@ export interface SiteSettings {
   banner: { on: boolean; text: string; href: string };
   bookings: { paused: boolean; pausedMessage: string; noticeDays: number; sundays: boolean; maxVisitsPerDay: number; closedDates: string[] };
   chat: { on: boolean; name: string; greeting: string; upsell: boolean; facts: string; dailyLimit: number };
+  growth: { streetDays: boolean; maxNeighbours: number; autoOffers: boolean };
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -28,6 +29,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     facts: "",
     dailyLimit: 300,
   },
+  growth: { streetDays: true, maxNeighbours: 4, autoOffers: false },
 };
 
 /** Falls back to the defaults if the database is unreachable, so the public site always loads. */
@@ -39,6 +41,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
       banner: { ...DEFAULT_SETTINGS.banner, ...saved.banner },
       bookings: { ...DEFAULT_SETTINGS.bookings, ...saved.bookings },
       chat: { ...DEFAULT_SETTINGS.chat, ...saved.chat },
+      growth: { ...DEFAULT_SETTINGS.growth, ...saved.growth },
     };
   } catch {
     return DEFAULT_SETTINGS;

@@ -17,6 +17,8 @@ export interface ChatDraft {
   offer?: string;
   /** Set once an offer has been made, so nobody is asked twice. */
   offered?: boolean;
+  /** Days we're already near this postcode, so there's no call-out. Set by the server on every message. */
+  freeDays?: string[];
 }
 
 export type ChatCard = { kind: "booking"; draft: ChatDraft } | { kind: "message" };

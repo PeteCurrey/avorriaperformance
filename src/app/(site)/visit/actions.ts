@@ -39,6 +39,17 @@ export async function answerPartAction(token: string, _: FormResult, form: FormD
   });
 }
 
+/** One yes for every part waiting, for a visit with a lot of bikes. Only the parts that were on screen. */
+export async function approveAllAction(token: string, _: FormResult, form: FormData): Promise<FormResult> {
+  const ids = form.getAll("part").map(String);
+  return withJob(token, async (job) => {
+    const what = `Approved ${ids.length} parts together`;
+    const saved = await editJob(job.reference, "Customer", what, (j) => ids.reduce((acc, id) => answerPart(acc, id, true, "Customer"), j));
+    if (saved) await notifyVisitReply(saved, what);
+    return "Thanks, we'll fit them all.";
+  });
+}
+
 const requestSchema = z.object({ kind: z.enum(["move", "cancel"]), text: z.string().trim().max(500) });
 
 export async function requestChangeAction(token: string, _: FormResult, form: FormData): Promise<FormResult> {

@@ -131,8 +131,9 @@ export function calculateBookingQuote(
         : "No travel charge, because you've spent £150 or more.";
   }
 
+  // The minimum is there to make a trip worthwhile. When the van is already nearby, it doesn't apply.
   const meetsMinimumBooking =
-    !lookup.matched || subtotalPence >= lookup.minimumBookingPence;
+    !lookup.matched || Boolean(options.waiveVisitCharges) || subtotalPence >= lookup.minimumBookingPence;
   const minimumShortfallPence = meetsMinimumBooking
     ? 0
     : Math.max(0, lookup.minimumBookingPence - subtotalPence);

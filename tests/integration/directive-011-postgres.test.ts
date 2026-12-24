@@ -51,7 +51,7 @@ describe("Directive 011 — Real PostgreSQL Migrations (0001-0010), RLS, Concurr
     // Execute every migration 0001-0010 in chronological order
     const migrationsDir = path.join(process.cwd(), "supabase", "migrations");
     const files = (await fs.readdir(migrationsDir)).filter((f) => f.endsWith(".sql")).sort();
-    expect(files.length).toBe(14);
+    expect(files.length).toBe(15);
 
     for (const file of files) {
       const rawSql = await fs.readFile(path.join(migrationsDir, file), "utf8");
@@ -90,8 +90,8 @@ describe("Directive 011 — Real PostgreSQL Migrations (0001-0010), RLS, Concurr
     await pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('staff', 's1', '{"name":"Owner"}')`);
     await expect(pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('staff', 's1', '{}')`)).rejects.toThrow(/duplicate/);
     await expect(pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('other', 'x', '{}')`)).rejects.toThrow(/check/);
-    for (const kind of ["clients", "photos", "stock", "vanchecks"]) await pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('${kind}', 'x', '{}')`);
-    expect((await pg.query(`SELECT data FROM public.control_records WHERE collection = 'settings' AND id = 'schema'`)).rows).toEqual([{ data: { version: 14 } }]);
+    for (const kind of ["clients", "photos", "stock", "vanchecks", "tags", "faults", "offers", "optouts"]) await pg.exec(`INSERT INTO public.control_records (collection, id, data) VALUES ('${kind}', 'x', '{}')`);
+    expect((await pg.query(`SELECT data FROM public.control_records WHERE collection = 'settings' AND id = 'schema'`)).rows).toEqual([{ data: { version: 15 } }]);
     await pg.exec("BEGIN");
     await pg.exec(`SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub', '${ADMIN_ID}', true);`);
     expect((await pg.query(`SELECT id FROM public.control_records`)).rows).toHaveLength(0);

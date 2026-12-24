@@ -5,6 +5,10 @@ import { TERMS_SECTIONS } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { WINDOW_LABEL } from "@/lib/dates";
 import { SITE_URL } from "@/lib/site";
+import { BIKE_LABEL } from "@/lib/chat/types";
+import type { Offer } from "@/lib/control/offers";
+import type { Fault } from "@/lib/control/fleet";
+import { FAULT_KINDS } from "@/lib/control/labels";
 import type { Job } from "@/lib/control/jobs";
 import { isDemoMode } from "@/lib/runtime-mode";
 import type { BookingRecord, CommercialEnquiryInput } from "@/types/domain";
@@ -151,6 +155,8 @@ function formatDate(value: string) {
         .replace(",", "");
 }
 
+const CANCELLING_TERMS = TERMS_SECTIONS.filter((t) => t.id === "cancelling" || t.id === "14-days").map((t) => `${t.title}\n${t.body.join("\n")}`);
+
 /*
  * Customer emails repeat only values we control (service names, dates, prices, reference), never the
  * free text someone typed. Otherwise the forms could be used to send strangers a message from us.
@@ -207,7 +213,7 @@ export function notifyBooking(record: BookingRecord, visitUrl?: string) {
       lines: [
         "Thanks, we've got your request. Your visit isn't booked until we confirm the day and time by email or phone.",
         "Nothing has been charged. Parts are extra, and we don't fit any without your yes.",
-        ...TERMS_SECTIONS.filter((t) => t.id === "cancelling" || t.id === "14-days").map((t) => `${t.title}\n${t.body.join("\n")}`),
+        ...CANCELLING_TERMS,
         "You agreed to our booking terms and asked us to start work inside the 14 days if your visit falls in them. The full terms are on the Booking terms page of our website.",
         visitUrl
           ? `See your visit, or ask to change or cancel it, here:\n${visitUrl}\nThe link is private to you, so please don't share it.`
@@ -297,6 +303,8 @@ export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts"
       lines: [
         "Your visit is confirmed. Please leave us a parking space, and be there at the start and end.",
         `See the details, or ask to change or cancel, here:\n${url}`,
+        // Booked in one tap from an offer, so this is the email that has to carry the terms.
+        ...(job.source === "reminder" ? CANCELLING_TERMS : []),
       ],
       rows: [["Reference", job.reference], ["When", when], ["Where", job.postcode]],
     },
@@ -322,6 +330,69 @@ export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts"
     },
   }[event] as { subject: string; lines: string[]; rows: Array<[string, string]> };
   return sendToCustomer({ to: job.customer.email, ...copy }, `visit/${job.reference}/${event}/${job.history.length}`);
+}
+
+/** A day, a time and a price for a bike that's due. Only sent to customers who didn't say no when they booked. */
+export function notifyOffer(offer: Offer, path: string) {
+  const service = getServiceBySlug(offer.serviceSlug)?.name ?? "service";
+  const total = offer.labourPence + offer.callOutPence + offer.travelFeePence;
+  const date = formatDate(offer.date) ?? offer.date;
+  return sendToCustomer(
+    {
+      to: offer.customer.email,
+      subject: `Your bike is due. We're nearby on ${date.replace(/ \d{4}$/, "")}`,
+      lines: [
+        `Your ${BIKE_LABEL[offer.bike.type].toLowerCase()} bike is due its next visit, and the van is near you on ${date} at ${offer.time}.`,
+        `Say yes and it's booked:\n${SITE_URL}${path}`,
+        `We're holding the time until the end of ${formatDate(offer.until) ?? offer.until}. You can pick another day from the same page.`,
+        "You're getting this because you've had a visit from us. To stop service reminders, open the link and choose Stop all service reminders.",
+      ],
+      rows: [["Service", service], ["When", `${date}, arriving about ${offer.time}`], ["Total before parts", formatGBP(total)]],
+    },
+    `offer/${path.slice(-24)}`,
+  );
+}
+
+export function notifyOfferTaken(job: Job) {
+  return sendToOwner(
+    {
+      subject: `Booked from a service offer: ${job.postcode}, ${formatDate(job.date) ?? job.date} (${job.reference})`,
+      replyTo: job.customer.email,
+      lines: [`${job.customer.name} said yes to a service offer. It's confirmed and in the diary.`, `Open it: ${SITE_URL}/admin/jobs/${job.reference}`],
+      rows: [["When", `${formatDate(job.date) ?? job.date}, ${job.time}`], ["Phone", job.customer.phone]],
+    },
+    `offer-taken/${job.reference}`,
+  );
+}
+
+/** Sent to the bike's owner. Nothing the rider typed is repeated, because anyone with the tag can write to us. */
+export function notifyFault(to: string, fault: Fault) {
+  return sendToCustomer(
+    {
+      to,
+      subject: fault.rideable ? "A fault's been reported on one of your bikes" : "One of your bikes is off the road",
+      lines: [
+        fault.rideable ? "A rider scanned a bike's tag and reported a fault. They said it can still be ridden." : "A rider scanned a bike's tag and reported a fault. Please make sure nobody rides it.",
+        fault.jobRef ? "It's been added to that bike's next visit." : "Book it in, or close the report if you've sorted it.",
+        `See the report and any photo:\n${SITE_URL}/account/fleet`,
+      ],
+      rows: [["Bike", fault.label ? `${fault.label} (${fault.bike})` : fault.bike], ["Fault", FAULT_KINDS[fault.kind]]],
+    },
+    `fault/${fault.bikeId}/${fault.at}`,
+  );
+}
+
+/** A neighbour's visit was confirmed for the same day. */
+export function notifyCallOutOff(job: Job) {
+  return sendToCustomer(
+    {
+      to: job.customer.email,
+      subject: "Your call-out charge is off",
+      lines: ["Someone near you is having their bike done the same day, so we've taken the call-out off your visit.", `See your new total here:\n${SITE_URL}/visit/${job.reference}.${job.visitKey}`],
+      rows: [["Reference", job.reference], ["Your visit", formatDate(job.date) ?? job.date]],
+    },
+    `street/${job.reference}`,
+  );
 }
 
 /** Tells the owner a customer has done something on their visit page. */

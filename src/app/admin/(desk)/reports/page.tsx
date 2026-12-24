@@ -35,7 +35,7 @@ export default async function ReportsPage() {
   const unpaid = done.filter((j) => !j.paid);
   const byService = new Map<string, number>();
   for (const b of jobs.filter((j) => j.status !== "cancelled").flatMap((j) => j.bikes)) byService.set(b.serviceSlug, (byService.get(b.serviceSlug) ?? 0) + 1);
-  const sources = (["website", "chat", "phone"] as const).map((s) => ({ s, n: jobs.filter((j) => j.source === s).length }));
+  const sources = (["website", "chat", "phone", "fleet", "reminder"] as const).map((s) => ({ s, n: jobs.filter((j) => j.source === s).length }));
 
   return (
     <>
@@ -49,7 +49,7 @@ export default async function ReportsPage() {
         <Box title="Last six months">
           <Bars rows={months(6).map((m) => { const v = done.filter((j) => j.date.startsWith(m)).reduce((s, j) => s + jobTotal(j), 0); return { label: new Date(`${m}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long" }), value: v, show: formatGBP(v) }; })} />
         </Box>
-        <Box title="Where bookings come from"><Bars rows={sources.map(({ s, n }) => ({ label: { website: "Website form", chat: "Chat", phone: "Phone" }[s], value: n, show: String(n) }))} /></Box>
+        <Box title="Where bookings come from"><Bars rows={sources.map(({ s, n }) => ({ label: { website: "Website form", chat: "Chat", phone: "Phone", fleet: "Fleet dashboard", reminder: "Service offer" }[s], value: n, show: String(n) }))} /></Box>
         <Box title="Most booked">{byService.size ? <Bars rows={[...byService].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([slug, n]) => ({ label: getServiceBySlug(slug)?.name ?? slug, value: n, show: String(n) }))} /> : <Empty>No bookings yet.</Empty>}</Box>
       </div>
     </>

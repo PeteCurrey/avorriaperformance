@@ -4,25 +4,7 @@ import { Camera } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { addPhotoAction } from "@/app/admin/(desk)/actions";
 import { PHOTO_LABELS } from "@/lib/control/labels";
-
-const MAX_SIDE = 1400;
-const MAX_CHARS = 700_000;
-
-/** Shrinks it on the phone, so it sends on a weak signal. Redrawing also drops the location the camera saved. */
-async function shrink(file: File): Promise<string> {
-  const image = await createImageBitmap(file);
-  let side = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
-  for (let quality = 0.78; quality > 0.3; quality -= 0.12) {
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * side);
-    canvas.height = Math.round(image.height * side);
-    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const url = canvas.toDataURL("image/jpeg", quality);
-    if (url.length < MAX_CHARS) return url.split(",")[1];
-    side *= 0.85;
-  }
-  throw new Error();
-}
+import { shrink } from "@/lib/shrink";
 
 export function PhotoPicker({ reference }: { reference: string }) {
   const [label, setLabel] = useState<(typeof PHOTO_LABELS)[number]>("Before");

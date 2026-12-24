@@ -188,6 +188,9 @@ export interface BookingRequestInput {
     serviceSlug: string;
     extraIds: string[];
     registeredBikeId?: string;
+    /** A bike in the client's account. The server checks it's theirs. */
+    savedBikeId?: string;
+    label?: string;
   }>;
   additionalNotes?: string;
   preferredDate: string;
@@ -200,12 +203,18 @@ export interface BookingRequestInput {
   /** Express request to start inside the 14-day cancellation period (2013 Regulations, reg. 36). */
   requestedEarlyStart: boolean;
   acceptedAdditionalWorkPolicy: boolean;
+  /** Left out when we never asked, which means no reminders. */
+  noReminders?: boolean;
 }
 
 export interface BookingRecord {
   /** Second half of the customer's private visit link. */
   visitKey?: string;
-  source?: "website" | "chat" | "phone";
+  source?: "website" | "chat" | "phone" | "fleet" | "reminder";
+  /** Booked on a day the van was already nearby, so no call-out or travel. */
+  joined?: boolean;
+  /** A business customer's own order number. */
+  po?: string;
   reference: string;
   createdAt: string;
   status: "pending_dispatch_review" | "assigned" | "in_progress" | "completed" | "cancelled";

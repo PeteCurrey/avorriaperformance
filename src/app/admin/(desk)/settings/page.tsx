@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { bookingRulesAction, businessAction, chatSettingsAction } from "@/app/admin/(desk)/actions";
+import { bookingRulesAction, businessAction, chatSettingsAction, growthSettingsAction } from "@/app/admin/(desk)/actions";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Box, Labelled, Title } from "@/components/admin/ui";
 import { siteChecks } from "@/lib/control/checks";
@@ -14,7 +14,7 @@ const Tick = ({ name, on, children }: { name: string; on: boolean; children: Rea
 
 export default async function SettingsPage() {
   await requireStaff("site");
-  const [{ business, bookings, chat }, checks] = await Promise.all([getSettings(), siteChecks()]);
+  const [{ business, bookings, chat, growth }, checks] = await Promise.all([getSettings(), siteChecks()]);
   return (
     <>
       <Title>Settings</Title>
@@ -27,6 +27,15 @@ export default async function SettingsPage() {
             <Labelled id="maxVisitsPerDay" label="Most visits in a day" hint="0 for no limit. A full day can't be picked."><input id="maxVisitsPerDay" name="maxVisitsPerDay" type="number" min={0} max={50} defaultValue={bookings.maxVisitsPerDay} className="field" /></Labelled>
             <div className="sm:col-span-2"><Labelled id="closedDates" label="Days you're closed" hint="One per line, like 2027-04-02."><textarea id="closedDates" name="closedDates" rows={4} defaultValue={bookings.closedDates.join("\n")} className="field" /></Labelled></div>
             <div><SubmitButton>Save booking rules</SubmitButton></div>
+          </ActionForm>
+        </Box>
+
+        <Box title="Street Days and service offers">
+          <ActionForm action={growthSettingsAction} className="grid gap-4">
+            <div><Tick name="streetDays" on={growth.streetDays}>Take off call-out and travel when a neighbour books the same day</Tick></div>
+            <Labelled id="maxNeighbours" label="Most neighbours on one day"><input id="maxNeighbours" name="maxNeighbours" type="number" min={1} max={20} defaultValue={growth.maxNeighbours} className="field max-w-40" /></Labelled>
+            <div><Tick name="autoOffers" on={growth.autoOffers}>Send service offers by themselves each morning, up to 10 a day</Tick><p className="text-sm text-muted">Only to customers who agreed to reminders, and only for a day we're already nearby. Needs email and CRON_SECRET set up.</p></div>
+            <div><SubmitButton>Save</SubmitButton></div>
           </ActionForm>
         </Box>
 

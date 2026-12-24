@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string; postcode?: string; bike?: string }>;
+  searchParams: Promise<{ service?: string; postcode?: string; bike?: string; day?: string }>;
 }) {
-  const { service, postcode, bike } = await searchParams;
+  const { service, postcode, bike, day } = await searchParams;
   const client = await currentClient().catch(() => null);
   const account = client && {
     name: client.name,
@@ -29,7 +29,7 @@ export default async function BookPage({
     place: client.place,
     bikes: await Promise.all([jobsForEmail(client.email), passportsForEmail(client.email)])
       .then(([jobs, passports]) => garage(client, jobs, passports))
-      .then((bikes) => bikes.map(({ key, name, type, label }) => ({ key, name, type, label })))
+      .then((bikes) => bikes.map(({ key, name, type, label, savedId }) => ({ key, name, type, label, savedId })))
       .catch(() => []),
   };
 
@@ -45,6 +45,7 @@ export default async function BookPage({
         initialPostcode={postcode?.slice(0, 10)}
         account={account}
         bikeKey={bike}
+        initialDate={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : undefined}
       />
       </div>
       <section className="border-t border-line bg-raised">

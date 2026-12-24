@@ -227,10 +227,11 @@ export function calculateServerSideBookingPricing(
       registeredBikeId?: string;
     }>;
     useEntitlementId?: string;
+    waiveVisitCharges?: boolean;
   },
 ) {
   const lines = params.bikes.map((b) => ({ serviceSlug: b.serviceSlug, extraIds: b.extraIds }));
-  let baseQuote = calculateBookingQuote(params.postcode, lines);
+  let baseQuote = calculateBookingQuote(params.postcode, lines, { waiveVisitCharges: params.waiveVisitCharges });
 
   let memberDiscountPence = 0;
   let entitlementCreditPence = 0;

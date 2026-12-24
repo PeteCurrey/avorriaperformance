@@ -222,20 +222,31 @@ export interface GarageBike {
   savedId?: string;
   passportId?: string;
   passport?: PassportRecord;
+  /** They have more than one saved bike of this model, so a name alone doesn't say which. */
+  twin?: boolean;
 }
+
+const sameModel = (a: { name: string; type: string }, b: { name: string; type: string }) => a.type === b.type && a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+
+/** Whether a bike on a visit is this one. By id if it has one, or by name when that can only mean one bike. */
+export const isBike = (bike: Pick<GarageBike, "name" | "type" | "savedId" | "twin">, booked: { name: string; type: string; bikeId?: string }) =>
+  booked.bikeId ? booked.bikeId === bike.savedId : !bike.twin && sameModel(bike, booked);
 
 /** Bikes they've saved, bikes with a Passport, and bikes from past bookings, each listed once. */
 export function garage(client: Pick<ClientRecord, "bikes">, jobs: Job[], passports: Row<PassportRecord>[]): GarageBike[] {
-  const bikes = new Map<string, GarageBike>();
-  const key = (name: string, type: string) => `${type}:${name.trim().toLowerCase()}`;
-  for (const p of passports) bikes.set(key(p.data.bike, p.data.type), { key: key(p.data.bike, p.data.type), name: p.data.bike, type: p.data.type, label: "", passportId: p.id, passport: p.data });
-  for (const b of client.bikes) {
-    const k = key(b.name, b.type);
-    bikes.set(k, { key: k, name: b.name, type: b.type, ...bikes.get(k), label: b.label, savedId: b.id });
-  }
+  const booked = ({ data: p }: Row<PassportRecord>) => ({ name: p.bike, type: p.type, bikeId: p.bikeId });
+  const taken = new Set<string>();
+  const bikes: GarageBike[] = client.bikes.map((b) => {
+    const bike: GarageBike = { key: b.id, name: b.name, type: b.type, label: b.label, savedId: b.id, twin: client.bikes.some((x) => x.id !== b.id && sameModel(x, b)) || undefined };
+    // One with this bike's own id first, then an older one from before bikes had ids.
+    const passport = passports.find((p) => p.data.bikeId === b.id) ?? passports.find((p) => !p.data.bikeId && isBike(bike, booked(p)));
+    if (!passport) return bike;
+    taken.add(passport.id);
+    return { ...bike, passportId: passport.id, passport: passport.data };
+  });
+  for (const p of passports) if (!taken.has(p.id)) bikes.push({ key: p.id, name: p.data.bike, type: p.data.type, label: "", passportId: p.id, passport: p.data });
   for (const b of jobs.filter((j) => j.status !== "cancelled").flatMap((j) => j.bikes)) {
-    const k = key(b.name, b.type);
-    if (!bikes.has(k)) bikes.set(k, { key: k, name: b.name, type: b.type, label: "" });
+    if (!bikes.some((x) => sameModel(x, b))) bikes.push({ key: `${b.type}:${b.name.trim().toLowerCase()}`, name: b.name, type: b.type, label: "" });
   }
-  return [...bikes.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return bikes.sort((a, b) => a.name.localeCompare(b.name) || a.label.localeCompare(b.label, "en", { numeric: true }));
 }

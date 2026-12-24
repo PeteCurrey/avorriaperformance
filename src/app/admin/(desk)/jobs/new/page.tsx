@@ -35,6 +35,7 @@ export default async function NewJobPage() {
         <Box title="Read these to the customer">
           <dl className="space-y-3">{KEY_TERMS.map((t) => <div key={t.title}><dt>{t.title}</dt><dd className="text-muted">{t.body}</dd></div>)}</dl>
           <label className="mt-5 flex gap-3"><input type="checkbox" name="agreed" required className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" /><span>They agreed to these, and asked us to start inside the 14 days if the visit falls in them.</span></label>
+          <label className="mt-3 flex gap-3"><input type="checkbox" name="noReminders" className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" /><span>They don't want an email when the bike is next due. Ask them.</span></label>
         </Box>
         <div><SubmitButton>Save booking</SubmitButton></div>
       </ActionForm>

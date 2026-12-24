@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Box, Empty, JobRow, Status, Title } from "@/components/admin/ui";
 import { VisitSteps } from "@/components/dash/VisitSteps";
+import { bikeTitle } from "@/lib/control/jobs";
 import { getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { hours, requireEngineer, routeLink, visitsFor } from "@/lib/control/engineer";
@@ -20,9 +21,9 @@ export default async function EngineerToday({ searchParams }: { searchParams: Pr
   const late = jobs.filter((j) => j.date < day && j.status === "confirmed");
   const upcoming = jobs.filter((j) => j.date > day && j.status === "confirmed");
   const route = routeLink(left.filter((j) => j.status === "confirmed"));
-  const work = left.flatMap((j) => j.bikes.map((b) => {
+  const work = left.flatMap((j) => j.bikes.map((b, i) => {
     const s = getServiceBySlug(b.serviceSlug);
-    return { key: `${j.reference}-${b.name}`, bike: b.name, type: b.type, job: s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug, parts: j.parts.filter((p) => p.status === "approved").map((p) => p.name) };
+    return { key: `${j.reference}-${i}`, bike: bikeTitle(b), type: b.type, job: s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug, parts: j.parts.filter((p) => p.status === "approved").map((p) => p.name) };
   }));
 
   return (
@@ -46,7 +47,7 @@ export default async function EngineerToday({ searchParams }: { searchParams: Pr
               <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-muted">{next.status === "in_progress" ? "Working on now" : next.date < day ? "Still open" : "Next stop"}</p><Status status={next.status} /></div>
               <h2 className="font-display mt-3 text-3xl sm:text-4xl">{next.time ?? next.window}, {next.customer.name}</h2>
               <p className="mt-2 text-lg">{next.address}, {next.postcode}</p>
-              <p className="mt-1 text-muted">{next.bikes.map((b) => `${b.name}: ${getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug}`).join(". ")}. About {hours(next.minutes)}.</p>
+              <p className="mt-1 text-muted">{next.bikes.map((b) => `${bikeTitle(b)}: ${getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug}`).join(". ")}. About {hours(next.minutes)}.</p>
               {next.customerNotes && <p className="mt-4 whitespace-pre-line border-l-2 border-livery pl-3">{next.customerNotes}</p>}
               <div className="mt-6"><VisitSteps job={next} /></div>
               <Link href={`/engineer/jobs/${next.reference}`} className="mt-5 inline-block py-2 underline underline-offset-4 hover:text-accent">Open the job sheet</Link>

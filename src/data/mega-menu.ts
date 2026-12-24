@@ -72,6 +72,7 @@ export const MEGA_MENU: MegaMenuSection[] = [
     lead: { label: "Look inside the van", href: "/mobile-workshop" },
     links: [
       { label: "Areas we cover", href: "/areas", detail: "Sheffield to Nottingham and Derby" },
+      { label: "Street Days", href: "/street-days", detail: "Share a visit, skip the call-out" },
       { label: "Events", href: "/events", detail: "Clinics and trail days" },
       { label: "About", href: "/about", detail: "Who we are" },
       { label: "Contact", href: "/contact", detail: "Send us a message" },
@@ -85,6 +86,7 @@ export const MEGA_MENU: MegaMenuSection[] = [
     links: [
       { label: "Workplace days", href: "/workplace", detail: "Staff bikes serviced at work" },
       { label: "Fleets", href: "/fleet-maintenance", detail: "Hire, delivery and pool bikes" },
+      { label: "Fault tags", href: "/fleet-maintenance#tags", detail: "Riders scan a bike to report a fault" },
     ],
     image: { src: "/images/van-fleet.jpg", alt: "", focus: "26% 50%", caption: "One visit, as many bikes as you have." },
   },

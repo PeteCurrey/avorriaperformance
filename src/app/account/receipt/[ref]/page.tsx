@@ -6,7 +6,7 @@ import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { clientArea } from "@/lib/control/client-area";
-import { jobTotal } from "@/lib/control/jobs";
+import { bikeTitle, jobTotal } from "@/lib/control/jobs";
 import { getSettings } from "@/lib/control/settings";
 import { niceDate } from "@/lib/dates";
 
@@ -22,7 +22,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ ref: s
   const lines: Array<[string, number | null]> = [
     ...job.bikes.map((b): [string, null] => {
       const s = getServiceBySlug(b.serviceSlug);
-      return [`${b.name}: ${s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug}`, null];
+      return [`${bikeTitle(b)}: ${s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug}`, null];
     }),
     ["Labour", job.labourPence],
     ...(job.callOutPence ? [["Call-out", job.callOutPence] as [string, number]] : []),
@@ -35,7 +35,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ ref: s
       <article className="rounded-card max-w-3xl border border-line bg-raised p-6 sm:p-10 print:border-0 print:p-0">
         <div className="flex flex-wrap justify-between gap-6">
           <div><AvorriaWordmark className="h-5" /><p className="mt-4 whitespace-pre-line text-muted">{[business.legalName, business.address, business.companyNumber && `Company number ${business.companyNumber}`, business.email, business.phone].filter(Boolean).join("\n")}</p></div>
-          <div className="sm:text-right"><h1 className="font-display text-3xl">{job.paid ? "Receipt" : "To pay"}</h1><p className="mt-2 text-muted">{job.reference}<br />{niceDate(job.date, FULL)}</p></div>
+          <div className="sm:text-right"><h1 className="font-display text-3xl">{job.paid ? "Receipt" : "To pay"}</h1><p className="mt-2 text-muted">{job.reference}{job.po && <><br />Your order {job.po}</>}<br />{niceDate(job.date, FULL)}</p></div>
         </div>
         <p className="mt-8 whitespace-pre-line">{[client.company, job.customer.name, job.address, job.postcode].filter(Boolean).join("\n")}</p>
         <table className="mt-8 w-full text-left">

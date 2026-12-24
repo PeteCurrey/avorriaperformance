@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const WORK: Array<{ title: string; body: string; photo: PhotoId; href?: string }> = [
   { title: "Workplace days", photo: "vanOffice", body: "We spend a day in your car park and staff book a slot. Useful for travel plans and Cycle to Work schemes, because bikes only get ridden if they work.", href: "/workplace" },
-  { title: "Fleets", photo: "vanFleet", body: "Regular visits for hire, pool, delivery and cargo bikes, with a record for every bike.", href: "/fleet-maintenance" },
+  { title: "Fleets", photo: "vanFleet", body: "Regular visits for hire, pool, delivery and cargo bikes. Riders scan a tag to report a fault, and you see which bikes are off the road.", href: "/fleet-maintenance" },
   { title: "Bike shops", photo: "frame", body: "Boxed bikes built and checked when your workshop is full, at your shop or your store room." },
   { title: "Clubs and events", photo: "vanEvent", body: "Pre-ride checks, quick repairs and set-up help at a start line, a club night or a trail day." },
 ];
@@ -52,7 +52,7 @@ export default function BusinessPage() {
                 { title: "Tell us what you have", body: "How many bikes, what kind and where. A guess is fine." },
                 { title: "We send a price", body: "It says what's included, what parts are likely, and how long we'd be on site." },
                 { title: "We come and do it", body: "Parts are priced and approved by you before we fit them, so there are no surprises on the invoice." },
-                { title: "You get one summary", body: "Every bike listed, with its condition, what was done and what's due next." },
+                { title: "You get one summary", body: "Every bike listed, with its condition, what was done and what's due next. It's in your account whenever you need it." },
               ]}
             />
           </div>

@@ -200,6 +200,20 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="border-t border-line bg-raised">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:gap-16 lg:px-12 lg:py-24">
+          <div>
+            <h2 className="font-display text-3xl sm:text-4xl">Share the van with your street</h2>
+            <p className="mt-4 max-w-lg text-lg">When a neighbour has their bike done the same day, neither of you pays a call-out.</p>
+            <p className="mt-4 max-w-lg text-muted">Book your visit, and once it's confirmed you'll get a link to share. It shows the day and your part of the postcode, never your address.</p>
+            <Link href="/street-days" className="btn btn-outline mt-7">How Street Days work</Link>
+          </div>
+          <div className="rounded-card relative aspect-[3/2] overflow-hidden">
+            <Image src={PHOTOS.riders.src} alt={PHOTOS.riders.alt} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" />
+          </div>
+        </div>
+      </section>
+
       <section className="border-t border-line bg-panel">
         <div className="mx-auto grid max-w-[1360px] items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12 lg:py-24">
           <div>
@@ -209,8 +223,8 @@ export default async function HomePage() {
               what's due next.
             </p>
             <p className="mt-4 max-w-lg text-muted">
-              You replace parts when the reading says so, not on a guess. When you sell the bike,
-              the history can go with it.
+              When something's due, we can offer you a day we're already nearby at a set price. Say yes
+              and it's booked.
             </p>
             <Link href="/passport" className="btn btn-outline mt-7">See a full Passport</Link>
           </div>
@@ -247,7 +261,7 @@ export default async function HomePage() {
             <h2 className="font-display text-3xl sm:text-4xl">One van, a whole car park of bikes</h2>
             <p className="mt-4 max-w-lg text-lg text-muted">
               We run service days for employers, clubs and hire fleets. You give us a parking space
-              and a list of bikes. Each one gets its own record.
+              and a list of bikes. Each one gets its own record, and a tag riders can scan to report a fault.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/workplace" className="btn btn-primary">Plan a workplace day</Link>

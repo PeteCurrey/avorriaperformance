@@ -8,7 +8,7 @@ import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
  * Storage for everything behind /admin. Hosted sites use the control_records table in Supabase;
  * local demo builds use a file. If neither is there it throws, so nothing is ever silently lost.
  */
-export type Collection = "staff" | "jobs" | "settings" | "events" | "reviews" | "passports" | "chats" | "audit" | "clients" | "photos" | "stock" | "vanchecks";
+export type Collection = "staff" | "jobs" | "settings" | "events" | "reviews" | "passports" | "chats" | "audit" | "clients" | "photos" | "stock" | "vanchecks" | "tags" | "faults" | "offers" | "optouts";
 
 export interface Row<T> {
   id: string;

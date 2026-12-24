@@ -19,6 +19,7 @@ export const bookingBikeSchema = z.object({
     .refine((slug) => Boolean(getServiceBySlug(slug)), "Select a valid published service"),
   extraIds: z.array(z.string()).default([]),
   registeredBikeId: z.string().optional(),
+  savedBikeId: z.string().max(60).optional(),
 });
 
 export const bookingRequestSchema = z.object({
@@ -48,6 +49,9 @@ export const bookingRequestSchema = z.object({
     }),
   }),
   useEntitlementId: z.string().optional(),
+  noReminders: z.boolean().optional(),
+  /** Set when the customer was shown the no-call-out price, so we never charge more than they saw. */
+  nearbyPrice: z.boolean().optional(),
   source: z.enum(["website", "chat"]).optional(),
 });
 

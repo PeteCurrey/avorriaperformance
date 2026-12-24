@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
-import { answerPartAction, requestChangeAction, reviewAction } from "@/app/(site)/visit/actions";
+import { answerPartAction, approveAllAction, requestChangeAction, reviewAction } from "@/app/(site)/visit/actions";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { CANCEL_SHORT } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
-import { getJobByLink, jobTotal, partsPence, type JobStatus } from "@/lib/control/jobs";
+import { bikeTitle, getJobByLink, jobTotal, partsPence, type JobStatus } from "@/lib/control/jobs";
 import { currentClient } from "@/lib/control/clients";
+import { ShareDay } from "@/components/street/ShareDay";
+import { getSettings, today } from "@/lib/control/settings";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your visit", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -34,6 +37,8 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
   const answered = job.parts.filter((p) => p.status !== "asked");
   const reached = STEPS.findIndex(([s]) => s === job.status);
   const open = job.status === "new" || job.status === "confirmed";
+
+  const share = job.status === "confirmed" && job.streetCode && job.date > today() && (await getSettings()).growth.streetDays;
 
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-12 sm:px-8 lg:py-16">
@@ -74,6 +79,12 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
               </li>
             ))}
           </ul>
+          {asked.length > 1 && (
+            <ActionForm action={approveAllAction.bind(null, token)} className="mt-5">
+              {asked.map((p) => <input key={p.id} type="hidden" name="part" value={p.id} />)}
+              <SubmitButton kind="outline">Yes to all {asked.length}, {formatGBP(asked.reduce((n, p) => n + p.pence, 0))}</SubmitButton>
+            </ActionForm>
+          )}
         </section>
       )}
 
@@ -85,7 +96,7 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
               const s = getServiceBySlug(b.serviceSlug);
               return (
                 <li key={i} className="border-b border-line py-5">
-                  <h3 className="font-display text-xl">{b.name}</h3>
+                  <h3 className="font-display text-xl">{bikeTitle(b)}</h3>
                   <p className="text-muted">{s ? [s.name, ...chargeableExtras(s, b.extraIds).map((x) => x.name)].join(", ") : b.serviceSlug}</p>
                   {job.status === "done" && b.workDone && <p className="mt-3 whitespace-pre-line">{b.workDone}</p>}
                   {job.status === "done" && b.passportId && <Link href={`/passport/${b.passportId}`} className="btn btn-outline mt-4">Open its Passport</Link>}
@@ -131,6 +142,8 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
           <p className="mt-3 text-sm text-muted">{job.paid ? `Paid ${formatGBP(job.paid.pence)} by ${job.paid.method.toLowerCase()}.` : "Nothing has been paid yet."}</p>
         </section>
       </div>
+
+      {share && <div className="mt-12"><ShareDay url={`${SITE_URL}/street/${job.streetCode}`} day={niceDate(job.date)} hasCallOut={job.callOutPence > 0} /></div>}
 
       {open && (
         <section className="mt-12 border-t border-line pt-8">

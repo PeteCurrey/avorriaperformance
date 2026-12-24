@@ -1,7 +1,7 @@
 import { CALL_OUT_NOTE, formatGBP } from "@/data/services";
 
 /** Change this date whenever the booking terms change. Each booking stores the version it accepted. */
-export const TERMS_VERSION = "2026-12-23";
+export const TERMS_VERSION = "2026-12-24";
 
 /** Flat, and well under the smallest visit, so it stays an estimate of our loss and not a penalty. */
 export const LATE_FEE_PENCE = 2000;
@@ -19,7 +19,7 @@ export const KEY_TERMS: Array<{ title: string; body: string }> = [
 
 export const TERMS_SECTIONS: Array<{ id: string; title: string; body: string[] }> = [
   { id: "booking", title: "Booking", body: ["You send a request with a preferred day. The visit is booked, and we have a contract, once we confirm the day and time with you. Some areas have a travel charge or a smallest booking, shown before you send the request."] },
-  { id: "call-out", title: "Call-out charge", body: [`${CALL_OUT_NOTE} It's one charge per visit, however many bikes, and it's in the total you see before you send the request. Any travel charge for your area is separate.`] },
+  { id: "call-out", title: "Call-out charge", body: [`${CALL_OUT_NOTE} It's one charge per visit, however many bikes, and it's in the total you see before you send the request. Any travel charge for your area is separate.`, "On a Street Day there's no call-out or travel charge. That's a day when we already have a confirmed visit in your part of the postcode, there's still room, and it isn't your own visit. If a neighbour then joins your day and we confirm them, we take your call-out charge off too. Once we've taken a charge off, it stays off, even if someone else cancels."] },
   {
     id: "cancelling",
     title: "Changing or cancelling",

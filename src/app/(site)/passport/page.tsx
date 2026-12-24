@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const USES = [
   { title: "Spend less on parts", body: "A chain changed on time costs far less than the cassette it would have worn out." },
-  { title: "Skip the guesswork", body: "Each reading shows how much is left, so you know what's due and what can wait." },
+  { title: "Let it book itself in", body: "When something's due, we offer you a day we're already nearby, at a set price. One tap books it." },
   { title: "Prove its history", body: "When you sell the bike, the buyer can see how it's been looked after." },
 ];
 
@@ -29,6 +29,7 @@ const RECORDED = [
 const QUESTIONS = [
   { q: "What does it cost?", a: "Nothing. It comes with any visit, and you don't need a Care plan." },
   { q: "Who can see it?", a: "You and your technician. It's private unless you choose to share it." },
+  { q: "How do the reminders work?", a: "Your technician notes when the bike should be seen again. Nearer the time, we email you a day, a time and a price. You can say yes, pick another day or stop the emails. Nothing is booked unless you say so." },
   { q: "I'm selling the bike. Can the record go with it?", a: "Yes. Ask us, and we'll help you pass it to the new owner." },
   { q: "Can I add work done somewhere else?", a: "Bring the receipts to your visit. We'll note the work, marked as done by someone else, so the record stays honest." },
 ];

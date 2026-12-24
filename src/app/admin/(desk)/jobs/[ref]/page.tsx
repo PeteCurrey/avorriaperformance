@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
-import { BikeWork, CustomerBox, HistoryBox, NotesBox, PartsBox, PhotosBox, PriceBox, stamp } from "@/components/admin/JobSheet";
+import { BikeWork, CustomerBox, FaultsBox, HistoryBox, NotesBox, PartsBox, PhotosBox, PriceBox, stamp } from "@/components/admin/JobSheet";
 import { Box, Labelled, Status, Title } from "@/components/admin/ui";
 import { assignAction, confirmVisitAction, keepVisitAction, moveVisitAction } from "@/app/admin/(desk)/actions";
+import { faultsForJob } from "@/lib/control/fleet";
 import { listStock } from "@/lib/control/field";
-import { getJob, START } from "@/lib/control/jobs";
+import { getJob, SOURCE_LABEL, START } from "@/lib/control/jobs";
 import { can, isOff, permissionsOf, requireStaff, type StaffRecord } from "@/lib/control/staff";
 import { listRows } from "@/lib/control/store";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
@@ -23,7 +24,7 @@ export default async function JobPage({ params }: Props) {
   const job = await getJob(ref);
   const manage = can(staff, "jobs_all");
   if (!job || (!manage && job.assignedTo !== staff.id)) notFound();
-  const [staffRows, stock] = await Promise.all([listRows<StaffRecord>("staff"), listStock()]);
+  const [staffRows, stock, faults] = await Promise.all([listRows<StaffRecord>("staff"), listStock(), faultsForJob(ref)]);
   const team = staffRows.filter((t) => t.data.active && permissionsOf(t.data).includes("jobs_own"));
   const open = job.status !== "done" && job.status !== "cancelled";
   const who = (
@@ -37,7 +38,7 @@ export default async function JobPage({ params }: Props) {
     <>
       <p className="mb-2"><Link href="/admin/jobs" className="text-muted underline underline-offset-4">Visits</Link></p>
       <Title
-        sub={<>{niceDate(job.date)}, {job.time ? `arriving ${job.time}` : WINDOW_LABEL[job.window].toLowerCase()}. About {job.minutes} minutes. {{ website: "Booked on the website", chat: "Booked in the chat", phone: "Booked by phone" }[job.source]}.</>}
+        sub={<>{niceDate(job.date)}, {job.time ? `arriving ${job.time}` : WINDOW_LABEL[job.window].toLowerCase()}. About {job.minutes} minutes. {SOURCE_LABEL[job.source]}{job.joined ? ", on a day we were already nearby" : ""}.</>}
         action={<Status status={job.status} />}
       >
         {job.customer.name}, {job.postcode}
@@ -69,6 +70,7 @@ export default async function JobPage({ params }: Props) {
             </Box>
           )}
 
+          <FaultsBox job={job} faults={faults} />
           <BikeWork job={job} />
 
           <PhotosBox job={job} />

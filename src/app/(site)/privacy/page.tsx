@@ -31,6 +31,19 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
     p: "Each booking has a private link where you can see the visit, approve parts and ask to change it. Anyone with the link can open it, so keep it to yourself. A Passport page shows the bike, the work and the readings, never your name or address.",
   },
   {
+    h: "Service reminders",
+    p: "When your bike is due, we may email you a day, a time and a price for its next visit. We use your last visit to work that out, and we rely on our legitimate interest in looking after bikes we've already serviced. You can say no when you book, turn reminders off in your account, or stop them from any reminder. We then keep a scrambled form of your email address, so we remember not to send more. We remove offers after 180 days.",
+  },
+  {
+    h: "Street Days",
+    p: "If your visit is confirmed, people in the same part of the postcode can see that we're nearby that day and book it too. They see the day and the first part of the postcode, such as S10 3. They never see your name, address or booking.",
+  },
+  {
+    id: "tags",
+    h: "Fault tags on bikes",
+    p: "If you scan a tag to report a fault, we save what you tell us, your first name if you give it, and your photo. The person or business that looks after the bike can see it, and so can our team. Other people who scan the tag see only the type of fault and the date. Please keep faces and personal details out of it. It's kept with the bike's safety record until the owner closes their account.",
+  },
+  {
     h: "Your account",
     p: "If you open an account, we keep your name, contact details, address, saved bikes and any messages you send us. You confirm your email first, so only you can see visits booked with it. Signing in sets one cookie that keeps you signed in for up to 30 days. You can download your data or close your account at any time from the Details page.",
   },

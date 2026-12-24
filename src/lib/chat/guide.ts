@@ -235,7 +235,9 @@ export function guideReply(
   }
 
   if (!draft.date) {
-    return ask(`${lead.some((l) => l.includes("before any parts")) ? "" : `That comes to ${describePrice(draft)}. `}Which day suits you?`, nextDays(availability).map((d) => niceDate(d)));
+    const free = draft.freeDays ?? [];
+    const near = free.length ? `We're already near you on ${free.map((d) => niceDate(d)).join(" and ")}, so there's no call-out or travel charge ${free.length > 1 ? "on those days" : "that day"}. ` : "";
+    return ask(`${lead.some((l) => l.includes("before any parts")) ? "" : `That comes to ${describePrice(draft)}. `}${near}Which day suits you?`, [...new Set([...free, ...nextDays(availability)])].slice(0, 3).map((d) => niceDate(d)));
   }
   if (!draft.window) return ask(`${niceDate(draft.date)} works. Morning, midday or afternoon?`, ["Morning", "Midday", "Afternoon"]);
 

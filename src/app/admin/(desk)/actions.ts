@@ -7,8 +7,13 @@ import { z } from "zod";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { answerPart, addJob, editJob, getJob, jobTotal, JobError, moveJob, STATUS_LABEL, visitPath, writePassports, type Job, type JobStatus } from "@/lib/control/jobs";
 import { addMessage, makeClientLink, type ClientRecord } from "@/lib/control/clients";
+import { confirmJob } from "@/lib/control/bookings";
+import { closeOffer, makeOffer, offerPath, reminderDesk, type Offer } from "@/lib/control/offers";
+import { setReminders } from "@/lib/control/reminders";
+import { findNearbyDays } from "@/lib/control/street";
 import { clashes, countOffStock, listStock, VAN_ITEMS, vanCheckId, type StockItem, type VanCheck } from "@/lib/control/field";
-import { PHOTO_LABELS } from "@/lib/control/labels";
+import { answerFault, checkAnswered, faultsForJob, releaseFaults, settleFaults } from "@/lib/control/fleet";
+import { isJpeg, PHOTO_LABELS } from "@/lib/control/labels";
 import { ALL_PERMISSIONS, ROLES, type Permission, type StaffRole } from "@/lib/control/permissions";
 import { addDays, DEFAULT_SETTINGS, getSettings, today, type SiteSettings } from "@/lib/control/settings";
 import { can, changeStaffPassword, isOff, logActivity, MIN_PASSWORD, makeInvite, permissionsOf, requireStaff, type Staff, type StaffRecord } from "@/lib/control/staff";
@@ -16,7 +21,7 @@ import { ControlUnavailableError, deleteRow, getRow, insertRow, listRows, putRow
 import type { EventRecord, ReviewRecord } from "@/lib/control/content";
 import { IntakeUnavailableError, saveIntake, setIntakeStatus } from "@/lib/intake";
 import { niceDate } from "@/lib/dates";
-import { notifyBooking, notifyClientLink, notifyInvite, notifyTeamReply, notifyVisit } from "@/lib/notify";
+import { notifyBooking, notifyClientLink, notifyInvite, notifyOffer, notifyTeamReply, notifyVisit } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createBookingRecord } from "@/lib/store";
 import { bookingRequestSchema } from "@/lib/validation";
@@ -91,12 +96,37 @@ export async function confirmVisitAction(reference: string, _: Result, form: For
     if (!can(staff, "jobs_all")) throw new Stop("Only a manager can set the day.");
     const s = read(scheduleSchema, form);
     const clash = await checkPerson(job, s.assignedTo, s.date, s.time);
-    const window = s.time < "11:30" ? "morning" : s.time < "14:30" ? "midday" : "afternoon";
-    const saved = await editJob(reference, staff.name, `Confirmed for ${niceDate(s.date)} at ${s.time}`, (j) => ({ ...moveJob(j, "confirmed"), onWay: undefined, date: s.date, time: s.time, window, assignedTo: s.assignedTo || undefined }));
+    const saved = await confirmJob(reference, staff.name, `Confirmed for ${niceDate(s.date)} at ${s.time}`, { date: s.date, time: s.time, assignedTo: s.assignedTo || undefined });
     if (!saved) throw new Stop("That visit no longer exists.");
     const sent = await notifyVisit(saved, "confirmed", visitPath(saved));
     refreshJob(saved);
     return { ok: told(sent) + clash };
+  });
+}
+
+/** Offers a customer a day for a bike that's due. */
+export async function sendOfferAction(passportId: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    const s = read(scheduleSchema, form);
+    const due = (await reminderDesk()).due.find((d) => d.passportId === passportId);
+    if (!due) throw new Stop("That bike is no longer on the list. It may have been booked, or they've said no to reminders.");
+    if (s.assignedTo) await checkPerson(due.last, s.assignedTo, s.date);
+    const { token, offer } = await makeOffer(due, { date: s.date, time: s.time, assignedTo: s.assignedTo || undefined }, staff.name);
+    const emailed = await notifyOffer(offer, offerPath(token));
+    if (emailed) await updateRow<Offer>("offers", token, (o) => ({ ...o, emailed }));
+    await logActivity(staff.name, `Sent a service offer for ${niceDate(s.date)}`);
+    revalidateDesks();
+    return emailed ? { ok: "Sent." } : { ok: "Ready, but the email didn't go. Send them this link yourself.", link: `${SITE_URL}${offerPath(token)}` };
+  });
+}
+
+export async function withdrawOfferAction(token: string): Promise<Result> {
+  return run(async () => {
+    await requireStaff("jobs_all");
+    await closeOffer(token, "withdrawn");
+    revalidateDesks();
+    return { ok: "Withdrawn." };
   });
 }
 
@@ -119,13 +149,16 @@ export async function moveVisitAction(reference: string, _: Result, form: FormDa
     const { staff } = await jobFor(reference);
     const to = read(z.object({ to: z.enum(["new", "in_progress", "done", "cancelled"]) }), form).to as JobStatus;
     if ((to === "cancelled" || to === "new") && !can(staff, "jobs_all")) throw new Stop("Only a manager can do that.");
+    if (to === "done") checkAnswered(await faultsForJob(reference));
     let saved = await editJob(reference, staff.name, `Marked ${STATUS_LABEL[to].toLowerCase()}`, (j) => moveJob(j, to));
     if (!saved) throw new Stop("That visit no longer exists.");
     if (to === "done") {
       await countOffStock(saved);
+      await settleFaults(saved);
       const withPassports = await writePassports(saved);
       saved = (await updateRow<Job>("jobs", reference, (j) => ({ ...j, bikes: j.bikes.map((b, i) => ({ ...b, passportId: withPassports.bikes[i]?.passportId })) }))) ?? saved;
     }
+    if (to === "cancelled") await releaseFaults(reference);
     const sent = to === "done" || to === "cancelled" ? await notifyVisit(saved, to, visitPath(saved)) : null;
     refreshJob(saved);
     return { ok: sent === null ? "Saved." : told(sent) };
@@ -196,10 +229,7 @@ export async function addPhotoAction(reference: string, label: string, jpeg: str
   return run(async () => {
     const { staff } = await jobFor(reference);
     const known = PHOTO_LABELS.find((l) => l === label);
-    // Only a real JPEG, and small enough to store. The phone shrinks it first.
-    if (!known || typeof jpeg !== "string" || jpeg.length > 700_000 || !/^[A-Za-z0-9+/]+=*$/.test(jpeg) || !Buffer.from(jpeg.slice(0, 8), "base64").subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) {
-      throw new Stop("That file isn't a photo we can use.");
-    }
+    if (!known || !isJpeg(jpeg)) throw new Stop("That file isn't a photo we can use.");
     const id = crypto.randomUUID();
     await insertRow("photos", id, { job: reference, jpeg });
     try {
@@ -247,23 +277,41 @@ export async function partAnswerAction(reference: string, _: Result, form: FormD
 }
 
 const workSchema = z.object({
-  bike: z.coerce.number().int().min(0).max(5),
+  bike: z.coerce.number().int().min(0).max(59),
   chain: z.string().trim().max(40),
   frontPads: z.string().trim().max(40),
   rearPads: z.string().trim().max(40),
   tyres: z.string().trim().max(40),
   workDone: z.string().trim().max(1500),
   dueNext: z.string().trim().max(300),
+  dueDate: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Check the date.")]),
+  dueService: z.string().max(60),
 });
+
+/** An engineer's answer on a fault a rider reported. Kept until the visit is finished. */
+export async function answerFaultAction(reference: string, id: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const { staff, job } = await jobFor(reference);
+    if (job.status !== "in_progress") throw new Stop("Start work first.");
+    const { answer, note } = read(z.object({ answer: z.enum(["fixed", "not"]), note: z.string().trim().max(300) }), form);
+    if (answer === "not" && note.length < 3) throw new Stop("Say why it isn't fixed, so the customer knows what's next.");
+    await answerFault(reference, id, staff.name, answer === "fixed", note);
+    refreshJob(job);
+    return { ok: "Saved." };
+  });
+}
 
 export async function saveWorkAction(reference: string, _: Result, form: FormData): Promise<Result> {
   return run(async () => {
     const { staff } = await jobFor(reference);
-    const { bike, workDone, dueNext, ...readings } = read(workSchema, form);
+    const { bike, workDone, dueNext, dueDate, dueService, ...readings } = read(workSchema, form);
+    if (Boolean(dueDate) !== Boolean(dueService)) throw new Stop("For a reminder, pick both the date and the service.");
+    if (dueService && !getServiceBySlug(dueService)) throw new Stop("Pick a service from the list.");
+    if (dueDate && dueDate <= today()) throw new Stop("The reminder date has to be after today.");
     const saved = await editJob(reference, staff.name, `Updated the work on bike ${bike + 1}`, (j) => {
       const known = getServiceBySlug(j.bikes[bike]?.serviceSlug ?? "")?.includedChecks ?? [];
       const checksDone = form.getAll("check").map(String).filter((c) => known.includes(c));
-      return { ...j, bikes: j.bikes.map((b, i) => (i === bike ? { ...b, checksDone, readings, workDone, dueNext } : b)) };
+      return { ...j, bikes: j.bikes.map((b, i) => (i === bike ? { ...b, checksDone, readings, workDone, dueNext, dueDate: dueDate || undefined, dueService: dueService || undefined } : b)) };
     });
     if (saved) {
       if (saved.status === "done") await writePassports(saved);
@@ -300,6 +348,7 @@ export async function phoneBookingAction(_: Result, form: FormData): Promise<Res
   const result = await run(async () => {
     const staff = await requireStaff("jobs_all");
     if (form.get("agreed") !== "on") throw new Stop("Read the customer the terms and tick the box to say they agreed.");
+    const noReminders = form.get("noReminders") === "on";
     const parsed = bookingRequestSchema.safeParse({
       ...Object.fromEntries(form),
       bikes: [{ bicycleType: form.get("bicycleType"), makeAndModel: form.get("makeAndModel"), serviceSlug: form.get("serviceSlug"), extraIds: form.getAll("extra").map(String) }],
@@ -307,14 +356,18 @@ export async function phoneBookingAction(_: Result, form: FormData): Promise<Res
       requestedEarlyStart: true,
       acceptedAdditionalWorkPolicy: true,
       source: undefined,
+      noReminders,
+      nearbyPrice: undefined,
     });
     if (!parsed.success) throw new Stop(parsed.error.issues[0].message);
     const bike = parsed.data.bikes[0];
     const service = getServiceBySlug(bike.serviceSlug)!;
     if (!service.eligibleBicycleTypes.includes(bike.bicycleType)) throw new Stop(`${service.name} isn't available for that type of bike.`);
-    const record = await createBookingRecord(parsed.data, "phone");
+    const joined = (await findNearbyDays(parsed.data.postcode, parsed.data.customerEmail)).some((d) => d.date === parsed.data.preferredDate);
+    const record = await createBookingRecord(parsed.data, "phone", { joined });
     if (!record.estimatedSubtotalPence) throw new Stop("Pick at least one job from the extras.");
     await saveIntake("booking", record.reference, record);
+    if (noReminders) await setReminders(parsed.data.customerEmail, false).catch(() => {});
     if (!(await addJob(record, "phone"))) throw new Stop(`Saved as ${record.reference}, but it isn't on the board yet. Open Visits to try again.`);
     await notifyBooking(record, `${SITE_URL}${visitPath({ reference: record.reference, visitKey: record.visitKey! })}`);
     await logActivity(staff.name, `Added phone booking ${record.reference}`);
@@ -541,6 +594,13 @@ export async function bookingRulesAction(_: Result, form: FormData): Promise<Res
     const bad = closedDates.find((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)));
     if (bad) throw new Stop(`"${bad}" isn't a date. Write them like 2027-04-02.`);
     return saveSettings((s) => ({ ...s, bookings: { ...b, closedDates, paused: form.get("paused") === "on", sundays: form.get("sundays") === "on" } }), "Changed the booking rules");
+  });
+}
+
+export async function growthSettingsAction(_: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const { maxNeighbours } = read(z.object({ maxNeighbours: z.coerce.number().int().min(1).max(20) }), form);
+    return saveSettings((s) => ({ ...s, growth: { maxNeighbours, streetDays: form.get("streetDays") === "on", autoOffers: form.get("autoOffers") === "on" } }), "Changed Street Days and service offers");
   });
 }
 

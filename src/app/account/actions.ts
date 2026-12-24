@@ -6,11 +6,23 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { BIKE_LABEL } from "@/lib/chat/types";
 import { addMessage, changeClientPassword, checkClientPassword, endClientSession, MIN_CLIENT_PASSWORD, requireClient, type Client, type ClientRecord } from "@/lib/control/clients";
+import { placeBooking } from "@/lib/control/bookings";
+import { bookFaults, closeFault, forgetFleet, makeTags, replaceTag, retireBike, withBike } from "@/lib/control/fleet";
+import { editJob, getJob, JobError, jobsForEmail, visitPath } from "@/lib/control/jobs";
+import { setReminders } from "@/lib/control/reminders";
+import { getAvailability } from "@/lib/control/settings";
+import { findNearbyDays } from "@/lib/control/street";
+import { FLEET_SERVICES, MAX_VISIT_MINUTES } from "@/lib/fleet-limits";
+import { formatGBP, getServiceBySlug } from "@/data/services";
+import { dayProblem, niceDate } from "@/lib/dates";
+import { IntakeUnavailableError } from "@/lib/intake";
+import { SITE_URL } from "@/lib/site";
+import { createBookingRecord } from "@/lib/store";
 import { ControlUnavailableError, deleteRow, updateRow } from "@/lib/control/store";
-import { notifyClientMessage } from "@/lib/notify";
+import { notifyBooking, notifyClientMessage, notifyVisitReply } from "@/lib/notify";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ukPostcodeRegex } from "@/lib/validation";
-import { normalisePostcode } from "@/lib/booking-calculator";
+import { calculateBookingQuote, normalisePostcode } from "@/lib/booking-calculator";
 import type { BicycleType } from "@/types/domain";
 
 export interface Result {
@@ -29,8 +41,8 @@ async function forClient(work: (client: Client) => Promise<string>): Promise<Res
     revalidatePath("/account", "layout");
     return { ok };
   } catch (error) {
-    if (error instanceof Stop) return { error: error.message };
-    if (error instanceof ControlUnavailableError) return { error: "That didn't save. Try again in a moment." };
+    if (error instanceof Stop || error instanceof JobError) return { error: error.message };
+    if (error instanceof ControlUnavailableError || error instanceof IntakeUnavailableError) return { error: "That didn't save. Try again in a moment." };
     throw error;
   }
 }
@@ -71,6 +83,7 @@ export async function addBikesAction(_: Result, form: FormData): Promise<Result>
 export async function editBikeAction(id: string, _: Result, form: FormData): Promise<Result> {
   return forClient(async (client) => {
     if (form.get("do") === "remove") {
+      await retireBike(client, id);
       await change(client, (c) => ({ ...c, bikes: c.bikes.filter((b) => b.id !== id) }));
       return "Removed.";
     }
@@ -78,6 +91,99 @@ export async function editBikeAction(id: string, _: Result, form: FormData): Pro
     await change(client, (c) => ({ ...c, bikes: c.bikes.map((x) => (x.id === id ? { ...x, ...b } : x)) }));
     return "Saved.";
   });
+}
+
+export async function makeTagsAction(): Promise<Result> {
+  return forClient(async (client) => {
+    const made = await makeTags(client);
+    return made === 1 ? "Tag made. Print it below." : `${made} tags made. Print them below.`;
+  });
+}
+
+export async function replaceTagAction(bikeId: string): Promise<Result> {
+  return forClient(async (client) => {
+    await replaceTag(client, bikeId);
+    return "Done. Print the new one.";
+  });
+}
+
+export async function closeFaultAction(id: string, _: Result, form: FormData): Promise<Result> {
+  return forClient(async (client) => {
+    const { how } = read(z.object({ how: z.string().trim().min(3, "Say what was done.").max(200) }), form);
+    if (!(await closeFault(client.id, id, client.name, how))) throw new Stop("That report has gone.");
+    return "Closed.";
+  });
+}
+
+/** Puts one more bike on a visit they've already booked, for an Essential Check. */
+export async function addToVisitAction(bikeId: string, reference: string): Promise<Result> {
+  return forClient(async (client) => {
+    const bike = client.bikes.find((b) => b.id === bikeId);
+    if (!bike || (await getJob(reference))?.customer.email !== client.email) throw new Stop("We can't find that bike or visit.");
+    const what = `Added ${bike.label || bike.name} to the visit`;
+    const saved = await editJob(reference, "Customer", what, (j) => withBike(j, bike, "essential-check"));
+    if (!saved) throw new Stop("That visit no longer exists.");
+    await bookFaults(client.id, [bikeId], reference);
+    await notifyVisitReply(saved, what);
+    revalidatePath("/admin", "layout");
+    return `Added to your visit on ${niceDate(saved.date)}.`;
+  });
+}
+
+const fleetBookingSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day."),
+  window: z.enum(["morning", "midday", "afternoon"]),
+  address: z.string().trim().min(4, "Enter the address.").max(200),
+  postcode: z.string().trim().regex(ukPostcodeRegex, "Enter a full postcode, like S10 3AB."),
+  place: z.enum(["home", "workplace", "other"]),
+  phone: z.string().trim().min(7, "Check the phone number.").max(30),
+  po: z.string().trim().max(40),
+  notes: z.string().trim().max(800),
+  shown: z.coerce.number().int(),
+});
+
+/** One visit for as many of their saved bikes as fit in a day. */
+export async function bookFleetAction(_: Result, form: FormData): Promise<Result> {
+  let path = "";
+  const result = await forClient(async (client) => {
+    if (form.get("agree") !== "on") throw new Stop("Tick the box to agree to the booking terms.");
+    const b = read(fleetBookingSchema, form);
+    const bikes = client.bikes.flatMap((bike) => {
+      const serviceSlug = form.get(`bike-${bike.id}`);
+      if (typeof serviceSlug !== "string") return [];
+      if (!FLEET_SERVICES.includes(serviceSlug) || !getServiceBySlug(serviceSlug)?.eligibleBicycleTypes.includes(bike.type)) throw new Stop(`Pick a service that suits ${bike.label || bike.name}.`);
+      return [{ bicycleType: bike.type, makeAndModel: bike.name, serviceSlug, extraIds: [], savedBikeId: bike.id, label: bike.label }];
+    });
+    if (!bikes.length) throw new Stop("Pick at least one bike.");
+    const availability = await getAvailability();
+    if (availability.paused) throw new Stop(availability.pausedMessage);
+    const problem = dayProblem(b.date, availability);
+    if (problem) throw new Stop(problem);
+    if (!checkRateLimit(`fleet-booking:${client.id}`, 5, 10 * 60_000).allowed) throw new Stop("That's a lot of bookings at once. Wait ten minutes, or send us a message.");
+    const joined = (await findNearbyDays(b.postcode, client.email)).some((d) => d.date === b.date);
+    const quote = calculateBookingQuote(b.postcode, bikes, { waiveVisitCharges: joined });
+    if (!quote.meetsMinimumBooking) throw new Stop(`The smallest booking we take in ${quote.areaName} is ${formatGBP(quote.minimumShortfallPence)} more than this. Add a bike or pick a bigger service.`);
+    const noReminders = form.get("noReminders") === "on";
+    const record = await createBookingRecord(
+      {
+        postcode: b.postcode, serviceLocation: b.place, addressLine: b.address, bikes, additionalNotes: b.notes || undefined, preferredDate: b.date, preferredWindow: b.window,
+        customerName: client.name, customerEmail: client.email, customerPhone: b.phone, acceptedTerms: true, requestedEarlyStart: true, acceptedAdditionalWorkPolicy: true, noReminders,
+      },
+      "fleet",
+      { joined, po: b.po || undefined },
+    );
+    if (record.estimatedDurationMinutes > MAX_VISIT_MINUTES) throw new Stop("That's more than we can do in one day. Take some off and book them as a second visit.");
+    if (record.estimatedTotalPence > b.shown) throw new Stop("The price has changed since you opened this page, so nothing was booked. Refresh to see the new total.");
+    const job = await placeBooking(record);
+    await bookFaults(client.id, bikes.map((x) => x.savedBikeId), record.reference);
+    if (noReminders) await setReminders(client.email, false).catch(() => {});
+    path = visitPath(job);
+    await notifyBooking(record, `${SITE_URL}${path}`);
+    revalidatePath("/admin", "layout");
+    return "Sent.";
+  });
+  if (path) redirect(path);
+  return result;
 }
 
 export async function sendMessageAction(_: Result, form: FormData): Promise<Result> {
@@ -113,6 +219,15 @@ export async function saveDetailsAction(_: Result, form: FormData): Promise<Resu
   });
 }
 
+export async function remindersAction(_: Result, form: FormData): Promise<Result> {
+  return forClient(async (client) => {
+    const on = form.get("on") === "yes";
+    await setReminders(client.email, on);
+    if (on) for (const j of await jobsForEmail(client.email)) if (j.reminders !== true) await editJob(j.reference, "Customer", "Said yes to service reminders", (x) => ({ ...x, reminders: true }));
+    return on ? "On." : "Off. We won't send any more.";
+  });
+}
+
 export async function clientPasswordChangeAction(_: Result, form: FormData): Promise<Result> {
   return forClient(async (client) => {
     const p = read(z.object({ current: z.string().max(200), next: z.string().min(MIN_CLIENT_PASSWORD, `Use at least ${MIN_CLIENT_PASSWORD} characters.`).max(200) }), form);
@@ -128,6 +243,7 @@ export async function closeAccountAction(_: Result, form: FormData): Promise<Res
   const result = await forClient(async (client) => {
     if (!checkRateLimit(`client-password:${client.id}`, 6, 15 * 60_000).allowed) throw new Stop("Too many tries. Wait 15 minutes.");
     if (!checkClientPassword(client, String(form.get("password") ?? ""))) throw new Stop("That password isn't right.");
+    await forgetFleet(client.id);
     await deleteRow("clients", client.id);
     return "Closed.";
   });

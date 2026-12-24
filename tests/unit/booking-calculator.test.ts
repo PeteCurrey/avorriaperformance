@@ -39,6 +39,8 @@ describe("booking-calculator", () => {
     ]);
     expect(lowQuote.zone).toBe("zone-c");
     expect(lowQuote.meetsMinimumBooking).toBe(false);
+    // The van is already there on a Street Day, so a small job is welcome.
+    expect(calculateBookingQuote("DN1 1AA", [{ serviceSlug: "essential-check", extraIds: [] }], { waiveVisitCharges: true }).meetsMinimumBooking).toBe(true);
     expect(lowQuote.minimumShortfallPence).toBe(3900);
 
     const validQuote = calculateBookingQuote("NG1 5FS", [

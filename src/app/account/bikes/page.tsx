@@ -65,7 +65,7 @@ export default async function BikesPage({ searchParams }: { searchParams: Promis
             <Labelled id="new-label" label="Tag or colour (optional)"><input id="new-label" name="label" maxLength={60} className="field" /></Labelled>
             <div><SubmitButton>Add</SubmitButton></div>
           </ActionForm>
-          {bikes.length > 6 && <p className="mt-5 border-t border-line pt-4 text-muted">Got more than six to service? <Link href="/account/messages" className="text-ink underline underline-offset-4">Message us</Link> and we'll plan a fleet day.</p>}
+          {bikes.some((b) => b.savedId) && <p className="mt-5 border-t border-line pt-4 text-muted">Looking after bikes other people ride? <Link href="/account/fleet" className="text-ink underline underline-offset-4">Put a QR tag on each one</Link>, so riders can report faults to you, and book as many as you like in one visit.</p>}
         </Box>
       </div>
     </>

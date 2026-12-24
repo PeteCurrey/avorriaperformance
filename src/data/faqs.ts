@@ -22,6 +22,7 @@ export const FAQ_GROUPS: Array<{ title: string; photo: PhotoId; items: Array<{ q
     photo: "tools",
     items: [
       { q: "Is there a call-out charge?", a: `${CALL_OUT_NOTE} It's one charge per visit, so booking two bikes together often avoids it. Some areas also have a travel charge. Your quote shows both before you book.` },
+      { q: "Can I avoid the call-out charge?", a: "Yes. Share the day with a neighbour. When someone in your part of the postcode books the same day, neither of you pays a call-out. Once your visit is confirmed, your visit page has a link to share. It never shows your name or address." },
       { q: "Are parts included?", a: "No. The price covers labour, plus grease, oil and cleaning. If something needs replacing, we show you the reading and the price, and only fit it if you agree." },
       { q: "Can I supply my own parts?", a: "Yes, and the labour price is the same. Tell us what you have when you book, so we can check it fits." },
       { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },
@@ -45,6 +46,8 @@ export const FAQ_GROUPS: Array<{ title: string; photo: PhotoId; items: Array<{ q
     items: [
       { q: "Why do you ask for a preferred day instead of showing free slots?", a: "We group visits by area so we spend the day fixing bikes, not driving. We'll confirm your day and time by email or phone." },
       { q: "I don't know what's wrong. What do I book?", a: "Ask the desk, or book an Essential Check. We'll find the fault and price the fix before doing it." },
+      { q: "Will you remind me when the bike is due?", a: "If you'd like. When something's due, we email you a day we're already nearby and a set price, and you can book it in one tap. You can say no when you book, or stop the emails at any time." },
+      { q: "Do you look after fleets?", a: "Yes. Put a free QR tag on each bike and riders can report a fault with no app or login. You see which bikes are off the road, and book them all in one visit with one invoice." },
       { q: "Can you do several bikes in one visit?", a: "Yes. Add each bike when you book. It's one call-out at most, and it often clears the call-out charge altogether." },
     ],
   },

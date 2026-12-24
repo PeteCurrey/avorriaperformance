@@ -3,10 +3,10 @@ import { answerPartAction } from "@/app/(site)/visit/actions";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Status } from "@/components/admin/ui";
 import { formatGBP, getServiceBySlug } from "@/data/services";
-import { jobTotal, visitPath, type Job, type JobPart } from "@/lib/control/jobs";
+import { bikeTitle, jobTotal, visitPath, type Job, type JobPart } from "@/lib/control/jobs";
 import { niceDate } from "@/lib/dates";
 
-export const servicesOf = (job: Job) => job.bikes.map((b) => `${b.name}: ${getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug}`).join(", ");
+export const servicesOf = (job: Job) => job.bikes.length > 3 ? `${job.bikes.length} bikes` : job.bikes.map((b) => `${bikeTitle(b)}: ${getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug}`).join(", ");
 
 export function VisitRow({ job }: { job: Job }) {
   return (

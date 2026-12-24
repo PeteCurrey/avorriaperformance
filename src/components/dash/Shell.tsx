@@ -17,9 +17,9 @@ export function Shell({ name, person, detail, links, also, signOut, children }: 
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[232px_1fr]">
+    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[232px_1fr] print:block">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-invert focus:px-4 focus:py-2 focus:text-page">Skip to content</a>
-      <aside className="theme-dark bg-panel px-5 py-5 lg:min-h-screen">
+      <aside className="theme-dark print:hidden bg-panel px-5 py-5 lg:min-h-screen">
         <div className="lg:sticky lg:top-6">
           <div className="mb-5 flex items-center justify-between gap-4 lg:mb-8 lg:block">
             <Link href={links[0].href} aria-label={`${name} home`}><AvorriaWordmark className="h-[18px]" /></Link>
@@ -32,7 +32,7 @@ export function Shell({ name, person, detail, links, also, signOut, children }: 
           </div>
         </div>
       </aside>
-      <main id="main" className="min-w-0 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">{children}</main>
+      <main id="main" className="min-w-0 px-5 py-8 sm:px-8 lg:px-10 lg:py-10 print:p-0">{children}</main>
     </div>
   );
 }
