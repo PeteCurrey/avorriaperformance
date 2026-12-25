@@ -4,11 +4,14 @@ import { formatGBP, getServiceBySlug } from "@/data/services";
 import { TERMS_SECTIONS } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { WINDOW_LABEL } from "@/lib/dates";
+import { amountDue, howPaid, unattended } from "@/lib/control/jobs";
+import type { Gift } from "@/lib/control/gifts";
+import { isStripeConfigured } from "@/lib/stripe";
 import { SITE_URL } from "@/lib/site";
 import { BIKE_LABEL } from "@/lib/chat/types";
 import type { Offer } from "@/lib/control/offers";
 import type { Fault } from "@/lib/control/fleet";
-import { FAULT_KINDS } from "@/lib/control/labels";
+import { FAULT_KINDS, HANDOVER_LABEL } from "@/lib/control/labels";
 import type { Job } from "@/lib/control/jobs";
 import { isDemoMode } from "@/lib/runtime-mode";
 import type { BookingRecord, CommercialEnquiryInput } from "@/types/domain";
@@ -162,11 +165,11 @@ const CANCELLING_TERMS = TERMS_SECTIONS.filter((t) => t.id === "cancelling" || t
  * free text someone typed. Otherwise the forms could be used to send strangers a message from us.
  */
 
-export function notifyBooking(record: BookingRecord, visitUrl?: string) {
+export function notifyBooking(record: BookingRecord, visitUrl?: string, confirmed = false) {
   const b = record.payload;
   const parsedDate = formatDate(b.preferredDate);
   const date = parsedDate ?? b.preferredDate;
-  const time = WINDOW_LABEL[b.preferredWindow] ?? b.preferredWindow;
+  const time = b.preferredTime ? `Arriving about ${b.preferredTime}` : (WINDOW_LABEL[b.preferredWindow] ?? b.preferredWindow);
   const service = (slug: string) => getServiceBySlug(slug)?.name ?? slug;
   const extras = (slug: string, ids: string[]) => {
     const item = getServiceBySlug(slug);
@@ -184,10 +187,10 @@ export function notifyBooking(record: BookingRecord, visitUrl?: string) {
   return deliver(
     record.reference,
     {
-      subject: `New booking request: ${b.postcode}, ${date} (${record.reference})`,
+      subject: `New booking${confirmed ? "" : " request"}: ${b.postcode}, ${date} (${record.reference})`,
       replyTo: b.customerEmail,
       lines: [
-        "New booking request. Confirm the day and time with the customer: replying to this email goes to them.",
+        confirmed ? "New booking, confirmed automatically and in the diary. Replying to this email goes to the customer." : "New booking request. Confirm the day and time with the customer: replying to this email goes to them.",
         `Open it: ${SITE_URL}/admin/jobs/${record.reference}`,
       ],
       rows: [
@@ -197,6 +200,7 @@ export function notifyBooking(record: BookingRecord, visitUrl?: string) {
         ["Phone", b.customerPhone],
         ["Email", b.customerEmail],
         ["Where", `${b.addressLine}\n${b.postcode} (${record.areaName}, ${b.serviceLocation})`],
+        ...(b.handover && b.handover !== "meet" ? [["Nobody there", `${HANDOVER_LABEL[b.handover]}\n${b.handoverNote ?? ""}`] as [string, string]] : []),
         ...b.bikes.map(
           (bike, i): [string, string] => [
             b.bikes.length > 1 ? `Bike ${i + 1}` : "Bike",
@@ -211,9 +215,9 @@ export function notifyBooking(record: BookingRecord, visitUrl?: string) {
     },
     {
       to: b.customerEmail,
-      subject: `We've got your booking request (${record.reference})`,
+      subject: confirmed ? `Your booking and terms (${record.reference})` : `We've got your booking request (${record.reference})`,
       lines: [
-        "Thanks, we've got your request. Your visit isn't booked until we confirm the day and time by email or phone.",
+        confirmed ? "Thanks, your visit is booked. We've sent the details in a separate email." : "Thanks, we've got your request. Your visit isn't booked until we confirm the day and time by email or phone.",
         "Nothing has been charged. Parts are extra, and we don't fit any without your yes.",
         ...CANCELLING_TERMS,
         "You agreed to our booking terms and asked us to start work inside the 14 days if your visit falls in them. The full terms are on the Booking terms page of our website.",
@@ -299,11 +303,15 @@ export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts"
   const when = job.time ? `${date}, arriving about ${job.time}` : `${date}\n${WINDOW_LABEL[job.window] ?? job.window}`;
   const asked = job.parts.filter((p) => p.status === "asked");
   const url = `${SITE_URL}${link}`;
+  const due = amountDue(job);
+  const pay = isStripeConfigured() || isDemoMode();
   const copy = {
     confirmed: {
       subject: `Your visit is booked for ${date}`,
       lines: [
-        "Your visit is confirmed. Please leave us a parking space, and be there at the start and end.",
+        unattended(job)
+          ? "Your visit is confirmed, and you don't need to be there. Please leave us a parking space, leave the bike where you told us, and keep your phone on in case we need a yes on a part. We'll photograph the bike when we arrive and when we put it back."
+          : "Your visit is confirmed. Please leave us a parking space, and be there at the start and end.",
         `See the details, or ask to change or cancel, here:\n${url}`,
         // Booked in one tap from an offer, so this is the email that has to carry the terms.
         ...(job.source === "reminder" ? CANCELLING_TERMS : []),
@@ -312,8 +320,11 @@ export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts"
     },
     cancelled: {
       subject: `Your visit is cancelled (${job.reference})`,
-      lines: ["Your visit has been cancelled. If that isn't what you expected, reply to this email."],
-      rows: [["Reference", job.reference], ["Was booked for", date]],
+      lines: [
+        "Your visit has been cancelled. If that isn't what you expected, reply to this email.",
+        ...(due > 0 ? [`It was cancelled with less than 24 hours' notice, so there's a late fee.${pay ? ` You can pay it here:\n${url}` : ""}`] : []),
+      ],
+      rows: [["Reference", job.reference], ["Was booked for", date], ...(due > 0 ? [["Late fee", formatGBP(due)] as [string, string]] : [])],
     },
     onway: {
       subject: "We're on our way",
@@ -327,11 +338,57 @@ export function notifyVisit(job: Job, event: "confirmed" | "cancelled" | "parts"
     },
     done: {
       subject: `Your bike is done (${job.reference})`,
-      lines: ["The work is finished, and what we did and measured is in your bike's Passport.", `See it here:\n${url}`],
-      rows: [["Reference", job.reference]],
+      lines: [
+        "The work is finished, and what we did and measured is in your bike's Passport.",
+        ...(unattended(job) ? ["The bike is back where we found it. There's a photo on your visit page."] : []),
+        due > 0 && pay ? `See it all and pay by card or gift card here:\n${url}` : `See it here:\n${url}`,
+      ],
+      rows: [["Reference", job.reference], ...(due > 0 ? [["To pay", formatGBP(due)] as [string, string]] : [])],
     },
   }[event] as { subject: string; lines: string[]; rows: Array<[string, string]> };
   return sendToCustomer({ to: job.customer.email, ...copy }, `visit/${job.reference}/${event}/${job.history.length}`);
+}
+
+export function notifyPaid(job: Job, pence: number) {
+  const rows: Array<[string, string]> = [["Reference", job.reference], ["Paid", formatGBP(pence)]];
+  return Promise.all([
+    sendToCustomer({ to: job.customer.email, subject: `Thanks, you've paid (${job.reference})`, lines: ["We've got your payment, thank you.", `Your visit page has the full breakdown:\n${SITE_URL}/visit/${job.reference}.${job.visitKey}`], rows }, `paid/${job.reference}`),
+    sendToOwner({ subject: `Paid: ${formatGBP(pence)}, ${job.postcode} (${job.reference})`, lines: [`${job.customer.name} has paid ${howPaid(job)}.`, `Open it: ${SITE_URL}/admin/jobs/${job.reference}`], rows }, `paid-owner/${job.reference}`),
+  ]);
+}
+
+/** Money that doesn't match what was owed. A person needs to look. */
+export function notifyPaymentProblem(job: Job, pence: number) {
+  return sendToOwner(
+    {
+      subject: `Check a payment on ${job.reference}`,
+      replyTo: job.customer.email,
+      lines: ["A card payment came in that doesn't match what was owed on this visit. It may need a refund, which you make in Stripe.", `Open it: ${SITE_URL}/admin/jobs/${job.reference}`],
+      rows: [["Came in", formatGBP(pence)], ["Recorded", howPaid(job)]],
+    },
+    `payment-check/${job.reference}/${job.history.length}`,
+  );
+}
+
+/** Goes to whoever bought it, to pass on themselves. We never email the person it's for. */
+export function notifyGift(gift: Gift, path: string) {
+  return Promise.all([
+    sendToCustomer(
+      {
+        to: gift.buyer.email,
+        subject: `Your ${formatGBP(gift.pence)} Avorria gift card`,
+        lines: [
+          "Your gift card is ready. Open it to print it, or send them the link yourself.",
+          `${SITE_URL}${path}`,
+          "Anyone with the link or the code can use it, so keep them safe.",
+          `If you change your mind within 14 days and none of it has been used, reply to this email and we'll refund you.`,
+        ],
+        rows: [["Worth", formatGBP(gift.pence)], ["Code", gift.code ?? ""], ["Use it by", formatDate(gift.until ?? "") ?? ""]],
+      },
+      `gift/${path.slice(-24)}`,
+    ),
+    sendToOwner({ subject: `Gift card sold: ${formatGBP(gift.pence)}`, replyTo: gift.buyer.email, lines: ["Someone bought a gift card.", `See them all: ${SITE_URL}/admin/gifts`], rows: [["Bought by", gift.buyer.name], ["Email", gift.buyer.email]] }, `gift-owner/${path.slice(-24)}`),
+  ]);
 }
 
 /** A day, a time and a price for a bike that's due. Only sent to customers who didn't say no when they booked. */

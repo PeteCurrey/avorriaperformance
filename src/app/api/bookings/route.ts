@@ -5,16 +5,18 @@ import { getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { clientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { notifyBooking } from "@/lib/notify";
+import { notifyBooking, notifyVisit } from "@/lib/notify";
 import { IntakeUnavailableError, saveIntake } from "@/lib/intake";
 import { addJob, visitPath } from "@/lib/control/jobs";
 import { currentClient } from "@/lib/control/clients";
 import { listShelf } from "@/lib/control/field";
 import { bookFaults } from "@/lib/control/fleet";
 import { setReminders } from "@/lib/control/reminders";
-import { getAvailability } from "@/lib/control/settings";
+import { getAvailability, getSettings } from "@/lib/control/settings";
 import { findNearbyDays } from "@/lib/control/street";
-import { dayProblem } from "@/lib/dates";
+import { confirmJob } from "@/lib/control/bookings";
+import { claimTime, dropHold } from "@/lib/control/slots";
+import { dayProblem, windowOf } from "@/lib/dates";
 import { SITE_URL } from "@/lib/site";
 import { getCurrentSession } from "@/lib/auth";
 import { appendAuditLog, readEcosystemDb, writeEcosystemDb } from "@/lib/ecosystem-store";
@@ -78,6 +80,7 @@ export async function POST(request: NextRequest) {
     const input = {
       ...booking,
       ...(shelf.length ? { shelf } : {}),
+      ...(booking.preferredTime ? { preferredWindow: windowOf(booking.preferredTime) } : {}),
       bikes: booking.bikes.map(({ savedBikeId, ...b }) => {
         const saved = client?.email === booking.customerEmail.toLowerCase() ? client.bikes.find((x) => x.id === savedBikeId) : undefined;
         return saved ? { ...b, savedBikeId: saved.id, label: saved.label } : b;
@@ -112,6 +115,13 @@ export async function POST(request: NextRequest) {
     record.travelFeePence = pricing.travelFeePence;
     record.estimatedTotalPence = pricing.finalTotalPence;
 
+    // Last of the checks that can refuse a booking, so a refused one doesn't keep a time from anyone.
+    const time = input.preferredTime;
+    if (time) {
+      const free = await claimTime({ date: input.preferredDate, time, minutes: record.estimatedDurationMinutes }, record.reference);
+      if (!free) return NextResponse.json({ error: "Someone's just taken that time. Pick another and send it again.", timeGone: true }, { status: 409 });
+    }
+
     if (session && pricing.appliedEntitlementId) {
       const firstBike = parsed.data.bikes[0];
       const redemption = redeemServicePlanEntitlement(db, {
@@ -122,6 +132,7 @@ export async function POST(request: NextRequest) {
         bookingReference: record.reference,
       });
       if (!redemption.ok) {
+        await dropHold(input.preferredDate, record.reference);
         return NextResponse.json({ error: redemption.error }, { status: 400 });
       }
     }
@@ -132,7 +143,11 @@ export async function POST(request: NextRequest) {
     if (input.noReminders) await setReminders(input.customerEmail, false).catch(() => console.error("Reminder choice not saved", { reference: record.reference }));
     const onBoard = await addJob(record, record.source ?? "website");
     const visitUrl = onBoard ? `${SITE_URL}${visitPath({ reference: record.reference, visitKey: record.visitKey! })}` : undefined;
-    const { customerEmailed } = await notifyBooking(record, visitUrl);
+    // Only with the owner's say-so, for a real free time, and only in the areas we cover.
+    const auto = onBoard && time && record.zone !== "out-of-area" && (await getSettings()).bookings.autoConfirm;
+    const confirmed = auto ? await confirmJob(record.reference, "Online booking", "Confirmed straight away", { date: input.preferredDate, time }).catch(() => null) : null;
+    const { customerEmailed } = await notifyBooking(record, visitUrl, Boolean(confirmed));
+    if (confirmed) await notifyVisit(confirmed, "confirmed", visitPath(confirmed));
 
     // The request is already saved, so a fault in this local job board must not tell the customer it failed.
     try {
@@ -192,9 +207,11 @@ export async function POST(request: NextRequest) {
         estimatedDurationMinutes: record.estimatedDurationMinutes,
         paymentStatus: record.paymentStatus,
         joined,
+        confirmed: Boolean(confirmed),
         message:
           (joined ? "The van's already near you that day, so there's no call-out or travel charge. " : "") +
-          "We've got your request. We'll check the date and confirm your slot by email or phone. Nothing has been charged." +
+          (confirmed ? "Your visit is booked, and the time is yours. " : "We've got your request. We'll check the date and confirm your slot by email or phone. ") +
+          "Nothing has been charged." +
           (customerEmailed ? " We've emailed you a copy." : ""),
       },
       { status: 201 },

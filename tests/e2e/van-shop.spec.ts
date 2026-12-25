@@ -43,6 +43,7 @@ test("a customer adds it to a visit", async ({ page }) => {
   await page.fill("#addressLine", "1 Test Street");
   await page.fill("#bike-1-model", "Trek Domane");
   await page.fill("#preferredDate", "2027-01-19");
+  await page.getByRole("group", { name: "Arrival time" }).getByRole("radio").first().check();
   await page.fill("#customerName", `Shop Rider ${run}`);
   await page.fill("#customerEmail", `shop-${run}@example.test`);
   await page.fill("#customerPhone", "07700900123");

@@ -31,6 +31,18 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
     p: "Each booking has a private link where you can see the visit, approve parts and ask to change it. Anyone with the link can open it, so keep it to yourself. A Passport page shows the bike, the work and the readings, never your name or address.",
   },
   {
+    h: "If you won't be there",
+    p: "If you tell us where to find the bike, only our team sees that note and you see it on your visit page. Please don't write door or lock codes in it. We'll ring you for those, and we don't keep them.",
+  },
+  {
+    h: "Paying online",
+    p: "Card payments are taken by Stripe on its own page, so we never see your card number. We send Stripe your email, the amount and your visit reference, and it tells us when you've paid. Stripe may also use your details to prevent fraud and meet its own legal duties.",
+  },
+  {
+    h: "Gift cards",
+    p: "When you buy one, we keep your name and email, and the names and message you put on the card. We send it to you, not to the person it's for. Anyone with its link can see the card, but not your email.",
+  },
+  {
     h: "Service reminders",
     p: "When your bike is due, we may email you a day, a time and a price for its next visit. We use your last visit to work that out, and we rely on our legitimate interest in looking after bikes we've already serviced. You can say no when you book, turn reminders off in your account, or stop them from any reminder. We then keep a scrambled form of your email address, so we remember not to send more. We remove offers after 180 days.",
   },
@@ -53,7 +65,7 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
   },
   {
     h: "Who else handles it",
-    p: "Our website is hosted by Vercel, booking details are stored with Supabase and our emails are sent by Resend. They process data on our behalf.",
+    p: "Our website is hosted by Vercel, booking details are stored with Supabase and our emails are sent by Resend and card payments are handled by Stripe. They process data on our behalf.",
   },
   {
     h: "How long we keep it",

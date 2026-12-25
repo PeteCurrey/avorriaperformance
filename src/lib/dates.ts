@@ -8,6 +8,9 @@ export function dayProblem(date: string, a: { firstDate: string; sundays: boolea
   return null;
 }
 
+/** Which part of the day an arrival time falls in. */
+export const windowOf = (time: string) => (time < "11:30" ? "morning" : time < "14:30" ? "midday" : "afternoon") as "morning" | "midday" | "afternoon";
+
 export function niceDate(iso: string, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { ...options, timeZone: "UTC" }).replace(",", "");

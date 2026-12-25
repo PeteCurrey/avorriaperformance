@@ -6,7 +6,7 @@ import { FAULT_KINDS } from "@/lib/control/labels";
 import { niceDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Report a fault", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Report a fault", robots: { index: false, follow: false }, referrer: "same-origin" };
 
 /** Opened by scanning the tag on a bike. Shows the bike and what's wrong, never who owns it or what anyone typed. */
 export default async function ScanPage({ params }: { params: Promise<{ code: string }> }) {

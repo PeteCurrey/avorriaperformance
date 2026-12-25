@@ -2,14 +2,14 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
 import { Box, Empty, Labelled } from "@/components/admin/ui";
-import { answerFaultAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction, sellShelfAction } from "@/app/admin/(desk)/actions";
+import { answerFaultAction, dropFeeAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction, sellShelfAction } from "@/app/admin/(desk)/actions";
 import { formatGBP, getPublishedServices, getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import type { StockItem } from "@/lib/control/field";
 import type { Fault } from "@/lib/control/fleet";
-import { FAULT_KINDS } from "@/lib/control/labels";
+import { FAULT_KINDS, HANDOVER_LABEL } from "@/lib/control/labels";
 import { addDays, today } from "@/lib/control/settings";
-import { bikeTitle, jobTotal, mapLink, READING_LABEL, visitPath, type Job, type Readings } from "@/lib/control/jobs";
+import { amountDue, bikeTitle, giftPence, howPaid, jobTotal, mapLink, READING_LABEL, unattended, visitPath, type Job, type Readings } from "@/lib/control/jobs";
 import type { Row } from "@/lib/control/store";
 
 /** The parts of a job sheet, shared by /admin and /engineer. */
@@ -174,9 +174,21 @@ export function PhotosBox({ job }: { job: Job }) {
           ))}
         </ul>
       )}
-      {isOpen(job) && job.status !== "new" ? <PhotoPicker reference={job.reference} /> : photos.length === 0 && <Empty>No photos.</Empty>}
+      {isOpen(job) && job.status !== "new" ? <PhotoPicker key={job.status} reference={job.reference} first={unattended(job) ? (job.status === "confirmed" ? "Arrival" : "Returned") : "Before"} /> : photos.length === 0 && <Empty>No photos.</Empty>}
       {isOpen(job) && job.status !== "new" && <p className="mt-3 text-sm text-muted">The customer sees these on their visit page. Keep people and house numbers out of them.</p>}
     </Box>
+  );
+}
+
+/** Shown wherever an engineer looks before knocking on a door. */
+export function HandoverNote({ job }: { job: Job }) {
+  if (!job.handover || !unattended(job)) return null;
+  return (
+    <div className="mt-4 border-l-4 border-livery pl-3">
+      <p>Nobody's handing it over. {HANDOVER_LABEL[job.handover.how]}.</p>
+      <p className="mt-1">"{job.handover.note}"</p>
+      <p className="mt-1 text-sm text-muted">Take an Arrival photo before you move it and a Returned photo when it's back. Ring them if you need a code.</p>
+    </div>
   );
 }
 
@@ -189,6 +201,7 @@ export function CustomerBox({ job }: { job: Job }) {
         <li><a href={mapLink(job)} target="_blank" rel="noreferrer" className="underline underline-offset-4">{job.address}, {job.postcode}</a> <span className="text-muted">({job.place})</span></li>
         <li><Link href={visitPath(job)} target="_blank" className="underline underline-offset-4">What the customer sees</Link></li>
       </ul>
+      <HandoverNote job={job} />
       {job.customerNotes && <p className="mt-4 whitespace-pre-line border-l-2 border-livery pl-3">{job.customerNotes}</p>}
     </Box>
   );
@@ -196,17 +209,24 @@ export function CustomerBox({ job }: { job: Job }) {
 
 export function PriceBox({ job }: { job: Job }) {
   const total = jobTotal(job);
+  const due = amountDue(job);
+  const ask = due || total - giftPence(job);
   return (
     <Box title="Price">
       <dl className="space-y-2">
         {([["Labour", job.labourPence], ["Call-out", job.callOutPence], ["Travel", job.travelFeePence], ["Parts and shop", total - job.labourPence - job.callOutPence - job.travelFeePence]] as const).map(([k, v]) => v > 0 ? <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{formatGBP(v)}</dd></div> : null)}
         <div className="flex justify-between border-t border-line pt-2 text-lg"><dt>Total</dt><dd>{formatGBP(total)}</dd></div>
+        {giftPence(job) > 0 && <div className="flex justify-between"><dt className="text-muted">Gift card</dt><dd>−{formatGBP(giftPence(job))}</dd></div>}
+        {Boolean(job.lateFeePence) && <div className="flex justify-between"><dt>Late fee owed instead</dt><dd>{formatGBP(job.lateFeePence!)}</dd></div>}
       </dl>
-      {job.paid ? <p className="mt-3">Paid {formatGBP(job.paid.pence)} by {job.paid.method.toLowerCase()}, {stamp(job.paid.at)}</p> : job.status !== "new" && job.status !== "cancelled" && (
+      {job.extra?.map((x) => <p key={x.ref} className="mt-3 border-l-4 border-red-600 pl-3">A second payment of {formatGBP(x.pence)} came in {stamp(x.at)}. Refund it in Stripe.</p>)}
+      {due > 0 && !job.paid && <p className="mt-3">{formatGBP(due)} to pay. The customer can pay from their visit page.</p>}
+      {Boolean(job.lateFeePence) && !job.paid && <ActionForm action={dropFeeAction.bind(null, job.reference)} className="mt-3"><SubmitButton kind="outline">Take the late fee off</SubmitButton></ActionForm>}
+      {job.paid ? <p className="mt-3">Paid {howPaid(job)}, {stamp(job.paid.at)}</p> : job.status !== "new" && (job.status !== "cancelled" || due > 0) && (
         <ActionForm action={markPaidAction.bind(null, job.reference)} className="mt-5 grid gap-3 border-t border-line pt-4">
           <div className="grid grid-cols-2 gap-3">
             <Labelled id="method" label="Paid by"><select id="method" name="method" className="field"><option>Card</option><option>Cash</option><option>Bank transfer</option><option>Invoice</option></select></Labelled>
-            <Labelled id="paid" label="Amount (£)"><input id="paid" name="price" required inputMode="decimal" defaultValue={(total / 100).toFixed(2)} className="field" /></Labelled>
+            <Labelled id="paid" label="Amount (£)"><input id="paid" name="price" required inputMode="decimal" defaultValue={(ask / 100).toFixed(2)} className="field" /></Labelled>
           </div>
           <div><SubmitButton kind="outline">Record payment</SubmitButton></div>
           <p className="text-sm text-muted">This is a record only. It doesn't take the money.</p>

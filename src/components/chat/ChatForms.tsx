@@ -7,7 +7,9 @@ import { CANCEL_SHORT } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { isFreeDay, quoteDraft } from "@/lib/chat/quote";
 import { BIKE_LABEL, type ChatDraft } from "@/lib/chat/types";
-import { niceDate, WINDOW_LABEL } from "@/lib/dates";
+import { HandoverFields } from "@/components/booking/HandoverFields";
+import { TimePicker, useSlots } from "@/components/booking/TimePicker";
+import { niceDate, windowOf, WINDOW_LABEL } from "@/lib/dates";
 
 async function post(url: string, body: unknown) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -65,6 +67,11 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
   const { busy, error, done, send } = useSend<{ reference: string; message: string; visitPath?: string }>();
   const quote = quoteDraft(draft);
   const me = useMe();
+  const [check, setCheck] = useState(0);
+  const { slots, loading } = useSlots(draft.date!, quote.estimatedDurationMinutes, check);
+  const [picked, setPicked] = useState("");
+  // Starts on a free time in the part of the day they asked for.
+  const time = slots?.on ? (slots.times.find((t) => t === picked) ?? slots.times.find((t) => windowOf(t) === draft.window) ?? "") : "";
   const sameHome = me && me.postcode.replace(/\s/g, "") === draft.postcode?.replace(/\s/g, "");
 
   if (done) {
@@ -89,7 +96,10 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
         bikes: draft.bikes.map((b, i) => ({ bicycleType: b.type, serviceSlug: b.serviceSlug, extraIds: b.extraIds, makeAndModel: f[`bike${i}`] })),
         additionalNotes: draft.note,
         preferredDate: draft.date,
-        preferredWindow: draft.window,
+        preferredWindow: time ? windowOf(time) : draft.window,
+        preferredTime: time || undefined,
+        handover: f.handover,
+        handoverNote: f.handoverNote,
         customerName: f.customerName,
         customerEmail: f.customerEmail,
         customerPhone: f.customerPhone,
@@ -98,6 +108,10 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
         acceptedTerms: f.acceptedTerms === "on",
         requestedEarlyStart: f.requestedEarlyStart === "on",
         acceptedAdditionalWorkPolicy: f.acceptedAdditionalWorkPolicy === "on",
+      }).catch((error) => {
+        // The time may have just gone, so look again.
+        setCheck((n) => n + 1);
+        throw error;
       }),
     );
   }
@@ -116,7 +130,7 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
         })}
         <div>
           <dt className="sr-only">When</dt>
-          <dd className="text-muted">{niceDate(draft.date!)}, {WINDOW_LABEL[draft.window!].toLowerCase()}</dd>
+          <dd className="text-muted">{niceDate(draft.date!)}, {time ? `arriving about ${time}` : WINDOW_LABEL[draft.window!].toLowerCase()}</dd>
         </div>
         {[["Labour", quote.subtotalPence], ["Call-out", quote.callOutPence], ["Travel", quote.travelFeePence]].map(([k, v]) =>
           v ? <div key={k} className="flex justify-between text-muted"><dt>{k}</dt><dd>{formatGBP(Number(v))}</dd></div> : null,
@@ -135,6 +149,8 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
           <option value="other">Somewhere else</option>
         </select>
       </div>
+      <HandoverFields id="chat-handover" />
+      {slots?.on && <TimePicker id="chat-time" date={draft.date!} slots={slots} loading={loading} value={time} onChange={setPicked} />}
       <Field name="customerName" label="Name" minLength={2} maxLength={120} autoComplete="name" defaultValue={me?.name} />
       <Field name="customerEmail" label="Email" type="email" autoComplete="email" defaultValue={me?.email} />
       <Field name="customerPhone" label="Phone" type="tel" minLength={7} maxLength={30} autoComplete="tel" defaultValue={me?.phone} />
@@ -152,7 +168,7 @@ export function ChatBookingForm({ draft }: { draft: ChatDraft }) {
       </div>
       <button type="submit" disabled={busy} className="btn btn-primary w-full disabled:opacity-70">{busy ? "Sending…" : "Send booking request"}</button>
       {error && <p role="alert" className="border-l-4 border-red-500 pl-3">{error}</p>}
-      <p className="text-sm text-muted">Nothing to pay now. {CANCEL_SHORT}</p>
+      <p className="text-sm text-muted">Nothing to pay until the work is done. {CANCEL_SHORT}</p>
     </form>
   );
 }

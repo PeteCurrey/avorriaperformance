@@ -83,7 +83,11 @@ test("booking workflow validates postcode, calculates quote, and creates booking
 
   await page.fill("#addressLine", "22 Fulwood Road, Sheffield");
   await page.getByPlaceholder("Specialized Tarmac SL7").fill("Pinarello Dogma F");
-  await page.fill("#preferredDate", "2027-02-10");
+  // A day of its own each time, or repeated runs fill the diary.
+  const day = new Date(Date.UTC(2027, 1, 1 + Math.floor(Math.random() * 300), 12));
+  if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1);
+  await page.fill("#preferredDate", day.toISOString().slice(0, 10));
+  await page.getByRole("group", { name: "Arrival time" }).getByRole("radio").first().check();
   await page.fill("#customerName", "Jordan Reed");
   await page.fill("#customerEmail", "jordan@example.com");
   await page.fill("#customerPhone", "07700900456");

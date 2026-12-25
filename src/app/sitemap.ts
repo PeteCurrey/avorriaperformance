@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ai-bike-doctor",
     "/events",
     "/street-days",
+    "/gift-cards",
     "/business",
     "/fleet-maintenance",
     "/workplace",

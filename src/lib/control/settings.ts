@@ -5,7 +5,11 @@ import type { Job } from "@/lib/control/jobs";
 export interface SiteSettings {
   business: { legalName: string; companyNumber: string; address: string; phone: string; email: string };
   banner: { on: boolean; text: string; href: string };
-  bookings: { paused: boolean; pausedMessage: string; noticeDays: number; sundays: boolean; maxVisitsPerDay: number; closedDates: string[] };
+  bookings: { paused: boolean; pausedMessage: string; noticeDays: number; sundays: boolean; maxVisitsPerDay: number; closedDates: string[];
+    /** Offer real arrival times. Off asks for a part of the day. */
+    times: boolean; opens: string; closes: string; gap: number; vans: number;
+    /** Confirm a visit the moment someone books a free time. */
+    autoConfirm: boolean };
   chat: { on: boolean; name: string; greeting: string; upsell: boolean; facts: string; dailyLimit: number };
   growth: { streetDays: boolean; maxNeighbours: number; autoOffers: boolean };
 }
@@ -20,6 +24,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     sundays: false,
     maxVisitsPerDay: 0,
     closedDates: [],
+    times: true,
+    opens: "08:30",
+    closes: "17:30",
+    gap: 30,
+    vans: 1,
+    autoConfirm: false,
   },
   chat: {
     on: true,

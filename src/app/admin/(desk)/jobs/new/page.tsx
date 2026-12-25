@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { phoneBookingAction } from "@/app/admin/(desk)/actions";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { PhoneBookingFields } from "@/components/admin/PhoneBooking";
+import { HandoverFields } from "@/components/booking/HandoverFields";
 import { Box, Labelled, Title } from "@/components/admin/ui";
 import { KEY_TERMS } from "@/data/terms";
 import { addDays, today } from "@/lib/control/settings";
@@ -23,6 +24,7 @@ export default async function NewJobPage() {
             <Labelled id="addressLine" label="Address and where to park"><input id="addressLine" name="addressLine" required minLength={4} maxLength={200} className="field" /></Labelled>
             <Labelled id="serviceLocation" label="Place"><select id="serviceLocation" name="serviceLocation" className="field"><option value="home">Home</option><option value="workplace">Work</option><option value="other">Somewhere else</option></select></Labelled>
           </div>
+          <div className="mt-4"><HandoverFields /></div>
         </Box>
         <Box title="The customer">
           <div className="grid gap-4 sm:grid-cols-2">

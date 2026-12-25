@@ -6,8 +6,8 @@ import { addPhotoAction } from "@/app/admin/(desk)/actions";
 import { PHOTO_LABELS } from "@/lib/control/labels";
 import { shrink } from "@/lib/shrink";
 
-export function PhotoPicker({ reference }: { reference: string }) {
-  const [label, setLabel] = useState<(typeof PHOTO_LABELS)[number]>("Before");
+export function PhotoPicker({ reference, first = "Before" }: { reference: string; first?: (typeof PHOTO_LABELS)[number] }) {
+  const [label, setLabel] = useState<(typeof PHOTO_LABELS)[number]>(first);
   const [error, setError] = useState<string | null>(null);
   const [sending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);

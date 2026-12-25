@@ -33,7 +33,7 @@ const WORK: Array<{ slug: string; photo: PhotoId }> = [
 ];
 
 const VISIT = [
-  { title: "You pick a day", body: "Tell us the bike, the fault and where it'll be. You see the labour price first, then we confirm the time." },
+  { title: "You pick a time", body: "See the labour price and the real gaps in our diary. Not home? Tell us which shed or reception the bike's in." },
   { title: "We park and set up", body: "The van carries its own stand, bench and lighting. We work in it or right beside it." },
   { title: "You approve any parts", body: "If something's worn, we show you the reading and the price. Nothing is fitted without a yes." },
   { title: "You get the record", body: "Readings, parts and what's due next go on the bike's Passport before we leave." },

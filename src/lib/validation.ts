@@ -34,6 +34,9 @@ export const bookingRequestSchema = z.object({
   shelfIds: z.array(z.string().max(80)).max(20).optional(),
   preferredDate: z.string().trim().min(8, "Select a preferred date"),
   preferredWindow: z.enum(["morning", "midday", "afternoon"]),
+  preferredTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time.").optional(),
+  handover: z.enum(["meet", "leave", "reception"]).optional(),
+  handoverNote: z.string().trim().max(300).optional(),
   customerName: z.string().trim().min(2, "Enter your full name").max(120),
   customerEmail: z.string().trim().email("Enter a valid email address"),
   customerPhone: z.string().trim().min(7, "Enter a valid contact telephone number").max(30),
@@ -54,6 +57,10 @@ export const bookingRequestSchema = z.object({
   /** Set when the customer was shown the no-call-out price, so we never charge more than they saw. */
   nearbyPrice: z.boolean().optional(),
   source: z.enum(["website", "chat"]).optional(),
+}).superRefine((b, ctx) => {
+  if (b.handover && b.handover !== "meet" && (b.handoverNote ?? "").length < 3) {
+    ctx.addIssue({ code: "custom", path: ["handoverNote"], message: "Tell us where to find the bike." });
+  }
 });
 
 export const commercialEnquirySchema = z.object({

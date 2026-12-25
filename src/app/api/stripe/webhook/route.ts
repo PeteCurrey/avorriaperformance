@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { verifyStripeWebhookSignature } from "@/lib/stripe";
+import { recordRefund, settleCheckout } from "@/lib/control/payments";
+import { verifyStripeWebhookSignature, type CheckoutSession } from "@/lib/stripe";
 import { appendAuditLog, readEcosystemDb, writeEcosystemDb } from "@/lib/ecosystem-store";
 import { allocateServicePlanEntitlement, getMembershipConfigs } from "@/lib/entitlements";
 import { MembershipTierId } from "@/types/domain";
@@ -11,6 +12,19 @@ export async function POST(request: NextRequest) {
 
   if (!verifyStripeWebhookSignature(rawBody, sig)) {
     return NextResponse.json({ error: "Invalid Stripe webhook signature" }, { status: 400 });
+  }
+
+  // Visits and gift cards. If one can't be saved this fails, so Stripe keeps trying until it is.
+  try {
+    const { type, data } = JSON.parse(rawBody) as { type: string; data: { object: unknown } };
+    if (type === "checkout.session.completed" && (await settleCheckout(data.object as CheckoutSession))) return NextResponse.json({ received: true });
+    if (type === "charge.refunded") {
+      const charge = data.object as { payment_intent?: string | null; amount_refunded?: number; refunded?: boolean };
+      if (charge.payment_intent && (await recordRefund(charge.payment_intent, charge.amount_refunded ?? 0, Boolean(charge.refunded)))) return NextResponse.json({ received: true });
+    }
+  } catch (error) {
+    console.error("Payment not recorded", { reason: error instanceof Error ? error.message : "unknown" });
+    return NextResponse.json({ error: "Payment not recorded" }, { status: 500 });
   }
 
   try {

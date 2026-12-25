@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HandoverNote } from "@/components/admin/JobSheet";
 import { Box, Empty, JobRow, Status, Title } from "@/components/admin/ui";
 import { VisitSteps } from "@/components/dash/VisitSteps";
 import { bikeTitle } from "@/lib/control/jobs";
@@ -48,6 +49,7 @@ export default async function EngineerToday({ searchParams }: { searchParams: Pr
               <h2 className="font-display mt-3 text-3xl sm:text-4xl">{next.time ?? next.window}, {next.customer.name}</h2>
               <p className="mt-2 text-lg">{next.address}, {next.postcode}</p>
               <p className="mt-1 text-muted">{next.bikes.map((b) => `${bikeTitle(b)}: ${getServiceBySlug(b.serviceSlug)?.name ?? b.serviceSlug}`).join(". ")}. About {hours(next.minutes)}.</p>
+              <HandoverNote job={next} />
               {next.customerNotes && <p className="mt-4 whitespace-pre-line border-l-2 border-livery pl-3">{next.customerNotes}</p>}
               <div className="mt-6"><VisitSteps job={next} /></div>
               <Link href={`/engineer/jobs/${next.reference}`} className="mt-5 inline-block py-2 underline underline-offset-4 hover:text-accent">Open the job sheet</Link>

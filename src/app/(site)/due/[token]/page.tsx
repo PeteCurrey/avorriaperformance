@@ -11,7 +11,7 @@ import { remindersOff } from "@/lib/control/reminders";
 import { niceDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your bike is due", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Your bike is due", robots: { index: false, follow: false }, referrer: "same-origin" };
 
 export default async function DuePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

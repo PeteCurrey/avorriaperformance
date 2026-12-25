@@ -5,7 +5,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { TokenFromHash } from "@/components/admin/TokenFromHash";
 import { MIN_CLIENT_PASSWORD } from "@/lib/control/clients";
 
-export const metadata: Metadata = { title: "Choose your password", referrer: "no-referrer", robots: { index: false } };
+export const metadata: Metadata = { title: "Choose your password", referrer: "same-origin", robots: { index: false } };
 
 export default async function ClientPasswordPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const isNew = (await searchParams).new === "1";
@@ -17,7 +17,7 @@ export default async function ClientPasswordPage({ searchParams }: { searchParam
         <TokenFromHash />
         {isNew && <div><label htmlFor="name" className="mono-label">Your name</label><input id="name" name="name" required minLength={2} maxLength={120} autoComplete="name" className="field mt-2" /></div>}
         <div><label htmlFor="password" className="mono-label">Password</label><input id="password" name="password" type="password" required minLength={MIN_CLIENT_PASSWORD} autoComplete="new-password" className="field mt-2" /></div>
-        <SubmitButton>Save and sign in</SubmitButton>
+        <SubmitButton waits>Save and sign in</SubmitButton>
       </ActionForm>
     </AuthLayout>
   );

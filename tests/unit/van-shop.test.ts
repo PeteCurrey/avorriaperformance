@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { countOffStock, listShelf, type StockItem } from "@/lib/control/field";
-import { jobFromBooking, jobTotal, writePassports } from "@/lib/control/jobs";
+import { amountDue, jobFromBooking, jobTotal, writePassports } from "@/lib/control/jobs";
 import { deleteRow, getRow, insertRow } from "@/lib/control/store";
 import { createBookingRecord } from "@/lib/store";
 
@@ -38,6 +38,13 @@ describe("van shop", () => {
     expect(withShelf.callOutPence).toBe(plain.callOutPence);
     expect(withShelf.callOutPence).toBeGreaterThan(0);
     expect(jobTotal(withShelf)).toBe(jobTotal(plain) + 9900);
+  });
+
+  it("is part of what they pay once the work is done, but not of a late fee", async () => {
+    const job = { ...jobFromBooking(await book([{ id: ids.shelf, name: "Test sealant", pence: 1500 }]), "website"), credit: [] };
+    expect(amountDue(job)).toBe(0);
+    expect(amountDue({ ...job, status: "done" })).toBe(jobTotal(job));
+    expect(amountDue({ ...job, status: "cancelled", lateFeePence: 2000 })).toBe(2000);
   });
 
   it("counts off stock but stays out of the Passport", async () => {
