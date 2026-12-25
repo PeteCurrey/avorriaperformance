@@ -57,7 +57,7 @@ export default function StreetDaysPage() {
           />
         </div>
       </section>
-      <PhotoBand id="vanRideDay" title="Start one on your street">
+      <PhotoBand id="vanRoad" title="Start one on your street">
         <p>Book your visit first. The link appears once we've confirmed the day.</p>
         <Link href="/book" className="btn btn-primary mt-6">Book a visit</Link>
       </PhotoBand>

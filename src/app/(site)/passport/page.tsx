@@ -56,7 +56,7 @@ export default function PassportPage() {
       </section>
       <section className="border-t border-line bg-raised">
         <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-[1fr_1.3fr] lg:gap-20 lg:py-20`}>
-          <Photo id="stem" className="aspect-[4/3] self-start" />
+          <Photo id="chain" className="aspect-[4/3] self-start" />
           <div>
             <h2 className="font-display mb-8 text-3xl sm:text-4xl">What goes in it</h2>
             <Points columns={2} items={RECORDED} />

@@ -21,7 +21,7 @@ export default async function ContactPage() {
   const { business, chat } = await getSettings();
   return (
     <>
-    <PageHero photo="stem" title="Get in touch" intro="We work Monday to Saturday, 8:30 to 5:30. Send a message, or try one of the quicker routes below." />
+    <PageHero photo="vanTrail" title="Get in touch" intro="We work Monday to Saturday, 8:30 to 5:30. Send a message, or try one of the quicker routes below." />
     <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12 lg:py-20">
       <div>
         {(business.phone || business.email) && (
@@ -50,7 +50,7 @@ export default async function ContactPage() {
     </div>
     <section className="border-t border-line bg-raised">
       <div className={`${WRAP} grid gap-12 py-16 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:gap-20 lg:py-20`}>
-        <Photo id="riders" className="aspect-[3/2]" />
+        <Photo id="wheelMechanic" className="aspect-[3/2]" />
         <div>
           <h2 className="font-display mb-8 text-3xl">What helps us answer quickly</h2>
           <Points

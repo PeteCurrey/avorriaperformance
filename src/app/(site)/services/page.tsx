@@ -39,7 +39,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageHero
-photo="gears" size="half"         title="Every service, with its price"
+photo="ebikeCheck" size="half" title="Every service, with its price"
         intro={`These are labour prices. ${CALL_OUT_NOTE} If the bike needs parts, we show you the cost first and only fit them if you agree.`}
       />
       <div className="mx-auto max-w-[1360px] px-5 pb-20 pt-14 sm:px-8 lg:px-12 lg:pt-20">

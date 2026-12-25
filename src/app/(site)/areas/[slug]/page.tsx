@@ -11,8 +11,8 @@ import { CALL_OUT_NOTE, formatGBP, getPublishedServices, priceLabel } from "@/da
 const PHOTO: Record<string, [PhotoId, PhotoId]> = {
   sheffield: ["vanSunrise", "brakes"],
   rotherham: ["vanRoad", "gears"],
-  doncaster: ["roadRider", "chain"],
-  barnsley: ["trailRider", "wheel"],
+  doncaster: ["vanPaddock", "chain"],
+  barnsley: ["vanTrail", "wheel"],
   chesterfield: ["riders", "torque"],
   worksop: ["vanEvent", "roadBike"],
   nottingham: ["vanOffice", "stem"],

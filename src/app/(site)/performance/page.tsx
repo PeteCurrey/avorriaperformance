@@ -24,7 +24,7 @@ export default function PerformancePage() {
   return (
     <>
       <PageHero
-photo="frame" size="full"           title="The jobs that need a proper workshop"
+photo="wheelMechanic" size="full" title="The jobs that need a proper workshop"
           intro="Suspension, fit, frame-up builds and full strip-downs. They need a proper stand, the right tools and time, so we built the van around them."
       />
       <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
