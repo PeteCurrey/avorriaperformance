@@ -28,6 +28,7 @@ import { niceDate } from "@/lib/dates";
 import { notifyBooking, notifyClientLink, notifyGift, notifyInvite, notifyOffer, notifyTeamReply, notifyVisit } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createBookingRecord } from "@/lib/store";
+import { checksFor } from "@/data/add-ons";
 import { bookingRequestSchema } from "@/lib/validation";
 
 export interface Result {
@@ -339,7 +340,7 @@ export async function saveWorkAction(reference: string, _: Result, form: FormDat
     if (dueService && !getServiceBySlug(dueService)) throw new Stop("Pick a service from the list.");
     if (dueDate && dueDate <= today()) throw new Stop("The reminder date has to be after today.");
     const saved = await editJob(reference, staff.name, `Updated the work on bike ${bike + 1}`, (j) => {
-      const known = getServiceBySlug(j.bikes[bike]?.serviceSlug ?? "")?.includedChecks ?? [];
+      const known = checksFor(getServiceBySlug(j.bikes[bike]?.serviceSlug ?? ""), j.bikes[bike]?.extraIds ?? []);
       const checksDone = form.getAll("check").map(String).filter((c) => known.includes(c));
       return { ...j, bikes: j.bikes.map((b, i) => (i === bike ? { ...b, checksDone, readings, workDone, dueNext, dueDate: dueDate || undefined, dueService: dueService || undefined } : b)) };
     });

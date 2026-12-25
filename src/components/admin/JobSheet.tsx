@@ -4,6 +4,7 @@ import { PhotoPicker } from "@/components/admin/PhotoPicker";
 import { Box, Empty, Labelled } from "@/components/admin/ui";
 import { answerFaultAction, dropFeeAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction, sellShelfAction } from "@/app/admin/(desk)/actions";
 import { formatGBP, getPublishedServices, getServiceBySlug } from "@/data/services";
+import { checksFor } from "@/data/add-ons";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import type { StockItem } from "@/lib/control/field";
 import type { Fault } from "@/lib/control/fleet";
@@ -28,10 +29,10 @@ export function BikeWork({ job }: { job: Job }) {
           {job.status === "new" || job.status === "cancelled" ? null : (
             <ActionForm action={saveWorkAction.bind(null, job.reference)} className="mt-5 grid gap-5">
               <input type="hidden" name="bike" value={i} />
-              {s && s.includedChecks.length > 0 && (
+              {checksFor(s, b.extraIds).length > 0 && (
                 <fieldset>
                   <legend className="mono-label mb-2">Checklist</legend>
-                  {s.includedChecks.map((c) => (
+                  {checksFor(s, b.extraIds).map((c) => (
                     <label key={c} className="flex min-h-11 items-center gap-3 border-t border-line py-2">
                       <input type="checkbox" name="check" value={c} defaultChecked={b.checksDone.includes(c)} className="h-5 w-5 shrink-0 accent-[var(--accent)]" /> {c}
                     </label>

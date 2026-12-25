@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { addOnsFor } from "@/data/add-ons";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { isIntakeConfigured, listIntake } from "@/lib/intake";
 import { AlreadyExistsError, getRow, insertRow, listRows, listRowsBy, updateRow } from "@/lib/control/store";
@@ -152,6 +153,12 @@ export interface PassportRecord {
   bikeId?: string;
   entries: PassportEntry[];
 }
+
+/** The service, with any other service added to it. */
+const serviceNames = (bike: Pick<JobBike, "serviceSlug" | "extraIds">) => {
+  const s = getServiceBySlug(bike.serviceSlug);
+  return s ? [s.name, ...addOnsFor(s).filter((a) => a.serviceSlug && (bike.extraIds ?? []).includes(a.id)).map((a) => a.name)].join(", ") : bike.serviceSlug;
+};
 
 /** Its name, with the tag or colour that tells it apart from others like it. */
 export const bikeTitle = (b: Pick<JobBike, "name" | "label">) => (b.label ? `${b.name} (${b.label})` : b.name);
@@ -345,7 +352,7 @@ export async function writePassports(job: Job): Promise<Job> {
     const entry: PassportEntry = {
       jobReference: job.reference,
       date: job.date,
-      service: getServiceBySlug(bike.serviceSlug)?.name ?? bike.serviceSlug,
+      service: serviceNames(bike),
       workDone: bike.workDone,
       parts: job.bikes.length === 1 || index === 0 ? job.parts.filter((p) => p.status === "approved" && !p.retail).map((p) => p.name) : [],
       readings: bike.readings,

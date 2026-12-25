@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { allExtras } from "@/data/add-ons";
 import { Labelled } from "@/components/admin/Labelled";
 import { formatGBP, getPublishedServices, getServiceBySlug, priceLabel } from "@/data/services";
 import { calculateBookingQuote } from "@/lib/booking-calculator";
@@ -16,6 +17,7 @@ export function PhoneBookingFields() {
   const services = getPublishedServices().filter((s) => s.eligibleBicycleTypes.includes(type));
   const chosen = services.some((s) => s.slug === slug) ? slug : services[0].slug;
   const service = getServiceBySlug(chosen)!;
+  const choices = allExtras(service, type);
   const quote = calculateBookingQuote(postcode, [{ serviceSlug: chosen, extraIds: extras }]);
 
   return (
@@ -34,11 +36,11 @@ export function PhoneBookingFields() {
         </Labelled>
         <Labelled id="postcode" label="Postcode"><input id="postcode" name="postcode" required value={postcode} onChange={(e) => setPostcode(e.target.value)} className="field" /></Labelled>
       </div>
-      {service.optionalExtras.length > 0 && (
+      {choices.length > 0 && (
         <fieldset className="mt-5">
           <legend className="mono-label mb-1">Extras</legend>
           <div className="max-h-72 overflow-y-auto">
-            {service.optionalExtras.map((x) => (
+            {choices.map((x) => (
               <label key={x.id} className="flex min-h-11 items-center gap-3 border-t border-line py-2">
                 <input type="checkbox" name="extra" value={x.id} checked={extras.includes(x.id)} onChange={() => setExtras((v) => (v.includes(x.id) ? v.filter((e) => e !== x.id) : [...v, x.id]))} className="h-5 w-5 shrink-0 accent-[var(--accent)]" />
                 <span className="flex-1">{x.name}</span><span>{formatGBP(x.pricePence)}</span>

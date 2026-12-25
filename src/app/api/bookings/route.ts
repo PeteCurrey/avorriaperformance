@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { bookingRequestSchema } from "@/lib/validation";
 import { createBookingRecord } from "@/lib/store";
@@ -5,7 +6,7 @@ import { getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import { clientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { notifyBooking, notifyVisit } from "@/lib/notify";
+import { notifyBooking, notifyCareInterest, notifyVisit } from "@/lib/notify";
 import { IntakeUnavailableError, saveIntake } from "@/lib/intake";
 import { addJob, visitPath } from "@/lib/control/jobs";
 import { currentClient } from "@/lib/control/clients";
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { nearbyPrice, shelfIds = [], ...booking } = parsed.data;
+    const { nearbyPrice, shelfIds = [], careInterest, ...booking } = parsed.data;
     const onShelf = shelfIds.length ? await listShelf() : [];
     const shelf = onShelf.filter((s) => shelfIds.includes(s.id)).map(({ id, name, pence }) => ({ id, name, pence }));
     const gone = shelfIds.filter((id) => !shelf.some((s) => s.id === id));
@@ -149,6 +150,20 @@ export async function POST(request: NextRequest) {
     const { customerEmailed } = await notifyBooking(record, visitUrl, Boolean(confirmed));
     if (confirmed) await notifyVisit(confirmed, "confirmed", visitPath(confirmed));
 
+    // Their own request to join the list. The visit is already saved, so a fault here mustn't undo it.
+    let onCareList = false;
+    if (careInterest) {
+      const careReference = `AV-CARE-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+      const care = { name: booking.customerName, email: booking.customerEmail, postcode: record.payload.postcode, plan: careInterest, bikes: booking.bikes.length };
+      try {
+        await saveIntake("care_interest", careReference, care);
+        onCareList = true;
+        await notifyCareInterest(careReference, care);
+      } catch {
+        console.error("Care interest not finished", { reference: record.reference });
+      }
+    }
+
     // The request is already saved, so a fault in this local job board must not tell the customer it failed.
     try {
       db.bookings.push(record);
@@ -208,6 +223,7 @@ export async function POST(request: NextRequest) {
         paymentStatus: record.paymentStatus,
         joined,
         confirmed: Boolean(confirmed),
+        ...(careInterest ? { onCareList } : {}),
         message:
           (joined ? "The van's already near you that day, so there's no call-out or travel charge. " : "") +
           (confirmed ? "Your visit is booked, and the time is yours. " : "We've got your request. We'll check the date and confirm your slot by email or phone. ") +

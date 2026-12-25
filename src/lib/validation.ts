@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addOnsFor } from "@/data/add-ons";
 import { getServiceBySlug } from "@/data/services";
 
 export const ukPostcodeRegex = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
@@ -57,7 +58,14 @@ export const bookingRequestSchema = z.object({
   /** Set when the customer was shown the no-call-out price, so we never charge more than they saw. */
   nearbyPrice: z.boolean().optional(),
   source: z.enum(["website", "chat"]).optional(),
+  /** Asked to hear when Avorria Care opens. */
+  careInterest: z.enum(["avorria-plus", "avorria-performance"]).optional(),
 }).superRefine((b, ctx) => {
+  b.bikes.forEach((bike, i) => {
+    const service = getServiceBySlug(bike.serviceSlug);
+    const wrong = service && addOnsFor(service).find((a) => bike.extraIds.includes(a.id) && !a.types.includes(bike.bicycleType));
+    if (wrong) ctx.addIssue({ code: "custom", path: ["bikes", i, "extraIds"], message: `${wrong.name} isn't available for that type of bike. Take it off and send it again.` });
+  });
   if (b.handover && b.handover !== "meet" && (b.handoverNote ?? "").length < 3) {
     ctx.addIssue({ code: "custom", path: ["handoverNote"], message: "Tell us where to find the bike." });
   }

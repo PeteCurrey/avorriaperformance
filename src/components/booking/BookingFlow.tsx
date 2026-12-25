@@ -1,20 +1,22 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { CareOffer, ExtraRow, saving, StepUp, type CarePick } from "@/components/booking/AddOns";
 import { HandoverFields } from "@/components/booking/HandoverFields";
 import { TimePicker, useSlots } from "@/components/booking/TimePicker";
 import { takeDeskNote } from "@/lib/desk-note";
 import Link from "next/link";
 import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
+import { addOnsFor, allExtras, carryExtras } from "@/data/add-ons";
 import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel } from "@/data/services";
 import { SHELVES, type ShelfItem } from "@/data/van-shop";
 import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
-import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
+import { calculateBookingQuote, chargeableExtras, lookupPostcodeArea } from "@/lib/booking-calculator";
 import type { Availability } from "@/lib/control/settings";
 import { dayProblem, niceDate, windowOf } from "@/lib/dates";
 import type { NearbyDay } from "@/lib/control/street";
 import { ukPostcodeRegex } from "@/lib/validation";
-import { BicycleType } from "@/types/domain";
+import { BicycleType, ServiceExtra } from "@/types/domain";
 
 interface BikeDraft {
   id: string;
@@ -47,6 +49,8 @@ interface BookingConfirmation {
   visitPath?: string;
   shelfPence?: number;
   confirmed?: boolean;
+  /** Only sent when they asked to join the Care list. */
+  onCareList?: boolean;
 }
 
 const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
@@ -107,6 +111,7 @@ export function BookingFlow({
   const [shelfIds, setShelfIds] = useState<string[]>(shelf.some((s) => s.id === initialShelfId) ? [initialShelfId!] : []);
   const [soldOut, setSoldOut] = useState<string[]>([]);
   const shelfPence = shelf.filter((s) => shelfIds.includes(s.id)).reduce((n, s) => n + s.pence, 0);
+  const [care, setCare] = useState<CarePick | null>(null);
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [preferredDate, setPreferredDate] = useState(initialDate);
   const [preferredWindow, setPreferredWindow] = useState<"morning" | "midday" | "afternoon">(
@@ -156,6 +161,13 @@ export function BookingFlow({
     [postcode, bikes, joining],
   );
 
+  /** The whole visit again with one bike changed, so savings on call-out and travel are counted. */
+  const quoteWith = (bikeId: string, serviceSlug: string, extraIds: string[]) =>
+    calculateBookingQuote(postcode, bikes.map((b) => (b.id === bikeId ? { serviceSlug, extraIds } : b)), { waiveVisitCharges: joining });
+  // Care covers services that aren't for e-bikes or cargo bikes.
+  const careFits = bikes.some((b) => b.bicycleType !== "e-bike" && b.bicycleType !== "cargo-utility");
+  const carePick = careFits ? care : null;
+
   const [availability, setAvailability] = useState<Availability | null>(null);
   useEffect(() => {
     // The server checks the day again, so the form still works if this can't load.
@@ -198,8 +210,8 @@ export function BookingFlow({
         if (!fits(next.serviceSlug)) {
           next.serviceSlug = ["essential-service", "e-bike"].find(fits) ?? "essential-check";
         }
-        if (next.serviceSlug !== b.serviceSlug) {
-          next.extraIds = [];
+        if (next.serviceSlug !== b.serviceSlug || next.bicycleType !== b.bicycleType) {
+          next.extraIds = carryExtras(b.extraIds, services.find((s) => s.slug === next.serviceSlug)!, next.bicycleType).kept;
         }
         return next;
       }),
@@ -211,7 +223,7 @@ export function BookingFlow({
       prev.map((b) => {
         if (b.id !== bikeId) return b;
         const exists = b.extraIds.includes(extraId);
-        const extras = services.find((s) => s.slug === b.serviceSlug)?.optionalExtras ?? [];
+        const extras = allExtras(services.find((s) => s.slug === b.serviceSlug)!, b.bicycleType);
         const group = extras.find((e) => e.id === extraId)?.group;
         // Alternatives (one wheel or both) replace each other.
         const kept = b.extraIds.filter((id) => !group || extras.find((e) => e.id === id)?.group !== group);
@@ -260,6 +272,7 @@ export function BookingFlow({
           acceptedAdditionalWorkPolicy,
           noReminders,
           nearbyPrice: joining || undefined,
+          careInterest: carePick ?? undefined,
         }),
       });
 
@@ -303,6 +316,9 @@ export function BookingFlow({
           {CANCEL_SHORT}{" "}
           <Link href="/terms#cancelling" className="underline hover:text-accent">How cancelling works</Link>
         </p>
+
+        {confirmation.onCareList === true && <p className="text-sm text-muted">You're on the Care list too. We'll email you before it opens.</p>}
+        {confirmation.onCareList === false && <p className="text-sm text-muted">Your visit is saved, but we couldn't add you to the Care list. <Link href="/memberships" className="underline hover:text-accent">Join it here</Link>.</p>}
 
         <div className="border-t border-b border-line py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div>
@@ -447,6 +463,12 @@ export function BookingFlow({
           <div className="space-y-8">
             {bikes.map((bike, index) => {
               const selectedService = services.find((s) => s.slug === bike.serviceSlug);
+              const addOns = selectedService ? addOnsFor(selectedService, bike.bicycleType) : [];
+              const row = (extra: ServiceExtra, plus: boolean) => {
+                const checked = bike.extraIds.includes(extra.id);
+                const note = checked || bike.extraIds.some((id) => extra.group && [...(selectedService?.optionalExtras ?? []), ...addOns].find((x) => x.id === id)?.group === extra.group) ? "" : saving(quote, quoteWith(bike.id, bike.serviceSlug, [...bike.extraIds, extra.id]));
+                return <ExtraRow key={extra.id} extra={extra} checked={checked} onToggle={() => toggleExtra(bike.id, extra.id)} plus={plus} note={note} />;
+              };
               return (
                 <div
                   key={bike.id}
@@ -533,41 +555,33 @@ export function BookingFlow({
                     </select>
                   </div>
 
+                  <StepUp slug={bike.serviceSlug} type={bike.bicycleType} extraIds={bike.extraIds} now={quote} quoteWith={(slug, ids) => quoteWith(bike.id, slug, ids)} onSwitch={(serviceSlug) => updateBike(bike.id, { serviceSlug })} />
+
                   {selectedService && selectedService.optionalExtras.length > 0 && (
                     <div className="space-y-2 pt-2">
                       <p className="mono-label text-muted">{selectedService.pricePence === 0 ? "Pick your jobs" : "Extras"}</p>
                       <div className="space-y-2">
                         {selectedService.optionalExtras.map((extra, i, all) => {
-                          const checked = bike.extraIds.includes(extra.id);
                           return (
                             <Fragment key={extra.id}>
                             {extra.section && extra.section !== all[i - 1]?.section && (
                               <p className="pt-3 text-ink">{extra.section}</p>
                             )}
-                            <label
-                              className="rounded-card flex items-start gap-3 border border-line bg-raised p-3 text-sm cursor-pointer"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => toggleExtra(bike.id, extra.id)}
-                                className="mt-1 accent-accent"
-                              />
-                              <span className="flex-1">
-                                <span className="text-ink">{extra.name}</span>
-                                <span className="block text-xs text-muted">
-                                  {extra.description}
-                                </span>
-                              </span>
-                              <span className="font-mono text-xs text-ink">
-                                {selectedService.pricePence === 0 ? "" : "+"}{formatGBP(extra.pricePence)}
-                              </span>
-                            </label>
+                            {row(extra, selectedService.pricePence > 0)}
                             </Fragment>
                           );
                         })}
                       </div>
                     </div>
+                  )}
+
+                  {addOns.length > 0 && (
+                    <fieldset className="border-t border-line pt-5">
+                      <legend className="sr-only">Add to this visit</legend>
+                      <p className="font-display text-lg" aria-hidden="true">Add to this visit</p>
+                      <p className="mb-3 text-sm text-muted">Optional. Other work we can do while we're there.</p>
+                      <div className="space-y-2">{addOns.map((a) => row(a, true))}</div>
+                    </fieldset>
                   )}
                 </div>
               );
@@ -620,6 +634,8 @@ export function BookingFlow({
             })}
           </section>
         )}
+
+        {careFits && <CareOffer value={care} onChange={setCare} />}
 
         {/* 3. PREFERRED APPOINTMENT & CUSTOMER DETAILS */}
         <section className="rounded-card border border-line bg-raised p-7 sm:p-8 space-y-6">
@@ -869,6 +885,24 @@ export function BookingFlow({
               <span className="text-muted">Time</span>
               <span className="font-mono text-ink">About {quote.estimatedDurationMinutes} min</span>
             </div>
+            {bikes.some((b) => b.extraIds.length > 0) && (
+              <ul className="space-y-2 border-t border-line pt-3">
+                {bikes.map((b, i) => {
+                  const s = services.find((x) => x.slug === b.serviceSlug)!;
+                  return (
+                    <Fragment key={b.id}>
+                      {s.pricePence > 0 && <li className="flex justify-between gap-3"><span>{bikes.length > 1 && `Bike ${i + 1}: `}{s.name}</span><span className="font-mono">{formatGBP(s.pricePence)}</span></li>}
+                      {chargeableExtras(s, b.extraIds).map((x) => (
+                        <li key={x.id} className="flex justify-between gap-3 text-muted">
+                          <span>{x.name} <button type="button" onClick={() => toggleExtra(b.id, x.id)} aria-label={`Remove ${x.name}`} className="ml-1 underline underline-offset-2 hover:text-ink">Remove</button></span>
+                          <span className="font-mono">+{formatGBP(x.pricePence)}</span>
+                        </li>
+                      ))}
+                    </Fragment>
+                  );
+                })}
+              </ul>
+            )}
             <div className="flex justify-between border-t border-line pt-3">
               <span className="text-muted">Labour</span>
               <span className="font-mono text-ink">{formatGBP(quote.subtotalPence)}</span>

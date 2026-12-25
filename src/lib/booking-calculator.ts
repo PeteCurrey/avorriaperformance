@@ -1,3 +1,4 @@
+import { allExtras } from "@/data/add-ons";
 import { SERVICE_AREAS } from "@/data/areas";
 import { CALL_OUT_FREE_FROM_PENCE, CALL_OUT_PENCE, getServiceBySlug } from "@/data/services";
 import { CoverageZone, ServiceArea, ServiceExtra, ServiceItem } from "@/types/domain";
@@ -85,9 +86,9 @@ export interface QuoteSummary {
   travelWaivedReason: string | null;
 }
 
-/** Known extras only, each once, and only the dearest of any set of alternatives. */
+/** Known extras and add-ons only, each once, and only the dearest of any set of alternatives. */
 export function chargeableExtras(service: ServiceItem, extraIds: string[]): ServiceExtra[] {
-  const picked = service.optionalExtras.filter((e) => extraIds.includes(e.id));
+  const picked = allExtras(service).filter((e) => extraIds.includes(e.id));
   return picked.filter(
     (e) =>
       !e.group ||

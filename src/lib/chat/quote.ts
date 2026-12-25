@@ -1,3 +1,4 @@
+import { allExtras, STEP_UP } from "@/data/add-ons";
 import { CALL_OUT_FREE_FROM_PENCE, formatGBP, getServiceBySlug } from "@/data/services";
 import { calculateBookingQuote, chargeableExtras, lookupPostcodeArea } from "@/lib/booking-calculator";
 import { ukPostcodeRegex } from "@/lib/validation";
@@ -47,11 +48,6 @@ export interface Offer {
   draft: ChatDraft;
 }
 
-const STEP_UP: Record<string, { to: string; why: string }> = {
-  "essential-check": { to: "essential-service", why: "The gears and brakes get adjusted too, not just checked" },
-  "essential-service": { to: "standard-service", why: "The chain, cassette and rings get degreased and both wheels trued" },
-};
-
 /**
  * Honest upsells, best value first. Each one is priced by comparing two full quotes,
  * so a saved call-out or travel charge is already counted.
@@ -100,7 +96,7 @@ export function findOffers(draft: ChatDraft): Offer[] {
     }
   }
 
-  for (const x of service.optionalExtras) {
+  for (const x of allExtras(service, first.type)) {
     if (first.extraIds.includes(x.id)) continue;
     const next = { ...draft, bikes: [{ ...first, extraIds: [...first.extraIds, x.id] }, ...draft.bikes.slice(1)] };
     const extra = diff(next);
