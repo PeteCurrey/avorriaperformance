@@ -131,6 +131,7 @@ test("the engineer checks the van, sets off, adds a photo and quotes from stock"
   await expect(client.getByText("We should be with you about")).toBeVisible();
 
   await engineer.getByRole("button", { name: "Start work" }).click();
+  await expect(engineer.getByRole("button", { name: "Finish and tell the customer" })).toBeVisible();
   await engineer.locator("input[type=file]").setInputFiles("public/images/ebike-check.jpg");
   const image = engineer.locator('img[src^="/api/photos/"]');
   await expect(image).toBeVisible();
@@ -210,7 +211,7 @@ test("the office sees the van problem and answers time off", async () => {
   await expect(office.getByText(`Nearside indicator out ${run}`)).toHaveCount(0);
   await office.getByRole("listitem").filter({ hasText: run }).getByRole("button", { name: "Approve" }).click();
   // The row itself, because the button changes its name while it saves.
-  await expect(office.getByRole("listitem").filter({ hasText: run })).toHaveCount(0);
+  await expect(office.getByRole("listitem").filter({ hasText: run, has: office.getByRole("button") })).toHaveCount(0);
   await office.goto("/admin/diary?from=2027-02-15");
   await expect(office.getByText("Off: Demo Technician").first()).toBeVisible();
   await office.goto("/admin/stock");

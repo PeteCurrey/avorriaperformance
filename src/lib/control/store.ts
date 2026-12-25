@@ -8,7 +8,8 @@ import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
  * Storage for everything behind /admin. Hosted sites use the control_records table in Supabase;
  * local demo builds use a file. If neither is there it throws, so nothing is ever silently lost.
  */
-export type Collection = "staff" | "jobs" | "settings" | "events" | "reviews" | "passports" | "chats" | "audit" | "clients" | "photos" | "stock" | "vanchecks" | "tags" | "faults" | "offers" | "optouts" | "gifts" | "holds";
+export type Collection = "staff" | "jobs" | "settings" | "events" | "reviews" | "passports" | "chats" | "audit" | "clients" | "photos" | "stock" | "vanchecks" | "tags" | "faults" | "offers" | "optouts" | "gifts" | "holds"
+  | "tasks" | "leads" | "quotes" | "invoices" | "costs" | "suppliers" | "orders" | "renewals" | "crm";
 
 export interface Row<T> {
   id: string;
@@ -73,6 +74,25 @@ export async function listRows<T>(collection: Collection, limit = 1000): Promise
     .limit(limit);
   if (error) fail(error);
   return data.map((r) => ({ id: r.id, data: r.data as T, version: r.version, createdAt: r.created_at }));
+}
+
+const PAGE = 1000;
+
+/** Every record, however many. For anything that adds up money, where a missing row would be a wrong total. */
+export async function listAll<T>(collection: Collection): Promise<Row<T>[]> {
+  if (isDemoMode()) return listRows<T>(collection, Infinity);
+  const all: Row<T>[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await table()
+      .select("id, data, version, created_at")
+      .eq("collection", collection)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) fail(error);
+    all.push(...data.map((r) => ({ id: r.id, data: r.data as T, version: r.version, createdAt: r.created_at })));
+    if (data.length < PAGE) return all;
+  }
 }
 
 /** Records where one field inside `data` has this value, such as every visit for one customer. */

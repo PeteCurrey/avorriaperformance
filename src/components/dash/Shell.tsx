@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { AvorriaWordmark } from "@/components/brand/AvorriaWordmark";
 
-export type NavLink = { href: string; label: string; count?: number };
+export type NavLink = { href: string; label: string; count?: number; group?: string };
 
 /** The frame around the client, engineer and admin dashboards. The first link is the area's home. */
 export function Shell({ name, person, detail, links, also, signOut, children }: {

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGift, giftPath } from "@/lib/control/gifts";
-import { amountDue, getJobByLink } from "@/lib/control/jobs";
+import { amountDue, getJob, getJobByLink, type Job } from "@/lib/control/jobs";
 import { settleGift, settleVisit } from "@/lib/control/payments";
+import { settleInvoice } from "@/lib/control/invoice-payments";
+import { byRef, invoicePath, invoiceState } from "@/lib/control/money";
+import { getInvoice } from "@/lib/control/office";
 import { isDemoMode } from "@/lib/runtime-mode";
 import { isStripeConfigured } from "@/lib/stripe";
 
@@ -17,6 +20,14 @@ export async function GET(request: NextRequest) {
     if (!gift) return new NextResponse("Not found", { status: 404 });
     await settleGift(id, { ref: `demo-${id}`, pence: gift.pence });
     return go(giftPath(id));
+  }
+  if (request.nextUrl.searchParams.get("kind") === "invoice") {
+    const invoice = await getInvoice(id);
+    if (!invoice) return new NextResponse("Not found", { status: 404 });
+    const jobs = (await Promise.all(invoice.jobs.map(getJob))).filter((j): j is Job => Boolean(j));
+    const { left } = invoiceState(id, invoice, byRef(jobs));
+    if (left > 0) await settleInvoice(id, { ref: `demo-${Date.now()}`, pence: left });
+    return go(`${invoicePath(id)}?paid=1`);
   }
   const job = await getJobByLink(id);
   if (!job) return new NextResponse("Not found", { status: 404 });

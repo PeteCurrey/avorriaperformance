@@ -60,18 +60,18 @@ export default async function HomePage() {
         {/* On phones the photo fills the top part only, so the headline sits below the van. */}
         <div className="hero-photo absolute inset-x-0 top-0 h-[60%] lg:h-full">
           <Image
-            src="/images/van-hero-3.jpg"
-            alt="The Avorria Performance van parked on a gravel track, with forest and misty hills behind"
+            src="/images/van-hero-dusk.jpg"
+            alt="The Avorria Performance van on the driveway of a large stone house at dusk, awning out and rear doors open, with a mechanic working on a mountain bike in the lit workshop"
             fill
             priority
             sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
-            className="object-cover object-[62%_0%] lg:object-[100%_0%]"
+            className="hero-frame object-cover"
           />
           <div aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-1/3 bg-gradient-to-t from-panel to-transparent lg:hidden" />
-          <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-2/5 bg-gradient-to-r from-panel/80 to-transparent lg:block" />
+          <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-2/5 bg-gradient-to-r from-panel/30 to-transparent lg:block" />
         </div>
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-60 bg-gradient-to-b from-black/65 to-transparent" />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[52%] bg-gradient-to-t from-panel via-panel/75 to-transparent lg:block" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[48%] bg-gradient-to-t from-panel via-panel/70 to-transparent lg:block" />
         <div className="relative mx-auto grid w-full max-w-[1360px] gap-6 px-5 pb-8 pt-[42svh] sm:px-8 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:px-12 lg:pb-12">
           <h1 className="hero-line font-display text-[2.25rem] sm:text-6xl lg:text-5xl xl:text-[3.9rem]">
             A full bike workshop, parked on your drive.

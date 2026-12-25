@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { recordRefund, settleCheckout } from "@/lib/control/payments";
-import { verifyStripeWebhookSignature, type CheckoutSession } from "@/lib/stripe";
+import { recordRefund, settleCheckout, settleReaderPayment } from "@/lib/control/payments";
+import { recordInvoiceRefund, settleInvoiceCheckout } from "@/lib/control/invoice-payments";
+import { verifyStripeWebhookSignature, type CardPayment, type CheckoutSession } from "@/lib/stripe";
 import { appendAuditLog, readEcosystemDb, writeEcosystemDb } from "@/lib/ecosystem-store";
 import { allocateServicePlanEntitlement, getMembershipConfigs } from "@/lib/entitlements";
 import { MembershipTierId } from "@/types/domain";
@@ -17,9 +18,12 @@ export async function POST(request: NextRequest) {
   // Visits and gift cards. If one can't be saved this fails, so Stripe keeps trying until it is.
   try {
     const { type, data } = JSON.parse(rawBody) as { type: string; data: { object: unknown } };
-    if (type === "checkout.session.completed" && (await settleCheckout(data.object as CheckoutSession))) return NextResponse.json({ received: true });
+    if ((type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") && ((await settleCheckout(data.object as CheckoutSession)) || (await settleInvoiceCheckout(data.object as CheckoutSession)))) return NextResponse.json({ received: true });
+    // A card tapped on a reader, in case the phone that asked for it lost its signal.
+    if (type === "payment_intent.succeeded" && (await settleReaderPayment(data.object as CardPayment))) return NextResponse.json({ received: true });
     if (type === "charge.refunded") {
-      const charge = data.object as { payment_intent?: string | null; amount_refunded?: number; refunded?: boolean };
+      const charge = data.object as { payment_intent?: string | null; amount_refunded?: number; refunded?: boolean; metadata?: Record<string, string> | null };
+      if (charge.payment_intent && charge.metadata?.kind === "invoice" && (await recordInvoiceRefund(charge.metadata.invoice, charge.payment_intent, charge.amount_refunded ?? 0))) return NextResponse.json({ received: true });
       if (charge.payment_intent && (await recordRefund(charge.payment_intent, charge.amount_refunded ?? 0, Boolean(charge.refunded)))) return NextResponse.json({ received: true });
     }
   } catch (error) {
@@ -36,6 +40,8 @@ export async function POST(request: NextRequest) {
           id?: string;
           customer?: string;
           subscription?: string;
+          parent?: { subscription_details?: { subscription?: string } | null } | null;
+          billing_reason?: string;
           amount_paid?: number;
           amount_due?: number;
           metadata?: Record<string, string>;
@@ -55,6 +61,8 @@ export async function POST(request: NextRequest) {
     const obj = event.data.object;
     const meta = obj.metadata ?? {};
     const userId = meta.userId;
+    // Stripe moved this on invoices in 2025. Checkouts still have it at the top.
+    const subscription = obj.subscription ?? obj.parent?.subscription_details?.subscription;
 
     if (event.type === "checkout.session.completed" && userId) {
       if (meta.productType === "membership" && meta.planId) {
@@ -127,8 +135,9 @@ export async function POST(request: NextRequest) {
           });
         }
       }
-    } else if (event.type === "invoice.payment_succeeded" && obj.subscription) {
-      const sub = db.memberships.find((m) => m.stripeSubscriptionId === obj.subscription);
+    } else if (event.type === "invoice.payment_succeeded" && subscription && obj.billing_reason !== "subscription_create") {
+      // The first payment is already recorded when the checkout finishes.
+      const sub = db.memberships.find((m) => m.stripeSubscriptionId === subscription);
       if (sub) {
         const nextEnd = new Date();
         nextEnd.setMonth(nextEnd.getMonth() + (sub.billingCycle === "annual" ? 12 : 1));
@@ -147,8 +156,8 @@ export async function POST(request: NextRequest) {
           createdAt: new Date().toISOString(),
         });
       }
-    } else if (event.type === "invoice.payment_failed" && obj.subscription) {
-      const sub = db.memberships.find((m) => m.stripeSubscriptionId === obj.subscription);
+    } else if (event.type === "invoice.payment_failed" && subscription) {
+      const sub = db.memberships.find((m) => m.stripeSubscriptionId === subscription);
       if (sub) {
         sub.status = "past_due";
         sub.verifiedPayment = false;
@@ -182,7 +191,7 @@ export async function POST(request: NextRequest) {
       actorRole: "system",
       action: `stripe_${event.type}`,
       entityType: "billing",
-      entityId: userId ?? obj.subscription ?? obj.id ?? "stripe",
+      entityId: userId ?? subscription ?? obj.id ?? "stripe",
     });
     await writeEcosystemDb(db);
 

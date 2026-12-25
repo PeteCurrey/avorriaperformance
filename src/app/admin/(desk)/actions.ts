@@ -20,41 +20,17 @@ import { isJpeg, PHOTO_LABELS } from "@/lib/control/labels";
 import { ALL_PERMISSIONS, ROLES, type Permission, type StaffRole } from "@/lib/control/permissions";
 import { addDays, DEFAULT_SETTINGS, getSettings, today, type SiteSettings } from "@/lib/control/settings";
 import { can, changeStaffPassword, isOff, logActivity, MIN_PASSWORD, makeInvite, permissionsOf, requireStaff, type Staff, type StaffRecord } from "@/lib/control/staff";
-import { ControlUnavailableError, deleteRow, getRow, insertRow, listRows, putRow, updateRow } from "@/lib/control/store";
+import { deleteRow, getRow, insertRow, listRows, putRow, updateRow } from "@/lib/control/store";
 import type { EventRecord, ReviewRecord } from "@/lib/control/content";
-import { IntakeUnavailableError, saveIntake, setIntakeStatus } from "@/lib/intake";
+import { pence, read, run, Stop, type Result as FormResult } from "@/lib/control/form";
+import { saveIntake, setIntakeStatus } from "@/lib/intake";
 import { niceDate } from "@/lib/dates";
 import { notifyBooking, notifyClientLink, notifyGift, notifyInvite, notifyOffer, notifyTeamReply, notifyVisit } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createBookingRecord } from "@/lib/store";
 import { bookingRequestSchema } from "@/lib/validation";
 
-export interface Result {
-  ok?: string;
-  error?: string;
-  link?: string;
-}
-
-class Stop extends Error {}
-
-async function run(work: () => Promise<Result>): Promise<Result> {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof Stop || error instanceof JobError) return { error: error.message };
-    if (error instanceof ControlUnavailableError || error instanceof IntakeUnavailableError) return { error: "The database didn't answer, so nothing was saved. Try again." };
-    throw error;
-  }
-}
-
-const pence = (label: string) =>
-  z.string().trim().regex(/^£?\d{1,5}(\.\d{1,2})?$/, `${label} should be a price, like 34 or 34.50.`).transform((v) => Math.round(Number(v.replace("£", "")) * 100));
-
-function read<S extends z.ZodTypeAny>(schema: S, form: FormData): z.output<S> {
-  const parsed = schema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) throw new Stop(parsed.error.issues[0].message);
-  return parsed.data;
-}
+export type Result = FormResult;
 
 /* Visits */
 
@@ -480,7 +456,7 @@ export async function updateStockAction(id: string, _: Result, form: FormData): 
       await logActivity(staff.name, `Took ${gone ?? "a part"} off the stock list`);
     } else {
       const { price, ...s } = read(stockSchema, form);
-      await updateRow<StockItem>("stock", id, () => ({ ...s, pence: price }));
+      await updateRow<StockItem>("stock", id, (old) => ({ ...old, ...s, pence: price }));
       await logActivity(staff.name, `Changed ${s.name} on the stock list`);
     }
     revalidateDesks();

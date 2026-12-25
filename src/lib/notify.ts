@@ -13,6 +13,8 @@ import type { Offer } from "@/lib/control/offers";
 import type { Fault } from "@/lib/control/fleet";
 import { FAULT_KINDS, HANDOVER_LABEL } from "@/lib/control/labels";
 import type { Job } from "@/lib/control/jobs";
+import { totals, type Invoice, type Quote } from "@/lib/control/money";
+import type { Order } from "@/lib/control/office";
 import { isDemoMode } from "@/lib/runtime-mode";
 import type { BookingRecord, CommercialEnquiryInput } from "@/types/domain";
 
@@ -509,4 +511,69 @@ export function notifyTeamReply(to: string, id: string, at: string) {
     { to, subject: "You've got a reply from Avorria", lines: ["We've replied to your message.", `Read it here:\n${SITE_URL}/account/messages`] },
     `team-reply/${id}/${at}`,
   );
+}
+
+/* The office */
+
+/** Something a member of the team has written. The only emails that carry free text, because one of us wrote it. */
+export function notifyWritten(to: string, subject: string, text: string, key: string) {
+  return sendToCustomer({ to, subject, lines: text.split(/\n{2,}/).filter(Boolean) }, `written/${key}`);
+}
+
+export function notifyQuote(q: Quote, path: string) {
+  return sendToCustomer(
+    {
+      to: q.customer.email,
+      subject: `Your quote from Avorria Performance (${q.number})`,
+      lines: ["Here's the quote you asked for.", `See it in full, and say yes or no, here:\n${SITE_URL}${path}`, "Any questions? Reply to this email."],
+      rows: [["Quote", q.number], ["Total", formatGBP(totals(q).total)], ["Good until", formatDate(q.until) ?? q.until]],
+    },
+    `quote/${path.slice(-24)}/${q.history.length}`,
+  );
+}
+
+export function notifyQuoteAnswer(q: Quote, id: string) {
+  const yes = q.status === "accepted";
+  return sendToOwner({ subject: `${yes ? "Accepted" : "Turned down"}: quote ${q.number}, ${formatGBP(totals(q).total)}`, replyTo: q.customer.email, lines: [yes ? "A customer has said yes to a quote. Book the work in and send the invoice." : "A customer has said no to a quote.", `Open it: ${SITE_URL}/admin/quotes/${id}`], rows: [["Customer", q.customer.company || q.customer.name], ["Answered by", q.answeredBy ?? ""]] }, `quote-answer/${id.slice(-24)}/${q.history.length}`);
+}
+
+export function notifyInvoice(i: Invoice, path: string, left: number, chase = false) {
+  return sendToCustomer(
+    {
+      to: i.customer.email,
+      subject: chase ? `Reminder: invoice ${i.number} was due on ${formatDate(i.due)}` : `Invoice ${i.number} from Avorria Performance`,
+      lines: [
+        chase ? "This invoice looks unpaid. If you've paid it in the last few days, thank you, and please ignore this." : "Here's your invoice. Thank you for your business.",
+        `See it, print it and find how to pay here:\n${SITE_URL}${path}`,
+        "Something not right? Reply to this email.",
+      ],
+      rows: [["Invoice", i.number ?? ""], ["To pay", formatGBP(left)], ["Due", formatDate(i.due) ?? i.due], ...(i.po ? [["Your order", i.po] as [string, string]] : [])],
+    },
+    `invoice/${path.slice(-24)}/${i.history.length}`,
+  );
+}
+
+export function notifyInvoicePaid(i: Invoice, id: string, pence: number) {
+  const rows: Array<[string, string]> = [["Invoice", i.number ?? ""], ["Paid", formatGBP(pence)]];
+  const key = `${id.slice(-24)}/${i.payments.length}`;
+  return Promise.all([
+    sendToCustomer({ to: i.customer.email, subject: `Thanks, we've got your payment (${i.number})`, lines: ["We've got your payment, thank you.", `Your invoice is here, for your records:\n${SITE_URL}/invoice/${id}`], rows }, `invoice-paid/${key}`),
+    sendToOwner({ subject: `Paid: ${formatGBP(pence)}, invoice ${i.number}`, lines: [`${i.customer.company || i.customer.name} has paid online.`, `Open it: ${SITE_URL}/admin/invoices/${id}`], rows }, `invoice-paid-owner/${key}`),
+  ]);
+}
+
+/** Money that wasn't owed. A person needs to look. */
+export function notifyInvoiceProblem(i: Invoice, id: string, pence: number) {
+  return sendToOwner(
+    { subject: `Check a payment on invoice ${i.number}`, replyTo: i.customer.email, lines: ["An online payment came in for more than was owed on this invoice. It probably needs a refund, which you make in Stripe.", `Open it: ${SITE_URL}/admin/invoices/${id}`], rows: [["Came in", formatGBP(pence)]] },
+    `invoice-check/${id.slice(-24)}/${i.extra?.length ?? 0}`,
+  );
+}
+
+export function notifyOrder(to: string, o: Order, business: string) {
+  return sendToCustomer({ to, subject: `Order ${o.number} from ${business}`, lines: ["Please could you supply the following? Reply to confirm the price and delivery date."], rows: o.lines.map((l) => [l.name, `${l.qty}`]) }, `order/${o.number}/${o.history.length}`);
+}
+
+export function notifyMorning(day: string, rows: Array<[string, string]>) {
+  return sendToOwner({ subject: `Your day: ${formatDate(day)}`, lines: [rows.length ? "Here's what needs you today." : "Nothing needs you this morning.", `Open the office: ${SITE_URL}/admin`], rows }, `morning/${day}`);
 }

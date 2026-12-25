@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Bars } from "@/components/admin/Bars";
+import { Stats } from "@/components/admin/office";
 import { Box, Empty, Title } from "@/components/admin/ui";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { isUsable, type Gift } from "@/lib/control/gifts";
 import { listRows } from "@/lib/control/store";
+import { getMoney, pulse } from "@/lib/control/money";
 import { amountDue, giftPence, jobTotal, listJobs } from "@/lib/control/jobs";
 import { today } from "@/lib/control/settings";
 import { requireStaff } from "@/lib/control/staff";
@@ -14,25 +17,12 @@ function months(count: number) {
   return Array.from({ length: count }, (_, i) => new Date(Date.UTC(y, m - 1 - (count - 1 - i), 1)).toISOString().slice(0, 7));
 }
 
-function Bars({ rows }: { rows: Array<{ label: string; value: number; show: string }> }) {
-  const top = Math.max(1, ...rows.map((r) => r.value));
-  return (
-    <dl>
-      {rows.map((r) => (
-        <div key={r.label} className="grid grid-cols-[8rem_1fr_auto] items-center gap-4 border-t border-line py-3 first:border-0">
-          <dt>{r.label}</dt>
-          <dd aria-hidden="true" className="h-2.5"><span className="block h-full rounded-r-[4px] bg-livery" style={{ width: `${(r.value / top) * 100}%` }} /></dd>
-          <dd className="text-right">{r.show}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export default async function ReportsPage() {
   await requireStaff("reports");
-  const [jobs, gifts] = await Promise.all([listJobs(), listRows<Gift>("gifts").catch(() => [])]);
-  const online = jobs.reduce((n, j) => n + (j.paid?.method === "Card online" ? j.paid.pence - (j.paid.refundedPence ?? 0) : 0), 0);
+  const [jobs, gifts, money] = await Promise.all([listJobs(), listRows<Gift>("gifts").catch(() => []), getMoney()]);
+  const week = pulse(jobs);
+  const over = week.takePerDay - money.vanDayPence;
+  const online = jobs.reduce((n, j) => n + (j.paid?.method === "Card online" || j.paid?.method === "Card reader" ? j.paid.pence - (j.paid.refundedPence ?? 0) : 0), 0);
   const done = jobs.filter((j) => j.status === "done");
   const total = done.reduce((s, j) => s + jobTotal(j), 0);
   const byService = new Map<string, number>();
@@ -42,8 +32,16 @@ export default async function ReportsPage() {
   return (
     <>
       <Title sub="Finished visits, by the day of the visit. Prices include approved parts.">Figures</Title>
+      <h2 className="font-display mb-3 text-xl">The four to watch, over the last 28 days</h2>
+      <Stats items={[
+        { label: "Taken per day out", value: week.vanDays ? formatGBP(week.takePerDay) : "None yet", note: week.vanDays && money.vanDayPence ? `${formatGBP(Math.abs(over))} ${over < 0 ? "short of" : "over"} what a day costs` : `${week.vanDays} days out` },
+        { label: "Hours booked per day out", value: week.vanDays ? week.hoursPerDay.toFixed(1) : "None yet" },
+        { label: "Workplace days booked", value: week.businessDays, note: "In the next 28 days" },
+        { label: "Customers who came back", value: week.customers ? `${week.returning}%` : "None yet", note: `Of ${week.customers} in the last year` },
+      ]} />
+      <h2 className="font-display mb-3 text-xl">Since you started</h2>
       <dl className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[["Earned so far", formatGBP(total)], ["Visits done", done.length], ["Average visit", done.length ? formatGBP(Math.round(total / done.length)) : "None yet"], ["Still to be paid", formatGBP(jobs.reduce((s, j) => s + amountDue(j), 0))], ["Paid by card online", formatGBP(online)], ["Paid with gift cards", formatGBP(jobs.reduce((s, j) => s + giftPence(j), 0))], ["Gift cards still to be used", formatGBP(gifts.filter((g) => isUsable(g.data)).reduce((s, g) => s + g.data.balance, 0))]].map(([k, v]) => (
+        {[["Earned so far", formatGBP(total)], ["Visits done", done.length], ["Average visit", done.length ? formatGBP(Math.round(total / done.length)) : "None yet"], ["Still to be paid", formatGBP(jobs.reduce((s, j) => s + amountDue(j), 0))], ["Paid through Stripe", formatGBP(online)], ["Paid with gift cards", formatGBP(jobs.reduce((s, j) => s + giftPence(j), 0))], ["Gift cards still to be used", formatGBP(gifts.filter((g) => isUsable(g.data)).reduce((s, g) => s + g.data.balance, 0))]].map(([k, v]) => (
           <div key={k} className="rounded-card border border-line bg-raised p-5"><dt className="text-muted">{k}</dt><dd className="font-display mt-1 text-3xl">{v}</dd></div>
         ))}
       </dl>

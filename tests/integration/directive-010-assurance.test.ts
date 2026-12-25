@@ -47,6 +47,7 @@ describe("Directive 010 — Database Migration, Security, Concurrency, Webhook &
       "0014_accounts_and_field.sql",
       "0015_fleet_tags_and_offers.sql",
       "0016_gift_cards_and_times.sql",
+      "0017_business_management.sql",
     ]);
 
     for (const file of files) {

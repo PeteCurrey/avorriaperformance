@@ -119,6 +119,13 @@ describe("card payments", () => {
     expect(job.history).toHaveLength(1);
     expect(amountDue(job)).toBe(0);
   });
+  it("are recorded when the money arrives after the checkout", async () => {
+    const { reference } = await visit();
+    await send("checkout.session.completed", session(reference, 7100, { payment_status: "unpaid" }));
+    expect((await getJob(reference))!.paid).toBeUndefined();
+    await send("checkout.session.async_payment_succeeded", session(reference, 7100));
+    expect((await getJob(reference))!.paid).toMatchObject({ pence: 7100 });
+  });
   it("keep and flag a second payment", async () => {
     const { reference } = await visit({ paid: { method: "Cash", pence: 7100, at: "2027-01-01" } });
     await send("checkout.session.completed", session(reference, 7100));
@@ -152,7 +159,9 @@ describe("card payments", () => {
     const [, init] = ask.mock.calls[0];
     const form = new URLSearchParams(String(init.body));
     expect(form.get("line_items[0][price_data][unit_amount]")).toBe("7100");
-    expect(form.get("payment_method_types[0]")).toBe("card");
+    expect(form.get("allowed_payment_method_types[0]")).toBe("card");
+    // Stripe refuses the whole request if this old name is sent.
+    expect([...form.keys()].some((k) => k.startsWith("payment_method_types"))).toBe(false);
     expect(form.get("metadata[reference]")).toBe(job.reference);
     expect((init.headers as Record<string, string>)["Idempotency-Key"]).toContain(job.reference);
     expect(await visitCheckout((await getJob(job.reference))!)).toBe("https://checkout.stripe.com/c/1");

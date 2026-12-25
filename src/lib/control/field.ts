@@ -10,6 +10,9 @@ export interface StockItem {
   quantity: number;
   /** Shows as running low at or under this. 0 turns the warning off. */
   lowAt: number;
+  /** What the last one cost us, before VAT. Set when an order arrives. */
+  costPence?: number;
+  supplierId?: string;
 }
 
 /** Empty until the table is ready, so a job sheet always opens. */

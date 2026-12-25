@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
+import { TakeCard } from "@/components/admin/TakeCard";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
 import { Box, Empty, Labelled } from "@/components/admin/ui";
 import { answerFaultAction, dropFeeAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction } from "@/app/admin/(desk)/actions";
@@ -8,6 +9,7 @@ import { chargeableExtras } from "@/lib/booking-calculator";
 import type { StockItem } from "@/lib/control/field";
 import type { Fault } from "@/lib/control/fleet";
 import { FAULT_KINDS, HANDOVER_LABEL } from "@/lib/control/labels";
+import { listReaders } from "@/lib/control/reader";
 import { addDays, today } from "@/lib/control/settings";
 import { amountDue, bikeTitle, giftPence, howPaid, jobTotal, mapLink, READING_LABEL, unattended, visitPath, type Job, type Readings } from "@/lib/control/jobs";
 import type { Row } from "@/lib/control/store";
@@ -191,7 +193,8 @@ export function CustomerBox({ job }: { job: Job }) {
   );
 }
 
-export function PriceBox({ job }: { job: Job }) {
+export async function PriceBox({ job }: { job: Job }) {
+  const readers = amountDue(job) > 0 ? await listReaders() : [];
   const total = jobTotal(job);
   const due = amountDue(job);
   const ask = due || total - giftPence(job);
@@ -205,6 +208,7 @@ export function PriceBox({ job }: { job: Job }) {
       </dl>
       {job.extra?.map((x) => <p key={x.ref} className="mt-3 border-l-4 border-red-600 pl-3">A second payment of {formatGBP(x.pence)} came in {stamp(x.at)}. Refund it in Stripe.</p>)}
       {due > 0 && !job.paid && <p className="mt-3">{formatGBP(due)} to pay. The customer can pay from their visit page.</p>}
+      {readers.length > 0 && <TakeCard reference={job.reference} price={formatGBP(due)} readers={readers} waiting={job.reader?.pence ? job.reader.reader : undefined} />}
       {Boolean(job.lateFeePence) && !job.paid && <ActionForm action={dropFeeAction.bind(null, job.reference)} className="mt-3"><SubmitButton kind="outline">Take the late fee off</SubmitButton></ActionForm>}
       {job.paid ? <p className="mt-3">Paid {howPaid(job)}, {stamp(job.paid.at)}</p> : job.status !== "new" && (job.status !== "cancelled" || due > 0) && (
         <ActionForm action={markPaidAction.bind(null, job.reference)} className="mt-5 grid gap-3 border-t border-line pt-4">
@@ -213,7 +217,7 @@ export function PriceBox({ job }: { job: Job }) {
             <Labelled id="paid" label="Amount (£)"><input id="paid" name="price" required inputMode="decimal" defaultValue={(ask / 100).toFixed(2)} className="field" /></Labelled>
           </div>
           <div><SubmitButton kind="outline">Record payment</SubmitButton></div>
-          <p className="text-sm text-muted">This is a record only. It doesn't take the money.</p>
+          <p className="text-sm text-muted">This is a record only, for money taken another way. It doesn't charge a card.</p>
         </ActionForm>
       )}
     </Box>

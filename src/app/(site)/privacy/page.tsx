@@ -27,6 +27,14 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
     p: "When AI is switched on, what you type in the chat is processed by Anthropic too. We take out email addresses and phone numbers first, and keep a copy for up to 90 days so we can check the answers were right. The booking form inside the chat goes straight to our booking system, not to the AI.",
   },
   {
+    h: "Running the office",
+    p: "We keep notes about our work for you, such as what we agreed on a call, with any quotes and invoices. When AI is switched on, our team uses an AI assistant to look up visits, customers and invoices, and to draft replies. Anthropic processes the names, visit details, notes and enquiries needed to answer. We take out email addresses and phone numbers first. The AI can't send, book or bill anything itself: one of us checks it and does that.",
+  },
+  {
+    h: "Quotes and invoices",
+    p: "Each quote and invoice has a private link that shows your name, business and address. Anyone with the link can open it, so only share it with people who need it. If you accept a quote online, we keep the name you type and the time.",
+  },
+  {
     h: "Your visit page and Passport",
     p: "Each booking has a private link where you can see the visit, approve parts and ask to change it. Anyone with the link can open it, so keep it to yourself. A Passport page shows the bike, the work and the readings, never your name or address.",
   },
@@ -36,7 +44,7 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
   },
   {
     h: "Paying online",
-    p: "Card payments are taken by Stripe on its own page, so we never see your card number. We send Stripe your email, the amount and your visit reference, and it tells us when you've paid. Stripe may also use your details to prevent fraud and meet its own legal duties.",
+    p: "Card and bank payments are taken by Stripe, on its own page or its card reader, so we never see your card number. We send Stripe your email, the amount and your visit or invoice reference, and it tells us when you've paid. Stripe may also use your details to prevent fraud and meet its own legal duties.",
   },
   {
     h: "Gift cards",
@@ -69,7 +77,7 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
   },
   {
     h: "How long we keep it",
-    p: "Booking records are kept for as long as needed for tax and warranty purposes. You can leave the Care list at any time. Closing your account deletes your sign-in, saved bikes and messages, but not the records of past visits.",
+    p: "Booking records are kept for as long as needed for tax and warranty purposes. You can leave the Care list at any time. Closing your account deletes your sign-in, saved bikes and messages, but not the records of past visits, our notes on them, quotes or invoices.",
   },
   {
     h: "Your rights",

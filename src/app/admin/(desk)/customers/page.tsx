@@ -45,6 +45,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               <div className="pb-6 sm:px-2">
                 <p className="flex flex-wrap gap-x-6 gap-y-1"><a href={`mailto:${c.email}`} className="underline underline-offset-4">{c.email}</a><a href={`tel:${c.phone}`} className="underline underline-offset-4">{c.phone}</a></p>
                 <p className="mt-3">Bikes: {[...bikes.values()].map((b, i) => <span key={b.name}>{i > 0 && ", "}{b.passportId ? <Link href={`/passport/${b.passportId}`} className="underline underline-offset-4">{b.name}</Link> : b.name}</span>)}</p>
+                <Link href={`/admin/customers/${clientId(c.email)}`} className="btn btn-primary mt-4">Open their record</Link>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <span className="text-muted">{account?.passwordHash ? `Has an account${account.company ? ` (${account.company})` : ""}` : account?.linkHash ? "Sent an account link, not opened yet" : "No account yet"}</span>
                   {account?.passwordHash && can(staff, "enquiries") && <Link href={`/admin/messages/${clientId(c.email)}`} className="btn btn-outline">Message</Link>}
