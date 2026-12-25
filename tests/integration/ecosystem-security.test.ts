@@ -92,7 +92,7 @@ describe("Ecosystem security, permissions, QR passport, AI & payment lifecycle",
       type: "checkout.session.completed",
       data: { object: { metadata: {} } },
     });
-    const ts = "1700000000";
+    const ts = String(Math.floor(Date.now() / 1000));
     const sig = crypto
       .createHmac("sha256", "whsec_test_avorria")
       .update(`${ts}.${payload}`)

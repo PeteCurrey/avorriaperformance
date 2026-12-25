@@ -9,7 +9,7 @@ export const FAQ_GROUPS: Array<{ title: string; photo: PhotoId; items: Array<{ q
     photo: "vanDriveway",
     items: [
       { q: "How does a visit work?", a: "We park, you hand over the bike, and we work on it in the van. Before we leave, we show you what we found and save it to the bike's Passport." },
-      { q: "Do I have to be there?", a: "At the start and end, yes, and reachable in between in case we need a yes on a part." },
+      { q: "Do I have to be there?", a: "No. Tell us it's in the shed or at reception when you book. We photograph the bike when we arrive and when we put it back. Just keep your phone on, in case we need a yes on a part." },
       { q: "How much space do you need?", a: "A normal parking space, with room to open the side door. A drive, the kerb or a work car park all work." },
       { q: "Do you need power or water?", a: "No. The van carries what it needs." },
       { q: "What if it rains?", a: "We work inside the van, so the visit goes ahead. We'd only move it for something like snow, ice or a severe wind warning, and you'd pay nothing." },
@@ -25,7 +25,8 @@ export const FAQ_GROUPS: Array<{ title: string; photo: PhotoId; items: Array<{ q
       { q: "Can I avoid the call-out charge?", a: "Yes. Share the day with a neighbour. When someone in your part of the postcode books the same day, neither of you pays a call-out. Once your visit is confirmed, your visit page has a link to share. It never shows your name or address." },
       { q: "Are parts included?", a: "No. The price covers labour, plus grease, oil and cleaning. If something needs replacing, we show you the reading and the price, and only fit it if you agree." },
       { q: "Can I supply my own parts?", a: "Yes, and the labour price is the same. Tell us what you have when you book, so we can check it fits." },
-      { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },
+      { q: "When do I pay?", a: "Once the work is done. You can pay by card or gift card on your visit page, or pay your technician. We take nothing when you book." },
+      { q: "Do you sell gift cards?", a: "Yes, from £25. They can be used on any service, part or charge for 24 months." },
       { q: "Can I change or cancel?", a: `${CANCEL_SHORT} You also have 14 days after we confirm to change your mind for any reason, with no late fee. The booking terms explain both.` },
     ],
   },
@@ -44,7 +45,7 @@ export const FAQ_GROUPS: Array<{ title: string; photo: PhotoId; items: Array<{ q
     title: "Booking",
     photo: "roadBike",
     items: [
-      { q: "Why do you ask for a preferred day instead of showing free slots?", a: "We group visits by area so we spend the day fixing bikes, not driving. We'll confirm your day and time by email or phone." },
+      { q: "Can I pick an exact time?", a: "Yes. The booking form shows the real gaps in our diary for the work you've picked. We then confirm it by email or phone. A very long job starts with a part of the day, and we plan the rest with you." },
       { q: "I don't know what's wrong. What do I book?", a: "Ask the desk, or book an Essential Check. We'll find the fault and price the fix before doing it." },
       { q: "Will you remind me when the bike is due?", a: "If you'd like. When something's due, we email you a day we're already nearby and a set price, and you can book it in one tap. You can say no when you book, or stop the emails at any time." },
       { q: "Do you look after fleets?", a: "Yes. Put a free QR tag on each bike and riders can report a fault with no app or login. You see which bikes are off the road, and book them all in one visit with one invoice." },

@@ -5,6 +5,8 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { BikeWork, CustomerBox, FaultsBox, HistoryBox, NotesBox, PartsBox, PhotosBox, PriceBox, stamp } from "@/components/admin/JobSheet";
 import { Box, Labelled, Status, Title } from "@/components/admin/ui";
 import { assignAction, confirmVisitAction, keepVisitAction, moveVisitAction } from "@/app/admin/(desk)/actions";
+import { formatGBP } from "@/data/services";
+import { LATE_FEE_PENCE } from "@/data/terms";
 import { faultsForJob } from "@/lib/control/fleet";
 import { listStock } from "@/lib/control/field";
 import { getJob, SOURCE_LABEL, START } from "@/lib/control/jobs";
@@ -83,7 +85,7 @@ export default async function JobPage({ params }: Props) {
               <div className="flex flex-wrap gap-3">
                 {job.status === "confirmed" && <ActionForm action={moveVisitAction.bind(null, ref)}><SubmitButton name="to" value="in_progress">Start work</SubmitButton></ActionForm>}
                 {job.status === "in_progress" && <ActionForm action={moveVisitAction.bind(null, ref)}><SubmitButton name="to" value="done">Finish and tell the customer</SubmitButton></ActionForm>}
-                {manage && open && <ActionForm action={moveVisitAction.bind(null, ref)} confirm={`Cancel this visit and tell ${job.customer.name}?`}><SubmitButton kind="outline" name="to" value="cancelled">Cancel visit</SubmitButton></ActionForm>}
+                {manage && open && <ActionForm action={moveVisitAction.bind(null, ref)} confirm={`Cancel this visit and tell ${job.customer.name}?`} className="grid w-full gap-3 border-t border-line pt-4"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="lateFee" className="h-5 w-5 shrink-0 accent-[var(--accent)]" /> Charge the {formatGBP(LATE_FEE_PENCE)} late fee</label><p className="text-sm text-muted">Only with less than 24 hours' notice, after their 14 days to cancel, and if you can't fill the slot.</p><div><SubmitButton kind="outline" name="to" value="cancelled">Cancel visit</SubmitButton></div></ActionForm>}
                 {manage && job.status === "cancelled" && <ActionForm action={moveVisitAction.bind(null, ref)}><SubmitButton kind="outline" name="to" value="new">Reopen</SubmitButton></ActionForm>}
               </div>
               {job.status === "new" && <p className="mt-3 text-sm text-muted">Confirm the day first, then you can start work.</p>}

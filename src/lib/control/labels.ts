@@ -1,4 +1,13 @@
-export const PHOTO_LABELS = ["Before", "Found", "After"] as const;
+/** Arrival and Returned show how we found a bike nobody handed us, and how we left it. */
+export const PHOTO_LABELS = ["Arrival", "Before", "Found", "After", "Returned"] as const;
+
+export type Handover = "meet" | "leave" | "reception";
+
+export const HANDOVER_LABEL: Record<Handover, string> = {
+  meet: "I'll be there",
+  leave: "It'll be in a shed, garage or side passage",
+  reception: "It'll be at a reception or with a neighbour",
+};
 
 /** Fixed choices, so what a stranger types never shows on the public scan page. */
 export const FAULT_KINDS = {

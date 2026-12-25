@@ -4,7 +4,7 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { TokenFromHash } from "@/components/admin/TokenFromHash";
 import { MIN_PASSWORD } from "@/lib/control/staff";
 
-export const metadata: Metadata = { title: "Choose your password", referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Choose your password", referrer: "same-origin" };
 
 export default function JoinPage() {
   return (
@@ -14,7 +14,7 @@ export default function JoinPage() {
       <ActionForm action={joinAction} className="mt-6 space-y-5">
         <TokenFromHash />
         <div><label htmlFor="password" className="mono-label">New password</label><input id="password" name="password" type="password" required minLength={MIN_PASSWORD} autoComplete="new-password" className="field mt-2" /></div>
-        <SubmitButton>Save and sign in</SubmitButton>
+        <SubmitButton waits>Save and sign in</SubmitButton>
       </ActionForm>
     </>
   );

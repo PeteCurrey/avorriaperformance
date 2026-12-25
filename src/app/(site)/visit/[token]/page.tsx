@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
-import { answerPartAction, approveAllAction, requestChangeAction, reviewAction } from "@/app/(site)/visit/actions";
+import { answerPartAction, approveAllAction, giftCardAction, handoverAction, payAction, requestChangeAction, reviewAction } from "@/app/(site)/visit/actions";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { CANCEL_SHORT } from "@/data/terms";
 import { chargeableExtras } from "@/lib/booking-calculator";
-import { bikeTitle, getJobByLink, jobTotal, partsPence, type JobStatus } from "@/lib/control/jobs";
+import { HandoverFields } from "@/components/booking/HandoverFields";
+import { HANDOVER_LABEL } from "@/lib/control/labels";
+import { canPayOnline } from "@/lib/control/payments";
+import { amountDue, bikeTitle, getJobByLink, giftPence, howPaid, jobTotal, partsPence, unattended, type JobStatus } from "@/lib/control/jobs";
 import { currentClient } from "@/lib/control/clients";
 import { ShareDay } from "@/components/street/ShareDay";
 import { getSettings, today } from "@/lib/control/settings";
@@ -14,7 +17,7 @@ import { niceDate, WINDOW_LABEL } from "@/lib/dates";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your visit", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Your visit", robots: { index: false, follow: false }, referrer: "same-origin" };
 
 const HEADLINE: Record<JobStatus, string> = {
   new: "We've got your request",
@@ -25,12 +28,14 @@ const HEADLINE: Record<JobStatus, string> = {
 };
 const STEPS: Array<[JobStatus, string]> = [["new", "Requested"], ["confirmed", "Confirmed"], ["in_progress", "In the stand"], ["done", "Done"]];
 
-export default async function VisitPage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+export default async function VisitPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ paid?: string }> }) {
+  const [{ token }, { paid: back }] = await Promise.all([params, searchParams]);
   const job = await getJobByLink(decodeURIComponent(token)).catch(() => null);
   if (!job) notFound();
   const signedIn = (await currentClient().catch(() => null))?.email === job.customer.email;
   const photos = job.photos ?? [];
+  const owed = amountDue(job);
+  const late = job.status === "cancelled" && Boolean(job.lateFeePence);
   const due = job.onWay && new Date(Date.parse(job.onWay.at) + job.onWay.minutes * 60_000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
 
   const asked = job.parts.filter((p) => p.status === "asked");
@@ -45,10 +50,14 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
       <p className="text-muted">{signedIn && <><Link href="/account/visits" className="underline underline-offset-4">Your visits</Link> / </>}Visit {job.reference}</p>
       <h1 className="font-display mt-2 text-4xl sm:text-5xl">{due && job.status === "confirmed" ? "We're on our way" : HEADLINE[job.status]}</h1>
       <p className="mt-4 text-xl">
-        {niceDate(job.date)}, {job.time ? `arriving about ${job.time}` : WINDOW_LABEL[job.window].toLowerCase()}
+        {niceDate(job.date)}, {job.time ? `${job.status === "new" ? "you asked for" : "arriving about"} ${job.time}` : WINDOW_LABEL[job.window].toLowerCase()}
       </p>
       {due && job.status === "confirmed" && <p className="mt-4 border-l-4 border-livery pl-3">We should be with you about {due}. Please leave us a parking space.</p>}
       {job.status === "new" && <p className="mt-2 text-muted">This is the day you asked for. It's booked once we confirm it.</p>}
+
+      {back && (
+        <p role="status" className="mt-6 border-l-4 border-livery pl-3">{job.paid ? "Thank you, that's paid. This page is your record of it." : "We're waiting for your card payment to come through. It usually takes a few seconds, so refresh this page. Please don't pay twice."}</p>
+      )}
 
       {job.status !== "cancelled" && (
         <ol className="mt-8 grid grid-cols-4 gap-2" data-still>
@@ -123,11 +132,14 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
           )}
           <h2 className="font-display mt-10 text-2xl">Where</h2>
           <p className="mt-2">{job.address}, {job.postcode}</p>
+          {job.handover && unattended(job) && <p className="mt-2 text-muted">You won't be there. {HANDOVER_LABEL[job.handover.how]}: {job.handover.note}</p>}
         </section>
 
         <section className="rounded-card self-start bg-raised p-6">
-          <h2 className="font-display text-2xl">Price</h2>
+          <h2 className="font-display text-2xl">{owed > 0 ? "To pay" : "Price"}</h2>
           <dl className="mt-4 space-y-2">
+            {late && <div className="flex justify-between"><dt className="text-muted">Cancelled with less than 24 hours' notice</dt><dd>{formatGBP(job.lateFeePence!)}</dd></div>}
+            {!late && <>
             {([["Labour", job.labourPence], ["Call-out", job.callOutPence], ["Travel", job.travelFeePence]] as const).map(([k, v]) =>
               v > 0 ? <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{formatGBP(v)}</dd></div> : null,
             )}
@@ -138,12 +150,40 @@ export default async function VisitPage({ params }: { params: Promise<{ token: s
               </div>
             ))}
             <div className="flex justify-between border-t border-line pt-3 text-xl"><dt>{partsPence(job) || job.status === "done" ? "Total" : "Total before parts"}</dt><dd>{formatGBP(jobTotal(job))}</dd></div>
+            {giftPence(job) > 0 && <div className="flex justify-between"><dt className="text-muted">Gift card</dt><dd>−{formatGBP(giftPence(job))}</dd></div>}
+            {giftPence(job) > 0 && owed > 0 && <div className="flex justify-between border-t border-line pt-3 text-xl"><dt>Left to pay</dt><dd>{formatGBP(owed)}</dd></div>}
+            </>}
           </dl>
-          <p className="mt-3 text-sm text-muted">{job.paid ? `Paid ${formatGBP(job.paid.pence)} by ${job.paid.method.toLowerCase()}.` : "Nothing has been paid yet."}</p>
+          <p className="mt-3 text-sm text-muted">{job.paid ? `Paid ${howPaid(job)}.` : owed > 0 ? "" : job.status === "cancelled" ? "Nothing to pay." : "Nothing to pay until the work is done. You can use a card or a gift card here."}</p>
+          {owed > 0 && canPayOnline() && !back && (
+            <div className="mt-5 grid gap-5">
+              <ActionForm action={payAction.bind(null, token)} go><SubmitButton>Pay {formatGBP(owed)} by card</SubmitButton></ActionForm>
+              <p className="text-sm text-muted">You pay on Stripe's secure page. We never see your card number.</p>
+            </div>
+          )}
+          {owed > 0 && !canPayOnline() && <p className="mt-3">Pay your technician, or <Link href="/contact" className="underline">send us a message</Link>.</p>}
+          {owed > 0 && !late && !back && (
+            <ActionForm action={giftCardAction.bind(null, token)} className="mt-6 grid gap-3 border-t border-line pt-5">
+              <label htmlFor="gift-code" className="mono-label">Got a gift card?</label>
+              <input id="gift-code" name="code" required maxLength={40} autoComplete="off" spellCheck={false} placeholder="AV-XXXX-XXXX-XXXX" className="field uppercase placeholder:normal-case" />
+              <div><SubmitButton kind="outline">Use it</SubmitButton></div>
+            </ActionForm>
+          )}
         </section>
       </div>
 
       {share && <div className="mt-12"><ShareDay url={`${SITE_URL}/street/${job.streetCode}`} day={niceDate(job.date)} hasCallOut={job.callOutPence > 0} /></div>}
+
+      {open && (
+        <section className="mt-12 border-t border-line pt-8">
+          <h2 className="font-display text-2xl">No need to be home</h2>
+          <p className="mt-2 max-w-2xl text-muted">Tell us where the bike will be and we'll do the rest. You can change this until we start.</p>
+          <ActionForm action={handoverAction.bind(null, token)} className="mt-5 grid max-w-xl gap-4">
+            <HandoverFields key={job.handover?.how ?? "meet"} how={job.handover?.how} note={job.handover?.note} />
+            <div><SubmitButton kind="outline">Save</SubmitButton></div>
+          </ActionForm>
+        </section>
+      )}
 
       {open && (
         <section className="mt-12 border-t border-line pt-8">

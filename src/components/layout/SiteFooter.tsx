@@ -19,6 +19,7 @@ const GROUPS = [
       { href: "/memberships", label: "Care plans" },
       { href: "/passport", label: "Bike Passport" },
       { href: "/ai-bike-doctor", label: "Ask the desk" },
+      { href: "/gift-cards", label: "Gift cards" },
       { href: "/faq", label: "Questions" },
     ],
   },

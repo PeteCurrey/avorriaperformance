@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Box, Empty, Title } from "@/components/admin/ui";
 import { formatGBP, getServiceBySlug } from "@/data/services";
-import { jobTotal, listJobs } from "@/lib/control/jobs";
+import { isUsable, type Gift } from "@/lib/control/gifts";
+import { listRows } from "@/lib/control/store";
+import { amountDue, giftPence, jobTotal, listJobs } from "@/lib/control/jobs";
 import { today } from "@/lib/control/settings";
 import { requireStaff } from "@/lib/control/staff";
 
@@ -29,10 +31,10 @@ function Bars({ rows }: { rows: Array<{ label: string; value: number; show: stri
 
 export default async function ReportsPage() {
   await requireStaff("reports");
-  const jobs = await listJobs();
+  const [jobs, gifts] = await Promise.all([listJobs(), listRows<Gift>("gifts").catch(() => [])]);
+  const online = jobs.reduce((n, j) => n + (j.paid?.method === "Card online" ? j.paid.pence - (j.paid.refundedPence ?? 0) : 0), 0);
   const done = jobs.filter((j) => j.status === "done");
   const total = done.reduce((s, j) => s + jobTotal(j), 0);
-  const unpaid = done.filter((j) => !j.paid);
   const byService = new Map<string, number>();
   for (const b of jobs.filter((j) => j.status !== "cancelled").flatMap((j) => j.bikes)) byService.set(b.serviceSlug, (byService.get(b.serviceSlug) ?? 0) + 1);
   const sources = (["website", "chat", "phone", "fleet", "reminder"] as const).map((s) => ({ s, n: jobs.filter((j) => j.source === s).length }));
@@ -41,7 +43,7 @@ export default async function ReportsPage() {
     <>
       <Title sub="Finished visits, by the day of the visit. Prices include approved parts.">Figures</Title>
       <dl className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[["Earned so far", formatGBP(total)], ["Visits done", done.length], ["Average visit", done.length ? formatGBP(Math.round(total / done.length)) : "None yet"], ["Done but not marked paid", formatGBP(unpaid.reduce((s, j) => s + jobTotal(j), 0))]].map(([k, v]) => (
+        {[["Earned so far", formatGBP(total)], ["Visits done", done.length], ["Average visit", done.length ? formatGBP(Math.round(total / done.length)) : "None yet"], ["Still to be paid", formatGBP(jobs.reduce((s, j) => s + amountDue(j), 0))], ["Paid by card online", formatGBP(online)], ["Paid with gift cards", formatGBP(jobs.reduce((s, j) => s + giftPence(j), 0))], ["Gift cards still to be used", formatGBP(gifts.filter((g) => isUsable(g.data)).reduce((s, g) => s + g.data.balance, 0))]].map(([k, v]) => (
           <div key={k} className="rounded-card border border-line bg-raised p-5"><dt className="text-muted">{k}</dt><dd className="font-display mt-1 text-3xl">{v}</dd></div>
         ))}
       </dl>

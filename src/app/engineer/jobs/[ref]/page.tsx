@@ -7,7 +7,7 @@ import { VisitSteps } from "@/components/dash/VisitSteps";
 import { hours, requireEngineer } from "@/lib/control/engineer";
 import { faultsForJob } from "@/lib/control/fleet";
 import { listStock } from "@/lib/control/field";
-import { getJob } from "@/lib/control/jobs";
+import { getJob, unattended } from "@/lib/control/jobs";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
 
 type Props = { params: Promise<{ ref: string }> };
@@ -24,6 +24,7 @@ export default async function EngineerJobPage({ params }: Props) {
     job.bikes.some((b) => !b.workDone.trim()) && "Write what was done on each bike",
     faults.some((f) => f.data.status === "booked" && !f.data.answer) && "Say whether each reported fault is fixed",
     job.parts.some((p) => p.status === "asked") && "Get a yes or no on every part",
+    unattended(job) && !job.photos?.some((p) => p.label === "Returned") && "Put the bike back and add a Returned photo",
     !job.paid && "Record the payment, if they're paying now",
   ].filter(Boolean);
 

@@ -5,9 +5,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { formatGBP, getServiceBySlug } from "@/data/services";
-import { answerPart, addJob, editJob, getJob, jobTotal, JobError, moveJob, STATUS_LABEL, visitPath, writePassports, type Job, type JobStatus } from "@/lib/control/jobs";
+import { amountDue, answerPart, addJob, editJob, getJob, JobError, moveJob, STATUS_LABEL, visitPath, writePassports, type Job, type JobStatus } from "@/lib/control/jobs";
 import { addMessage, makeClientLink, type ClientRecord } from "@/lib/control/clients";
 import { confirmJob } from "@/lib/control/bookings";
+import { closeCheckout } from "@/lib/control/payments";
+import { GIFT_MAX, GIFT_MIN, giftPath, issueGift, type Gift } from "@/lib/control/gifts";
+import { LATE_FEE_PENCE } from "@/data/terms";
 import { closeOffer, makeOffer, offerPath, reminderDesk, type Offer } from "@/lib/control/offers";
 import { setReminders } from "@/lib/control/reminders";
 import { findNearbyDays } from "@/lib/control/street";
@@ -21,7 +24,7 @@ import { ControlUnavailableError, deleteRow, getRow, insertRow, listRows, putRow
 import type { EventRecord, ReviewRecord } from "@/lib/control/content";
 import { IntakeUnavailableError, saveIntake, setIntakeStatus } from "@/lib/intake";
 import { niceDate } from "@/lib/dates";
-import { notifyBooking, notifyClientLink, notifyInvite, notifyOffer, notifyTeamReply, notifyVisit } from "@/lib/notify";
+import { notifyBooking, notifyClientLink, notifyGift, notifyInvite, notifyOffer, notifyTeamReply, notifyVisit } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createBookingRecord } from "@/lib/store";
 import { bookingRequestSchema } from "@/lib/validation";
@@ -150,7 +153,11 @@ export async function moveVisitAction(reference: string, _: Result, form: FormDa
     const to = read(z.object({ to: z.enum(["new", "in_progress", "done", "cancelled"]) }), form).to as JobStatus;
     if ((to === "cancelled" || to === "new") && !can(staff, "jobs_all")) throw new Stop("Only a manager can do that.");
     if (to === "done") checkAnswered(await faultsForJob(reference));
-    let saved = await editJob(reference, staff.name, `Marked ${STATUS_LABEL[to].toLowerCase()}`, (j) => moveJob(j, to));
+    const fee = to === "cancelled" && form.get("lateFee") === "on";
+    let saved = await editJob(reference, staff.name, `Marked ${STATUS_LABEL[to].toLowerCase()}${fee ? `, with the ${formatGBP(LATE_FEE_PENCE)} late fee` : ""}`, (j) => {
+      if (fee && j.paid) throw new JobError("This visit already has a payment on it.");
+      return { ...moveJob(j, to), ...(fee ? { lateFeePence: LATE_FEE_PENCE } : {}) };
+    });
     if (!saved) throw new Stop("That visit no longer exists.");
     if (to === "done") {
       await countOffStock(saved);
@@ -235,7 +242,8 @@ export async function addPhotoAction(reference: string, label: string, jpeg: str
     try {
       const saved = await editJob(reference, staff.name, `Added a photo (${known.toLowerCase()})`, (j) => {
         if (j.status === "done" || j.status === "cancelled") throw new JobError("This visit is closed.");
-        if ((j.photos ?? []).length >= MAX_PHOTOS) throw new JobError(`That's the most photos for one visit (${MAX_PHOTOS}).`);
+        // The one that lets the visit finish always fits.
+        if (known !== "Returned" && (j.photos ?? []).length >= MAX_PHOTOS) throw new JobError(`That's the most photos for one visit (${MAX_PHOTOS}).`);
         return { ...j, photos: [...(j.photos ?? []), { id, label: known, who: staff.name, at: new Date().toISOString() }] };
       });
       if (saved) refreshJob(saved);
@@ -337,7 +345,13 @@ export async function markPaidAction(reference: string, _: Result, form: FormDat
     const { staff, job } = await jobFor(reference);
     const p = read(z.object({ method: z.enum(["Card", "Cash", "Bank transfer", "Invoice"]), price: pence("The amount") }), form);
     if (job.paid) throw new Stop("A payment is already recorded.");
-    const saved = await editJob(reference, staff.name, `Recorded ${formatGBP(p.price)} paid by ${p.method.toLowerCase()}${p.price === jobTotal(job) ? "" : ` (total was ${formatGBP(jobTotal(job))})`}`, (j) => ({ ...j, paid: { method: p.method, pence: p.price, at: new Date().toISOString() } }));
+    // So they can't pay online as well.
+    await closeCheckout(job);
+    const due = amountDue(job);
+    const saved = await editJob(reference, staff.name, `Recorded ${formatGBP(p.price)} paid by ${p.method.toLowerCase()}${!due || p.price === due ? "" : ` (${formatGBP(due)} was due)`}`, (j) => {
+      if (j.paid) throw new JobError("A payment is already recorded.");
+      return { ...j, paid: { method: p.method, pence: p.price, at: new Date().toISOString() } };
+    });
     if (saved) refreshJob(saved);
     return { ok: "Recorded." };
   });
@@ -377,6 +391,62 @@ export async function phoneBookingAction(_: Result, form: FormData): Promise<Res
   });
   if (result.error) return result;
   redirect(`/admin/jobs/${reference}`);
+}
+
+/** Takes off a late fee that was added by mistake, or once the slot's been filled. */
+export async function dropFeeAction(reference: string): Promise<Result> {
+  return run(async () => {
+    const { staff, job } = await jobFor(reference);
+    if (!can(staff, "jobs_all")) throw new Stop("Only a manager can do that.");
+    await closeCheckout(job);
+    const saved = await editJob(reference, staff.name, "Took the late fee off", (j) => {
+      if (j.paid) throw new JobError("They've already paid it. Refund it in Stripe if it was taken online.");
+      return { ...j, lateFeePence: undefined };
+    });
+    if (saved) refreshJob(saved);
+    return { ok: "Taken off. Let the customer know." };
+  });
+}
+
+/* Gift cards */
+
+export async function issueGiftAction(_: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    const g = read(
+      z.object({
+        price: pence("The amount").pipe(z.number().min(GIFT_MIN, `The least is ${formatGBP(GIFT_MIN)}.`).max(GIFT_MAX, `The most is ${formatGBP(GIFT_MAX)}.`)),
+        method: z.enum(["Card", "Cash", "Bank transfer", "Free"]),
+        to: text(60),
+        from: text(60),
+        message: text(300),
+        name: z.string().trim().min(2, "Who bought it?").max(120),
+        email: z.string().trim().email("Check the email address."),
+      }),
+      form,
+    );
+    const { id, gift } = await issueGift({ pence: g.price, to: g.to, from: g.from, message: g.message, buyer: { name: g.name, email: g.email.toLowerCase() } }, staff.name, g.method);
+    const [emailed] = await notifyGift(gift, giftPath(id));
+    await logActivity(staff.name, `Made a ${formatGBP(g.price)} gift card (${g.method.toLowerCase()})`);
+    revalidateDesks();
+    return emailed ? { ok: "Made, and emailed to them." } : { ok: "Made. The email didn't go, so send them this link yourself.", link: `${SITE_URL}${giftPath(id)}` };
+  });
+}
+
+/** Stops a lost or refunded card being used, or turns it back on. */
+export async function stopGiftAction(id: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const staff = await requireStaff("jobs_all");
+    const on = form.get("to") === "on";
+    const saved = await updateRow<Gift>("gifts", id, (g) => {
+      if (g.status !== (on ? "stopped" : "active")) throw new Stop("That card has changed since you opened this page. Refresh it.");
+      return { ...g, status: on ? "active" : "stopped" };
+    });
+    if (!saved) throw new Stop("That card no longer exists.");
+    await logActivity(staff.name, `${on ? "Turned on" : "Stopped"} a gift card ending ${saved.code?.slice(-4)}`);
+    revalidateDesks();
+    return { ok: on ? "It works again." : "Stopped. If they're owed a refund, make it in Stripe." };
+  });
 }
 
 /* The van, stock and time off */
@@ -587,13 +657,18 @@ export async function bookingRulesAction(_: Result, form: FormData): Promise<Res
         noticeDays: z.coerce.number().int().min(1, "Give yourself at least one day's notice.").max(60),
         maxVisitsPerDay: z.coerce.number().int().min(0).max(50),
         closedDates: z.string().max(4000),
+        opens: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Set when you start."),
+        closes: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Set when you finish."),
+        gap: z.coerce.number().int().min(0).max(180),
+        vans: z.coerce.number().int().min(1, "You need at least one van.").max(50),
       }),
       form,
     );
+    if (b.closes <= b.opens) throw new Stop("The day has to finish after it starts.");
     const closedDates = [...new Set(b.closedDates.split(/[\s,]+/).filter(Boolean))].sort();
     const bad = closedDates.find((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)));
     if (bad) throw new Stop(`"${bad}" isn't a date. Write them like 2027-04-02.`);
-    return saveSettings((s) => ({ ...s, bookings: { ...b, closedDates, paused: form.get("paused") === "on", sundays: form.get("sundays") === "on" } }), "Changed the booking rules");
+    return saveSettings((s) => ({ ...s, bookings: { ...b, closedDates, paused: form.get("paused") === "on", sundays: form.get("sundays") === "on", times: form.get("times") === "on", autoConfirm: form.get("autoConfirm") === "on" } }), "Changed the booking rules");
   });
 }
 

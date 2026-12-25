@@ -61,6 +61,7 @@ export const MEGA_MENU: MegaMenuSection[] = [
     links: [
       { label: "Bike Passport", href: "/passport", detail: "A service record for every bike" },
       { label: "Ask the desk", href: "/ai-bike-doctor", detail: "Describe a fault, get a likely cause" },
+      { label: "Gift cards", href: "/gift-cards", detail: "A workshop visit for someone else" },
       { label: "Questions", href: "/faq", detail: "Parts, payment, space and weather" },
       { label: "Booking terms", href: "/terms", detail: "Cancelling, call-out and guarantee" },
     ],

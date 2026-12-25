@@ -38,7 +38,7 @@ const STATIONS: Array<{ photo: PhotoId; title: string; body: string }> = [
 const ON_SITE = [
   { title: "Space", body: "A normal parking space, with room to open the side door." },
   { title: "Power and water", body: "Nothing from you. The van carries what it needs." },
-  { title: "You", body: "Be there to hand over the bike and approve any parts. In between, get on with your day." },
+  { title: "You", body: "Hand over the bike, or tell us which shed or reception it's in. Keep your phone on in case we need a yes on a part." },
 ];
 
 export default function MobileWorkshopPage() {

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// These sign in and follow one job across several people's screens, checking phone widths as they go. Once is enough.
+const LONG = /(control-room|dashboards|growth|money)\.spec\.ts/;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -18,10 +21,12 @@ export default defineConfig({
     },
     {
       name: "tablet-chrome",
+      testIgnore: LONG,
       use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } },
     },
     {
       name: "mobile-chrome",
+      testIgnore: LONG,
       use: { ...devices["Pixel 7"] },
     },
   ],

@@ -195,6 +195,11 @@ export interface BookingRequestInput {
   additionalNotes?: string;
   preferredDate: string;
   preferredWindow: "morning" | "midday" | "afternoon";
+  /** An exact arrival time picked from the diary. */
+  preferredTime?: string;
+  /** Who we get the bike from. Missing means in person. */
+  handover?: "meet" | "leave" | "reception";
+  handoverNote?: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;

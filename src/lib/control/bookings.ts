@@ -1,6 +1,7 @@
 import { addJob, editJob, getJob, moveJob, type Job } from "@/lib/control/jobs";
 import { newStreetCode, thankTheHost } from "@/lib/control/street";
 import { ControlUnavailableError } from "@/lib/control/store";
+import { windowOf } from "@/lib/dates";
 import { saveIntake } from "@/lib/intake";
 import type { BookingRecord } from "@/types/domain";
 
@@ -17,8 +18,6 @@ export interface Slot {
   time: string;
   assignedTo?: string;
 }
-
-export const windowOf = (time: string) => (time < "11:30" ? "morning" : time < "14:30" ? "midday" : "afternoon") as "morning" | "midday" | "afternoon";
 
 /** Confirms a visit and opens the day to neighbours. */
 export async function confirmJob(reference: string, who: string, what: string, slot: Slot): Promise<Job | null> {

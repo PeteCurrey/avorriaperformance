@@ -26,6 +26,16 @@ export default async function SettingsPage() {
             <Labelled id="noticeDays" label="Days' notice you need"><input id="noticeDays" name="noticeDays" type="number" min={1} max={60} defaultValue={bookings.noticeDays} className="field" /></Labelled>
             <Labelled id="maxVisitsPerDay" label="Most visits in a day" hint="0 for no limit. A full day can't be picked."><input id="maxVisitsPerDay" name="maxVisitsPerDay" type="number" min={0} max={50} defaultValue={bookings.maxVisitsPerDay} className="field" /></Labelled>
             <div className="sm:col-span-2"><Labelled id="closedDates" label="Days you're closed" hint="One per line, like 2027-04-02."><textarea id="closedDates" name="closedDates" rows={4} defaultValue={bookings.closedDates.join("\n")} className="field" /></Labelled></div>
+            <div className="border-t border-line pt-4 sm:col-span-2">
+              <Tick name="times" on={bookings.times}>Offer real arrival times from the diary</Tick>
+              <p className="text-sm text-muted">Off asks for morning, midday or afternoon.</p>
+              <Tick name="autoConfirm" on={bookings.autoConfirm}>Confirm a visit straight away when someone picks a free time</Tick>
+              <p className="text-sm text-muted">Only inside the areas you cover. Leave it off to check each one yourself.</p>
+            </div>
+            <Labelled id="opens" label="First arrival"><input id="opens" name="opens" type="time" required defaultValue={bookings.opens} className="field" /></Labelled>
+            <Labelled id="closes" label="Finished by"><input id="closes" name="closes" type="time" required defaultValue={bookings.closes} className="field" /></Labelled>
+            <Labelled id="gap" label="Minutes between visits" hint="For driving and packing up."><input id="gap" name="gap" type="number" min={0} max={180} defaultValue={bookings.gap} className="field" /></Labelled>
+            <Labelled id="vans" label="Vans on the road" hint="Never offers more visits at once than there are engineers in that day."><input id="vans" name="vans" type="number" min={1} max={50} defaultValue={bookings.vans} className="field" /></Labelled>
             <div><SubmitButton>Save booking rules</SubmitButton></div>
           </ActionForm>
         </Box>

@@ -1,13 +1,13 @@
 import crypto from "crypto";
 import { getServiceBySlug } from "@/data/services";
 import { calculateBookingQuote } from "@/lib/booking-calculator";
-import { confirmJob, placeBooking, type Slot, windowOf } from "@/lib/control/bookings";
+import { confirmJob, placeBooking, type Slot } from "@/lib/control/bookings";
 import { JobError, listJobs, START, type Job, type PassportRecord } from "@/lib/control/jobs";
 import { reminderKey } from "@/lib/control/reminders";
 import { addDays, getAvailability, getSettings, today, type Availability } from "@/lib/control/settings";
 import { sectorOf } from "@/lib/control/street";
 import { deleteOlderThan, getRow, insertRow, listRows, listRowsBy, updateRow, type Row } from "@/lib/control/store";
-import { dayProblem } from "@/lib/dates";
+import { dayProblem, windowOf } from "@/lib/dates";
 import { createBookingRecord } from "@/lib/store";
 import type { BicycleType, BookingRequestInput } from "@/types/domain";
 
@@ -52,8 +52,7 @@ const REST_DAYS = 30;
 /** How far ahead an offered visit can be. */
 const WITHIN = 28;
 const GAP = 30;
-const DAY_START = 8 * 60 + 30;
-const DAY_END = 17 * 60 + 30;
+const HOURS = { opens: "08:30", closes: "17:30" };
 
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -63,17 +62,20 @@ const outward = (postcode: string) => postcode.trim().split(" ")[0].toUpperCase(
 /** Something already in the diary: a visit, or a slot held for an offer that hasn't been answered. */
 type Busy = Pick<Job, "date" | "minutes" | "assignedTo"> & { time: string };
 
+/** Confirmed visits, and requests for an exact time. */
+const holdsTime = (j: Job) => j.status === "confirmed" || j.status === "in_progress" || (j.status === "new" && Boolean(j.time));
+
 /** One van until there are more, so an unassigned visit counts as busy for everyone. */
-export function isFree(busy: Busy[], slot: Slot, minutes: number): boolean {
+export function isFree(busy: Busy[], slot: Slot, minutes: number, hours = HOURS): boolean {
   const start = mins(slot.time);
-  if (start < DAY_START || start + minutes > DAY_END) return false;
+  if (start < mins(hours.opens) || start + minutes > mins(hours.closes)) return false;
   return !busy.some((b) => b.date === slot.date && (!b.assignedTo || !slot.assignedTo || b.assignedTo === slot.assignedTo) && mins(b.time) < start + minutes + GAP && start < mins(b.time) + b.minutes + GAP);
 }
 
 /** The soonest time next to a confirmed visit nearby: the same few streets first, then the same postcode area. */
-export function findSlot(jobs: Job[], held: Busy[], postcode: string, minutes: number, availability: Availability, email = ""): (Slot & { joined: boolean }) | null {
+export function findSlot(jobs: Job[], held: Busy[], postcode: string, minutes: number, availability: Availability, email = "", hours = HOURS): (Slot & { joined: boolean }) | null {
   const last = addDays(today(), WITHIN);
-  const busy = [...jobs.filter((j) => j.status === "confirmed" || j.status === "in_progress").map((j) => ({ ...j, time: j.time ?? START[j.window] })), ...held];
+  const busy = [...jobs.filter(holdsTime).map((j) => ({ ...j, time: j.time ?? START[j.window] })), ...held];
   const near = jobs
     .filter((j) => j.status === "confirmed" && j.time && j.date <= last && !dayProblem(j.date, availability) && outward(j.postcode) === outward(postcode))
     .map((j) => ({ j, joined: sectorOf(j.postcode) === sectorOf(postcode) && j.customer.email !== email }))
@@ -83,7 +85,7 @@ export function findSlot(jobs: Job[], held: Busy[], postcode: string, minutes: n
     for (const at of [quarter(start + j.minutes + GAP), Math.floor((start - GAP - minutes) / 15) * 15]) {
       if (at < 0) continue;
       const slot = { date: j.date, time: clock(at), assignedTo: j.assignedTo };
-      if (isFree(busy, slot, minutes)) return { ...slot, joined };
+      if (isFree(busy, slot, minutes, hours)) return { ...slot, joined };
     }
   }
   return null;
@@ -123,32 +125,33 @@ export interface Suggestion extends DueBike {
 
 /** Bikes due, each with the best day we can find. Two suggestions never share a slot. */
 export async function reminderDesk() {
-  const [jobs, passports, offerRows, optouts, availability] = await Promise.all([
+  const [jobs, passports, offerRows, optouts, availability, { bookings: hours }] = await Promise.all([
     listJobs(),
     listRows<PassportRecord>("passports"),
     listRows<Offer>("offers"),
     listRows("optouts", 5000),
     getAvailability(),
+    getSettings(),
   ]);
   const offers = offerRows.map((r) => r.data);
-  const held: Busy[] = heldSlots(offers);
+  const held: Busy[] = liveHolds(offers);
   const due = dueBikes({ passports, jobs, offers, optouts: new Set(optouts.map((o) => o.id)), day: today() }).map((d): Suggestion => {
     const minutes = getServiceBySlug(d.serviceSlug)!.estimatedDurationMinutes;
-    const slot = d.asked ? findSlot(jobs, held, d.last.postcode, minutes, availability, d.passport.ownerEmail) : null;
+    const slot = d.asked ? findSlot(jobs, held, d.last.postcode, minutes, availability, d.passport.ownerEmail, hours) : null;
     if (slot) held.push({ ...slot, minutes });
     return { ...d, slot };
   });
   return { due, offers: offerRows, jobs };
 }
 
-const heldSlots = (offers: Offer[]): Busy[] => offers.filter((o) => isLive(o)).map((o) => ({ date: o.date, time: o.time, assignedTo: o.assignedTo, minutes: getServiceBySlug(o.serviceSlug)?.estimatedDurationMinutes ?? 60 }));
+export const liveHolds = (offers: Offer[]): Busy[] => offers.filter((o) => isLive(o)).map((o) => ({ date: o.date, time: o.time, assignedTo: o.assignedTo, minutes: getServiceBySlug(o.serviceSlug)?.estimatedDurationMinutes ?? 60 }));
 
 /** Whether the visit still fits the diary. `ignore` is the offer being answered, which holds its own slot. */
 async function slotOpen(slot: Slot, minutes: number, ignore?: string): Promise<boolean> {
-  const [jobs, offers, availability] = await Promise.all([listJobs(), listRows<Offer>("offers"), getAvailability()]);
+  const [jobs, offers, availability, { bookings: hours }] = await Promise.all([listJobs(), listRows<Offer>("offers"), getAvailability(), getSettings()]);
   if (dayProblem(slot.date, availability)) return false;
-  const visits = jobs.filter((j) => j.status === "confirmed" || j.status === "in_progress").map((j) => ({ ...j, time: j.time ?? START[j.window] }));
-  return isFree([...visits, ...heldSlots(offers.filter((o) => o.id !== ignore).map((o) => o.data))], slot, minutes);
+  const visits = jobs.filter(holdsTime).map((j) => ({ ...j, time: j.time ?? START[j.window] }));
+  return isFree([...visits, ...liveHolds(offers.filter((o) => o.id !== ignore).map((o) => o.data))], slot, minutes, hours);
 }
 
 export async function makeOffer(d: DueBike, slot: Slot, who: string): Promise<{ token: string; offer: Offer }> {

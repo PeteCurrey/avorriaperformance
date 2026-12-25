@@ -1,8 +1,8 @@
 import crypto from "crypto";
-import { getServiceBySlug } from "@/data/services";
+import { formatGBP, getServiceBySlug } from "@/data/services";
 import { isIntakeConfigured, listIntake } from "@/lib/intake";
 import { AlreadyExistsError, getRow, insertRow, listRows, listRowsBy, updateRow } from "@/lib/control/store";
-import type { PHOTO_LABELS } from "@/lib/control/labels";
+import type { Handover, PHOTO_LABELS } from "@/lib/control/labels";
 import type { BicycleType, BookingRecord } from "@/types/domain";
 
 export type JobStatus = "new" | "confirmed" | "in_progress" | "done" | "cancelled";
@@ -85,7 +85,7 @@ export interface Job {
   status: JobStatus;
   date: string;
   window: string;
-  /** Arrival time, set when we confirm. */
+  /** Arrival time: asked for when booking, or set when we confirm. */
   time?: string;
   assignedTo?: string;
   customer: { name: string; email: string; phone: string };
@@ -104,7 +104,16 @@ export interface Job {
   history: Array<{ at: string; who: string; what: string }>;
   /** Set when the customer asks to move or cancel; cleared once we've dealt with it. */
   request?: { kind: "move" | "cancel"; text: string; at: string };
-  paid?: { method: string; pence: number; at: string };
+  /** Settled. `pence` is what came in by this method, on top of any gift card. */
+  paid?: { method: string; pence: number; at: string; ref?: string; intent?: string; refundedPence?: number };
+  /** Paid towards it with gift cards. */
+  credit?: Array<{ gift: string; pence: number; at: string }>;
+  /** A card payment page that may still be open. */
+  checkout?: { id: string; url: string; pence: number; at: string };
+  /** Payments that came in after it was already settled, to be refunded. */
+  extra?: Array<{ ref: string; pence: number; intent?: string; at: string }>;
+  /** Owed on a cancelled visit. */
+  lateFeePence?: number;
   completedAt?: string;
   /** Set when the technician sets off, and cleared when they start work. */
   onWay?: { at: string; minutes: number };
@@ -117,6 +126,8 @@ export interface Job {
   reminders?: boolean;
   /** A business customer's own order number, for the invoice. */
   po?: string;
+  /** Missing means someone hands us the bike. */
+  handover?: { how: Handover; note: string };
 }
 
 export interface PassportEntry {
@@ -153,6 +164,24 @@ export const partsPence = (job: Job) =>
 
 export const jobTotal = (job: Job) => job.labourPence + job.callOutPence + job.travelFeePence + partsPence(job);
 
+export const giftPence = (job: Pick<Job, "credit">) => (job.credit ?? []).reduce((n, c) => n + c.pence, 0);
+
+/** Everything that's come in for a visit, less refunds. */
+export const paidPence = (job: Job) => (job.paid ? job.paid.pence - (job.paid.refundedPence ?? 0) : 0) + giftPence(job);
+
+/** What they owe right now. Nothing until the work is done, or a late fee has been added. */
+export function amountDue(job: Job): number {
+  if (job.paid) return 0;
+  if (job.status === "cancelled") return job.lateFeePence ?? 0;
+  return job.status === "done" ? Math.max(0, jobTotal(job) - giftPence(job)) : 0;
+}
+
+/** "£40.00 by gift card and £31.00 by card online" */
+export function howPaid(job: Job): string {
+  const ways = [giftPence(job) > 0 && `${formatGBP(giftPence(job))} by gift card`, job.paid && job.paid.pence > 0 && `${formatGBP(job.paid.pence)} by ${job.paid.method.toLowerCase()}`].filter(Boolean).join(" and ");
+  return `${ways}${job.paid?.refundedPence ? `, with ${formatGBP(job.paid.refundedPence)} refunded` : ""}`;
+}
+
 export function jobFromBooking(record: BookingRecord, source: JobSource): Job {
   const b = record.payload;
   return {
@@ -161,6 +190,7 @@ export function jobFromBooking(record: BookingRecord, source: JobSource): Job {
     source,
     status: "new",
     date: b.preferredDate,
+    time: b.preferredTime,
     window: b.preferredWindow,
     customer: { name: b.customerName, email: b.customerEmail.toLowerCase(), phone: b.customerPhone },
     address: b.addressLine,
@@ -189,6 +219,7 @@ export function jobFromBooking(record: BookingRecord, source: JobSource): Job {
     joined: record.joined || undefined,
     reminders: b.noReminders === undefined ? undefined : !b.noReminders,
     po: record.po,
+    handover: b.handover && b.handover !== "meet" ? { how: b.handover, note: b.handoverNote ?? "" } : undefined,
     history: [{ at: record.createdAt, who: "Customer", what: `${SOURCE_LABEL[source]}${record.joined ? ", on a day the van was already nearby" : ""}` }],
   };
 }
@@ -264,15 +295,22 @@ const NEXT: Record<JobStatus, JobStatus[]> = {
   cancelled: ["new"],
 };
 
+/** The customer has told us where the bike is and won't be there to hand it over. */
+export const unattended = (job: Pick<Job, "handover">) => Boolean(job.handover && job.handover.how !== "meet");
+
 export const canMove = (from: JobStatus, to: JobStatus) => NEXT[from].includes(to);
 
 export function moveJob(job: Job, to: JobStatus): Job {
+  if (job.status === "cancelled" && to === "new" && job.paid) throw new JobError("A late fee has been paid on this one, so add a new booking instead.");
   if (!canMove(job.status, to)) throw new JobError(`This visit is already ${STATUS_LABEL[job.status].toLowerCase()}.`);
+  const shot = (label: string) => job.photos?.some((p) => p.label === label);
+  if (to === "in_progress" && unattended(job) && !shot("Arrival")) throw new JobError("Nobody's handing this one over, so add an Arrival photo of the bike where you found it first.");
   if (to === "done") {
+    if (unattended(job) && !shot("Returned")) throw new JobError("Add a Returned photo of the bike back where you found it first.");
     if (job.parts.some((p) => p.status === "asked")) throw new JobError("A part is still waiting for a yes or no.");
     if (job.bikes.some((b) => !b.workDone.trim())) throw new JobError("Write what was done on each bike first. It goes in the Passport.");
   }
-  return { ...job, status: to, request: undefined, onWay: undefined, completedAt: to === "done" ? now() : job.completedAt };
+  return { ...job, status: to, request: undefined, onWay: undefined, ...(to === "new" ? { lateFeePence: undefined } : {}), completedAt: to === "done" ? now() : job.completedAt };
 }
 
 export function answerPart(job: Job, partId: string, yes: boolean, who: string): Job {

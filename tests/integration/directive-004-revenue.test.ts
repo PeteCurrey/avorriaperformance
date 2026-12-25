@@ -12,7 +12,7 @@ import {
 import { readEcosystemDb, registerCustomerUser, writeEcosystemDb } from "@/lib/ecosystem-store";
 
 function signStripePayload(payload: string, secret: string): string {
-  const ts = "1700000001";
+  const ts = String(Math.floor(Date.now() / 1000));
   const sig = crypto.createHmac("sha256", secret).update(`${ts}.${payload}`).digest("hex");
   return `t=${ts},v1=${sig}`;
 }

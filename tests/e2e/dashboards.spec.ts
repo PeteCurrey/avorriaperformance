@@ -209,7 +209,8 @@ test("the office sees the van problem and answers time off", async () => {
   await office.getByRole("listitem").filter({ hasText: `Nearside indicator out ${run}` }).getByRole("button", { name: "Mark as sorted" }).click();
   await expect(office.getByText(`Nearside indicator out ${run}`)).toHaveCount(0);
   await office.getByRole("listitem").filter({ hasText: run }).getByRole("button", { name: "Approve" }).click();
-  await expect(office.getByRole("listitem").filter({ hasText: run }).getByRole("button", { name: "Approve" })).toHaveCount(0);
+  // The row itself, because the button changes its name while it saves.
+  await expect(office.getByRole("listitem").filter({ hasText: run })).toHaveCount(0);
   await office.goto("/admin/diary?from=2027-02-15");
   await expect(office.getByText("Off: Demo Technician").first()).toBeVisible();
   await office.goto("/admin/stock");

@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { HandoverFields } from "@/components/booking/HandoverFields";
+import { TimePicker, useSlots } from "@/components/booking/TimePicker";
 import { takeDeskNote } from "@/lib/desk-note";
 import Link from "next/link";
 import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
@@ -8,7 +10,7 @@ import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel }
 import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
 import type { Availability } from "@/lib/control/settings";
-import { dayProblem, niceDate } from "@/lib/dates";
+import { dayProblem, niceDate, windowOf } from "@/lib/dates";
 import type { NearbyDay } from "@/lib/control/street";
 import { ukPostcodeRegex } from "@/lib/validation";
 import { BicycleType } from "@/types/domain";
@@ -42,6 +44,7 @@ interface BookingConfirmation {
   estimatedDurationMinutes: number;
   message: string;
   visitPath?: string;
+  confirmed?: boolean;
 }
 
 const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
@@ -99,6 +102,7 @@ export function BookingFlow({
   const [preferredWindow, setPreferredWindow] = useState<"morning" | "midday" | "afternoon">(
     "morning",
   );
+  const [preferredTime, setPreferredTime] = useState("");
   const [customerName, setCustomerName] = useState(account?.name ?? "");
   const [customerEmail, setCustomerEmail] = useState(account?.email ?? "");
   const [customerPhone, setCustomerPhone] = useState(account?.phone ?? "");
@@ -148,6 +152,12 @@ export function BookingFlow({
     fetch("/api/availability").then((r) => (r.ok ? r.json() : null)).then(setAvailability, () => {});
   }, []);
   const dateProblem = availability && preferredDate ? dayProblem(preferredDate, availability) : null;
+
+  const [slotCheck, setSlotCheck] = useState(0);
+  const { slots, loading: slotsLoading } = useSlots(preferredDate, quote.estimatedDurationMinutes, slotCheck);
+  // Longer work or a different day can rule out the time already picked.
+  // Kept while the diary is rechecked, say after adding an extra. The booking itself has the final say.
+  const time = slots?.on && (slotsLoading || slots.times.includes(preferredTime)) ? preferredTime : "";
 
   function addBike() {
     if (bikes.length >= 6) return;
@@ -205,9 +215,14 @@ export function BookingFlow({
     );
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setErrorMessage(null);
+    if (slots?.on && !time) {
+      setErrorMessage(slotsLoading ? "We're still checking the diary. Try again in a moment." : "Pick an arrival time.");
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -221,7 +236,10 @@ export function BookingFlow({
           bikes: bikes.map(({ bicycleType, makeAndModel, serviceSlug, extraIds, savedKey }) => ({ bicycleType, makeAndModel, serviceSlug, extraIds, savedBikeId: account?.bikes.find((b) => b.key === savedKey)?.savedId })),
           additionalNotes,
           preferredDate,
-          preferredWindow,
+          preferredWindow: time ? windowOf(time) : preferredWindow,
+          preferredTime: time || undefined,
+          handover: form.get("handover") || undefined,
+          handoverNote: form.get("handoverNote") || undefined,
           customerName,
           customerEmail,
           customerPhone,
@@ -237,6 +255,7 @@ export function BookingFlow({
       const data = await response.json();
       if (!response.ok) {
         if (data.nearbyGone) setNearbyCheck((n) => n + 1);
+        if (data.timeGone) setSlotCheck((n) => n + 1);
         setErrorMessage(data.error || "Please check all required fields and try again.");
         setSubmitting(false);
         return;
@@ -257,7 +276,7 @@ export function BookingFlow({
           <span className="inline-flex h-8 w-8 items-center justify-center bg-accent-fill text-on-fill">
             <Check className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="mono-label text-accent">We've got your request</span>
+          <span className="mono-label text-accent">{confirmation.confirmed ? "Your visit is booked" : "We've got your request"}</span>
         </div>
 
         <h2 className="font-display text-3xl text-ink">
@@ -393,6 +412,8 @@ export function BookingFlow({
               className="field"
             />
           </div>
+
+          <HandoverFields />
         </section>
 
         {/* 2. BICYCLES & SERVICES */}
@@ -562,7 +583,7 @@ export function BookingFlow({
           </div>
 
           <p className="text-xs text-muted">
-            Pick a day and a rough time. We'll confirm it by email or phone.
+            {slots?.on ? "These are the real gaps in our diary for the work you've picked. We'll confirm it by email or phone." : "Pick a day and a rough time. We'll confirm it by email or phone."}
           </p>
 
           {nearby.length > 0 && (
@@ -577,6 +598,7 @@ export function BookingFlow({
                     aria-pressed={d.date === preferredDate}
                     onClick={() => {
                       setPreferredDate(d.date);
+                      setPreferredTime("");
                       setPreferredWindow(d.window);
                     }}
                     className={`btn ${d.date === preferredDate ? "btn-primary" : "btn-outline"}`}
@@ -587,6 +609,30 @@ export function BookingFlow({
               </div>
             </div>
           )}
+
+          {slots?.on && slots.soonest.length > 0 && (
+            <div>
+              <p className="mono-label text-ink">Soonest</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {slots.soonest.map((s) => (
+                  <button
+                    key={s.date}
+                    type="button"
+                    aria-pressed={s.date === preferredDate && s.time === time}
+                    onClick={() => {
+                      setPreferredDate(s.date);
+                      setPreferredTime(s.time);
+                    }}
+                    className="rounded-card min-h-11 border border-line bg-page px-4 transition-colors hover:border-accent aria-pressed:border-accent"
+                  >
+                    {niceDate(s.date, { weekday: "short", day: "numeric", month: "short" })}, {s.time}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {slots?.tooLong && <p role="status" className="border-l-4 border-livery pl-3">That's more than a day's work. Pick a part of the day to start and we'll plan the rest with you.</p>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -600,14 +646,17 @@ export function BookingFlow({
                 min={availability?.firstDate}
                 required
                 value={preferredDate}
-                onChange={(e) => setPreferredDate(e.target.value)}
+                onChange={(e) => {
+                  setPreferredDate(e.target.value);
+                  setPreferredTime("");
+                }}
                 aria-describedby={dateProblem ? "date-problem" : undefined}
                 className="field"
               />
               {dateProblem && <p id="date-problem" role="alert" className="mt-2 border-l-4 border-red-600 pl-3 text-sm">{dateProblem}</p>}
             </div>
 
-            <div>
+            {!slots?.on && <div>
               <label htmlFor="preferredWindow" className="block mono-label text-ink mb-2">
                 Time
               </label>
@@ -624,8 +673,10 @@ export function BookingFlow({
                 <option value="midday">Midday (11:30 – 14:30)</option>
                 <option value="afternoon">Afternoon (14:30 – 17:30)</option>
               </select>
-            </div>
+            </div>}
           </div>
+
+          {slots?.on && <TimePicker id="preferredTime" date={preferredDate} slots={slots} loading={slotsLoading} value={time} onChange={setPreferredTime} blocked={Boolean(dateProblem)} />}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
@@ -820,7 +871,7 @@ export function BookingFlow({
           </button>
 
           <p className="text-sm text-muted">
-            Nothing to pay now. We'll confirm the day and time with you first. Our work is guaranteed for 30 days.
+            Nothing to pay until the work is done. We'll confirm the day and time with you first. Our work is guaranteed for 30 days.
           </p>
           <p className="text-sm text-muted">{CANCEL_SHORT}</p>
         </div>

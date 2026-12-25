@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clearOldOffers, makeOffer, offerPath, reminderDesk, type Offer } from "@/lib/control/offers";
+import { clearUnpaidGifts } from "@/lib/control/gifts";
+import { clearOldHolds } from "@/lib/control/slots";
 import { getSettings } from "@/lib/control/settings";
 import { safeEqual } from "@/lib/control/staff";
 import { updateRow } from "@/lib/control/store";
@@ -16,6 +18,7 @@ export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || !safeEqual(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   await clearOldOffers();
+  await Promise.all([clearOldHolds(), clearUnpaidGifts()]).catch(() => console.error("Old holds and gift cards not cleared"));
   const { growth, bookings } = await getSettings();
   if (!growth.autoOffers || bookings.paused) return NextResponse.json({ sent: 0 });
   // An offer nobody hears about would hold a slot for nothing.
