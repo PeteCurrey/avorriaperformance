@@ -8,6 +8,7 @@ import { CarePlans } from "@/components/care/CarePlans";
 import { WorkshopDesk } from "@/components/desk/WorkshopDesk";
 import { SampleRecord } from "@/components/passport/SampleRecord";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SHELVES } from "@/data/van-shop";
 import { SERVICE_AREAS } from "@/data/areas";
 import { CALL_OUT_NOTE, formatGBP, getServiceBySlug } from "@/data/services";
 import { isClaudeConfigured } from "@/lib/ai/claude";
@@ -242,6 +243,24 @@ export default async function HomePage() {
           </div>
           <CarePlans />
           <Link href="/memberships#join" className="btn btn-primary mt-8">Join the Care list</Link>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-raised">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:px-12 lg:py-20">
+          <div>
+            <h2 className="font-display text-3xl">There's a small shop on board too</h2>
+            <p className="mt-3 max-w-sm text-muted">The workshop comes first. But if you're low on sealant or gels, you needn't make another trip.</p>
+            <Link href="/van-shop" className="btn btn-outline mt-7">See the van shop</Link>
+          </div>
+          <ul className="grid gap-x-10 sm:grid-cols-2">
+            {SHELVES.map((s) => (
+              <li key={s.id} className="border-t border-line py-5">
+                <h3 className="text-xl">{s.name}</h3>
+                <p className="mt-1 text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

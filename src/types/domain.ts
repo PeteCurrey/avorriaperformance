@@ -193,6 +193,8 @@ export interface BookingRequestInput {
     label?: string;
   }>;
   additionalNotes?: string;
+  /** Things to bring from the van shop, with the name and price from our own stock list. */
+  shelf?: Array<{ id: string; name: string; pence: number }>;
   preferredDate: string;
   preferredWindow: "morning" | "midday" | "afternoon";
   customerName: string;

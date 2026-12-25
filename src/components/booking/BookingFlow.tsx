@@ -5,6 +5,7 @@ import { takeDeskNote } from "@/lib/desk-note";
 import Link from "next/link";
 import { Check, Plus, Trash2, AlertCircle } from "lucide-react";
 import { CALL_OUT_FREE_FROM_PENCE, getPublishedServices, formatGBP, priceLabel } from "@/data/services";
+import { SHELVES, type ShelfItem } from "@/data/van-shop";
 import { CANCEL_SHORT, KEY_TERMS } from "@/data/terms";
 import { calculateBookingQuote, lookupPostcodeArea } from "@/lib/booking-calculator";
 import type { Availability } from "@/lib/control/settings";
@@ -42,6 +43,7 @@ interface BookingConfirmation {
   estimatedDurationMinutes: number;
   message: string;
   visitPath?: string;
+  shelfPence?: number;
 }
 
 const BICYCLE_TYPE_OPTIONS: Array<{ value: BicycleType; label: string }> = [
@@ -65,6 +67,8 @@ export function BookingFlow({
   account = null,
   bikeKey,
   initialDate = "",
+  shelf = [],
+  initialShelfId,
 }: {
   initialServiceSlug?: string;
   initialPostcode?: string;
@@ -73,6 +77,9 @@ export function BookingFlow({
   bikeKey?: string;
   /** From a Street Day link. */
   initialDate?: string;
+  /** What's in the van shop today. The step is left out when it's empty. */
+  shelf?: ShelfItem[];
+  initialShelfId?: string;
 }) {
   const services = useMemo(() => getPublishedServices(), []);
   const saved = account?.bikes.find((b) => b.key === bikeKey);
@@ -94,6 +101,9 @@ export function BookingFlow({
       savedKey: saved?.key,
     },
   ]);
+  const [shelfIds, setShelfIds] = useState<string[]>(shelf.some((s) => s.id === initialShelfId) ? [initialShelfId!] : []);
+  const [soldOut, setSoldOut] = useState<string[]>([]);
+  const shelfPence = shelf.filter((s) => shelfIds.includes(s.id)).reduce((n, s) => n + s.pence, 0);
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [preferredDate, setPreferredDate] = useState(initialDate);
   const [preferredWindow, setPreferredWindow] = useState<"morning" | "midday" | "afternoon">(
@@ -220,6 +230,7 @@ export function BookingFlow({
           addressLine,
           bikes: bikes.map(({ bicycleType, makeAndModel, serviceSlug, extraIds, savedKey }) => ({ bicycleType, makeAndModel, serviceSlug, extraIds, savedBikeId: account?.bikes.find((b) => b.key === savedKey)?.savedId })),
           additionalNotes,
+          shelfIds: shelfIds.length ? shelfIds : undefined,
           preferredDate,
           preferredWindow,
           customerName,
@@ -236,6 +247,10 @@ export function BookingFlow({
 
       const data = await response.json();
       if (!response.ok) {
+        if (data.shelfGone) {
+          setSoldOut((all) => [...all, ...data.shelfGone]);
+          setShelfIds((ids) => ids.filter((id) => !data.shelfGone.includes(id)));
+        }
         if (data.nearbyGone) setNearbyCheck((n) => n + 1);
         setErrorMessage(data.error || "Please check all required fields and try again.");
         setSubmitting(false);
@@ -276,9 +291,9 @@ export function BookingFlow({
             <p className="mt-1 text-ink">{confirmation.areaName}</p>
           </div>
           <div>
-            <p className="mono-label text-muted">Total before parts</p>
+            <p className="mono-label text-muted">{confirmation.shelfPence ? "Total before fitted parts" : "Total before parts"}</p>
             <p className="mt-1 font-mono text-ink">
-              {formatGBP(confirmation.estimatedTotalPence)}
+              {formatGBP(confirmation.estimatedTotalPence + (confirmation.shelfPence ?? 0))}
             </p>
           </div>
           <div>
@@ -553,6 +568,38 @@ export function BookingFlow({
           </div>
         </section>
 
+        {shelf.length > 0 && (
+          <section className="rounded-card border border-line bg-raised p-7 sm:p-8">
+            <h2 className="font-display text-xl text-ink">Anything from the van shop?</h2>
+            <p className="mt-2 text-muted">Optional. We'll put it aside for you, and you only pay if you still want it on the day.</p>
+            {SHELVES.map((group) => {
+              const items = shelf.filter((s) => s.shelf === group.id && !soldOut.includes(s.id));
+              return items.length > 0 && (
+                <fieldset key={group.id} className="mt-6">
+                  <legend className="mb-2">{group.name}</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {items.map((s) => (
+                      <label key={s.id} className="rounded-card flex cursor-pointer items-start gap-3 border border-line bg-page p-3 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={shelfIds.includes(s.id)}
+                          onChange={() => setShelfIds((ids) => (ids.includes(s.id) ? ids.filter((x) => x !== s.id) : [...ids, s.id]))}
+                          className="mt-1 accent-accent"
+                        />
+                        <span className="flex-1">
+                          {s.name}
+                          {s.about && <span className="block text-xs text-muted">{s.about}</span>}
+                        </span>
+                        <span className="font-mono text-xs">{formatGBP(s.pence)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              );
+            })}
+          </section>
+        )}
+
         {/* 3. PREFERRED APPOINTMENT & CUSTOMER DETAILS */}
         <section className="rounded-card border border-line bg-raised p-7 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-line pb-4">
@@ -792,6 +839,12 @@ export function BookingFlow({
                 {quote.travelFeePence === 0 ? "£0" : formatGBP(quote.travelFeePence)}
               </span>
             </div>
+            {shelfPence > 0 && (
+              <div className="flex justify-between">
+                <span className="text-muted">Van shop</span>
+                <span className="font-mono text-ink">{formatGBP(shelfPence)}</span>
+              </div>
+            )}
             {joining && <p className="text-accent">No call-out or travel, because we're already nearby that day.</p>}
             {quote.travelWaivedReason && (
               <p className="text-xs text-accent">{quote.travelWaivedReason}</p>
@@ -805,9 +858,9 @@ export function BookingFlow({
           )}
 
           <div className="border-t border-line pt-4 flex items-baseline justify-between">
-            <span className="mono-label text-ink">Total before parts</span>
+            <span className="mono-label text-ink">{shelfPence > 0 ? "Total before fitted parts" : "Total before parts"}</span>
             <span className="font-display text-3xl text-ink">
-              {formatGBP(quote.totalPence)}
+              {formatGBP(quote.totalPence + shelfPence)}
             </span>
           </div>
 

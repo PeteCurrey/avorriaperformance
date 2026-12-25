@@ -88,9 +88,12 @@ export default async function EventsPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-10 max-w-2xl border-l-4 border-livery pl-4 text-lg">
+            For bigger days we can bring a trailer with more spares, ride fuel and bags than the van carries. <Link href="/van-shop" className="underline underline-offset-4">See the van shop</Link>
+          </p>
         </div>
       </section>
-      <PhotoBand id="riders" title="Got a club, a race or a car park?">
+      <PhotoBand id="vanPaddock" title="Got a club, a race or a car park?">
         <p>Tell us the date, the place and roughly how many riders. We'll say what we can do and what it costs.</p>
         <Link href="/business#enquiry" className="btn btn-primary mt-6">Ask us to come along</Link>
       </PhotoBand>

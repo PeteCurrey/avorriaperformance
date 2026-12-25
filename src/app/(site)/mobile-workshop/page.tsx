@@ -70,6 +70,16 @@ export default function MobileWorkshopPage() {
         <p>Open the side door and the stand, lights and tools are already set up. Nothing has to be carried into your house or garage.</p>
       </PhotoBand>
 
+      <section className="border-b border-line bg-raised">
+        <div className={`${WRAP} grid gap-8 py-14 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16`}>
+          <div>
+            <h2 className="font-display text-3xl">A small shop, just inside the doors</h2>
+            <p className="mt-3 max-w-xl text-lg text-muted">Spares, ride fuel and a few good bags. Have a look while we work, or ask us to bring something when you book.</p>
+          </div>
+          <Link href="/van-shop" className="btn btn-outline justify-self-start lg:justify-self-end">See the van shop</Link>
+        </div>
+      </section>
+
       <section>
         <div className={`${WRAP} py-16 lg:py-20`}>
           <h2 className="font-display mb-8 text-3xl sm:text-4xl">Good reasons to work in a van</h2>

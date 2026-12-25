@@ -172,11 +172,13 @@ export function notifyBooking(record: BookingRecord, visitUrl?: string) {
     const item = getServiceBySlug(slug);
     return item ? chargeableExtras(item, ids).map((e) => e.name).join(", ") : ids.join(", ");
   };
+  const shelf = b.shelf ?? [];
   const priceRows: Array<[string, string]> = [
     ["Labour", formatGBP(record.estimatedSubtotalPence)],
     ...(record.callOutPence > 0 ? [["Call-out", formatGBP(record.callOutPence)] as [string, string]] : []),
     ...(record.travelFeePence > 0 ? [["Travel", formatGBP(record.travelFeePence)] as [string, string]] : []),
-    ["Total before parts", formatGBP(record.estimatedTotalPence)],
+    ...(shelf.length ? [["Van shop", shelf.map((s) => `${s.name}, ${formatGBP(s.pence)}`).join("\n")] as [string, string]] : []),
+    [shelf.length ? "Total before fitted parts" : "Total before parts", formatGBP(record.estimatedTotalPence + shelf.reduce((n, s) => n + s.pence, 0))],
   ];
 
   return deliver(

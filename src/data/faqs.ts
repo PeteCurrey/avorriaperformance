@@ -24,6 +24,7 @@ export const FAQ_GROUPS: Array<{ title: string; photo: PhotoId; items: Array<{ q
       { q: "Is there a call-out charge?", a: `${CALL_OUT_NOTE} It's one charge per visit, so booking two bikes together often avoids it. Some areas also have a travel charge. Your quote shows both before you book.` },
       { q: "Can I avoid the call-out charge?", a: "Yes. Share the day with a neighbour. When someone in your part of the postcode books the same day, neither of you pays a call-out. Once your visit is confirmed, your visit page has a link to share. It never shows your name or address." },
       { q: "Are parts included?", a: "No. The price covers labour, plus grease, oil and cleaning. If something needs replacing, we show you the reading and the price, and only fit it if you agree." },
+      { q: "Do you sell anything from the van?", a: "Yes, a small range: everyday spares, ride fuel, bags, tools and lights. You can ask us to bring something when you book, or look at the shelf while we're there. You only pay for it if you still want it on the day." },
       { q: "Can I supply my own parts?", a: "Yes, and the labour price is the same. Tell us what you have when you book, so we can check it fits." },
       { q: "When do I pay?", a: "Not when you book. We don't take card details on the site yet." },
       { q: "Can I change or cancel?", a: `${CANCEL_SHORT} You also have 14 days after we confirm to change your mind for any reason, with no late fee. The booking terms explain both.` },

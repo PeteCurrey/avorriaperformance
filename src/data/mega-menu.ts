@@ -71,6 +71,7 @@ export const MEGA_MENU: MegaMenuSection[] = [
     label: "The workshop",
     lead: { label: "Look inside the van", href: "/mobile-workshop" },
     links: [
+      { label: "The van shop", href: "/van-shop", detail: "Spares, ride fuel and bags on board" },
       { label: "Areas we cover", href: "/areas", detail: "Sheffield to Nottingham and Derby" },
       { label: "Street Days", href: "/street-days", detail: "Share a visit, skip the call-out" },
       { label: "Events", href: "/events", detail: "Clinics and trail days" },

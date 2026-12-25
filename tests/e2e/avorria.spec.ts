@@ -6,6 +6,7 @@ const ALL_ROUTES = [
   "/services",
   "/performance",
   "/mobile-workshop",
+  "/van-shop",
   "/memberships",
   "/service-plans",
   "/privacy",

@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/services",
     "/performance",
     "/mobile-workshop",
+    "/van-shop",
     "/memberships",
     "/ai-bike-doctor",
     "/events",

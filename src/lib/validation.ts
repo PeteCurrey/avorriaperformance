@@ -31,6 +31,7 @@ export const bookingRequestSchema = z.object({
   addressLine: z.string().trim().min(4, "Enter street address or location details").max(200),
   bikes: z.array(bookingBikeSchema).min(1, "Add at least one bicycle").max(6),
   additionalNotes: z.string().trim().max(1200).optional(),
+  shelfIds: z.array(z.string().max(80)).max(20).optional(),
   preferredDate: z.string().trim().min(8, "Select a preferred date"),
   preferredWindow: z.enum(["morning", "midday", "afternoon"]),
   customerName: z.string().trim().min(2, "Enter your full name").max(120),

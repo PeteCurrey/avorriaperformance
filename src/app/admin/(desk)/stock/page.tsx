@@ -3,6 +3,7 @@ import { addStockAction, sortVanAction, updateStockAction } from "@/app/admin/(d
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { Box, Empty, Labelled, Title } from "@/components/admin/ui";
 import { StockRow } from "@/components/dash/StockList";
+import { SHELVES } from "@/data/van-shop";
 import { formatGBP } from "@/data/services";
 import { isLow, listStock, type StockItem, type VanCheck } from "@/lib/control/field";
 import { requireStaff } from "@/lib/control/staff";
@@ -19,9 +20,16 @@ function Fields({ id, item }: { id: string; item?: StockItem }) {
     <>
       <div className="col-span-2">{field("name", "Part", item?.name, { required: true, maxLength: 80 })}</div>
       {field("code", "Code (optional)", item?.code, { maxLength: 40 })}
-      {field("price", "Price fitted (£)", item && (item.pence / 100).toFixed(2), { required: true, inputMode: "decimal" })}
+      {field("price", "Price (£)", item && (item.pence / 100).toFixed(2), { required: true, inputMode: "decimal" })}
       {field("quantity", "How many", item?.quantity ?? 1, { required: true, type: "number", min: 0 })}
       {field("lowAt", "Warn me at", item?.lowAt ?? 1, { required: true, type: "number", min: 0 })}
+      <Labelled id={`${id}-shelf`} label="In the van shop?">
+        <select id={`${id}-shelf`} name="shelf" defaultValue={item?.shelf ?? ""} className="field">
+          <option value="">No, we only fit it</option>
+          {SHELVES.map((s) => <option key={s.id} value={s.id}>Yes, {s.name.toLowerCase()}</option>)}
+        </select>
+      </Labelled>
+      <div className="col-span-full"><Labelled id={`${id}-about`} label="A line for customers" hint="Shows on the website if it's in the van shop. For food, list the allergens."><input id={`${id}-about`} name="about" defaultValue={item?.about} maxLength={200} className="field" /></Labelled></div>
     </>
   );
 }
@@ -55,7 +63,7 @@ export default async function StockPage() {
               ))}
             </ul>
           </Box>
-          <Box title="Add a part"><ActionForm action={addStockAction} reset className="grid grid-cols-2 gap-4 sm:grid-cols-3"><Fields id="new" /><div className="col-span-full"><SubmitButton>Add</SubmitButton></div></ActionForm></Box>
+          <Box title="Add a part or shop item"><ActionForm action={addStockAction} reset className="grid grid-cols-2 gap-4 sm:grid-cols-3"><Fields id="new" /><div className="col-span-full"><SubmitButton>Add</SubmitButton></div></ActionForm></Box>
         </div>
         <Box title="Van checks" className="self-start">
           {checks.length === 0 && <Empty>No checks yet.</Empty>}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
 import { Box, Empty, Labelled } from "@/components/admin/ui";
-import { answerFaultAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction } from "@/app/admin/(desk)/actions";
+import { answerFaultAction, addNoteAction, addPartAction, addStockPartAction, markPaidAction, partAnswerAction, removePhotoAction, saveWorkAction, sellShelfAction } from "@/app/admin/(desk)/actions";
 import { formatGBP, getPublishedServices, getServiceBySlug } from "@/data/services";
 import { chargeableExtras } from "@/lib/booking-calculator";
 import type { StockItem } from "@/lib/control/field";
@@ -93,8 +93,9 @@ export function FaultsBox({ job, faults }: { job: Job; faults: Row<Fault>[] }) {
 
 export function PartsBox({ job, stock }: { job: Job; stock: Row<StockItem>[] }) {
   const open = isOpen(job);
+  const shelf = stock.filter((s) => s.data.shelf && s.data.quantity > 0);
   return (
-    <Box title="Parts to approve">
+    <Box title="Parts and van shop">
       {job.parts.length > 0 && (
         <ul className="mb-5">
           {job.parts.map((p) => (
@@ -111,6 +112,12 @@ export function PartsBox({ job, stock }: { job: Job; stock: Row<StockItem>[] }) 
                 </ActionForm>
               ) : (
                 <p className="mt-1 text-sm">{p.status === "approved" ? "Approved" : "Declined"} by {p.answeredBy === "Customer" ? "the customer online" : `the customer, noted by ${p.answeredBy}`}, {p.answeredAt && stamp(p.answeredAt)}</p>
+              )}
+              {p.retail && open && !job.paid && (
+                <ActionForm action={partAnswerAction.bind(null, job.reference)} className="mt-2">
+                  <input type="hidden" name="part" value={p.id} />
+                  <SubmitButton kind="outline" name="answer" value="remove">They don't want it</SubmitButton>
+                </ActionForm>
               )}
             </li>
           ))}
@@ -131,6 +138,15 @@ export function PartsBox({ job, stock }: { job: Job; stock: Row<StockItem>[] }) 
               <Labelled id="stock-part" label="Part"><select id="stock-part" name="stock" required className="field">{stock.map((s) => <option key={s.id} value={s.id}>{s.data.name}, {formatGBP(s.data.pence)} ({s.data.quantity} left)</option>)}</select></Labelled>
               <Labelled id="stock-reason" label="Why it needs doing"><input id="stock-reason" name="reason" required maxLength={300} className="field" /></Labelled>
               <div><SubmitButton kind="outline">Ask the customer</SubmitButton></div>
+            </ActionForm>
+          </details>
+        )}
+        {shelf.length > 0 && !job.paid && (
+          <details className="mt-4 border-t border-line pt-4">
+            <summary className="min-h-11 cursor-pointer py-2 underline underline-offset-4">Sell something from the shelf</summary>
+            <ActionForm action={sellShelfAction.bind(null, job.reference)} reset className="mt-3 grid gap-4">
+              <Labelled id="shelf-item" label="What they're buying" hint="Only once they've said yes. It goes straight on the bill."><select id="shelf-item" name="item" required className="field">{shelf.map((s) => <option key={s.id} value={s.id}>{s.data.name}, {formatGBP(s.data.pence)} ({s.data.quantity} left)</option>)}</select></Labelled>
+              <div><SubmitButton kind="outline">Add to the bill</SubmitButton></div>
             </ActionForm>
           </details>
         )}
@@ -183,7 +199,7 @@ export function PriceBox({ job }: { job: Job }) {
   return (
     <Box title="Price">
       <dl className="space-y-2">
-        {([["Labour", job.labourPence], ["Call-out", job.callOutPence], ["Travel", job.travelFeePence], ["Approved parts", total - job.labourPence - job.callOutPence - job.travelFeePence]] as const).map(([k, v]) => v > 0 ? <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{formatGBP(v)}</dd></div> : null)}
+        {([["Labour", job.labourPence], ["Call-out", job.callOutPence], ["Travel", job.travelFeePence], ["Parts and shop", total - job.labourPence - job.callOutPence - job.travelFeePence]] as const).map(([k, v]) => v > 0 ? <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{formatGBP(v)}</dd></div> : null)}
         <div className="flex justify-between border-t border-line pt-2 text-lg"><dt>Total</dt><dd>{formatGBP(total)}</dd></div>
       </dl>
       {job.paid ? <p className="mt-3">Paid {formatGBP(job.paid.pence)} by {job.paid.method.toLowerCase()}, {stamp(job.paid.at)}</p> : job.status !== "new" && job.status !== "cancelled" && (

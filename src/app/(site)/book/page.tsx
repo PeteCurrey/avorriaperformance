@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Photo, Steps, WRAP } from "@/components/content/Blocks";
 import { BookingFlow } from "@/components/booking/BookingFlow";
+import { listShelf } from "@/lib/control/field";
 import { currentClient, garage } from "@/lib/control/clients";
 import { jobsForEmail, passportsForEmail } from "@/lib/control/jobs";
 
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string; postcode?: string; bike?: string; day?: string }>;
+  searchParams: Promise<{ service?: string; postcode?: string; bike?: string; day?: string; shop?: string }>;
 }) {
-  const { service, postcode, bike, day } = await searchParams;
+  const { service, postcode, bike, day, shop } = await searchParams;
   const client = await currentClient().catch(() => null);
   const account = client && {
     name: client.name,
@@ -45,6 +46,8 @@ export default async function BookPage({
         initialPostcode={postcode?.slice(0, 10)}
         account={account}
         bikeKey={bike}
+        shelf={await listShelf()}
+        initialShelfId={shop}
         initialDate={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : undefined}
       />
       </div>

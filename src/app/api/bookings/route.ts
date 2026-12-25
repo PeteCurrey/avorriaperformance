@@ -9,6 +9,7 @@ import { notifyBooking } from "@/lib/notify";
 import { IntakeUnavailableError, saveIntake } from "@/lib/intake";
 import { addJob, visitPath } from "@/lib/control/jobs";
 import { currentClient } from "@/lib/control/clients";
+import { listShelf } from "@/lib/control/field";
 import { bookFaults } from "@/lib/control/fleet";
 import { setReminders } from "@/lib/control/reminders";
 import { getAvailability } from "@/lib/control/settings";
@@ -61,7 +62,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { nearbyPrice, ...booking } = parsed.data;
+    const { nearbyPrice, shelfIds = [], ...booking } = parsed.data;
+    const onShelf = shelfIds.length ? await listShelf() : [];
+    const shelf = onShelf.filter((s) => shelfIds.includes(s.id)).map(({ id, name, pence }) => ({ id, name, pence }));
+    const gone = shelfIds.filter((id) => !shelf.some((s) => s.id === id));
+    if (gone.length) {
+      return NextResponse.json({ error: "Something you picked from the van shop has just gone, so we've taken it off. Check the total, then send it again.", shelfGone: gone }, { status: 409 });
+    }
     const joined = (await findNearbyDays(booking.postcode, booking.customerEmail)).some((d) => d.date === booking.preferredDate);
     if (nearbyPrice && !joined) {
       return NextResponse.json({ error: "The nearby price for that day has just gone, or the visit that day is already yours. Check the new total, then send it again.", nearbyGone: true }, { status: 409 });
@@ -70,6 +77,7 @@ export async function POST(request: NextRequest) {
     const client = booking.bikes.some((b) => b.savedBikeId) ? await currentClient().catch(() => null) : null;
     const input = {
       ...booking,
+      ...(shelf.length ? { shelf } : {}),
       bikes: booking.bikes.map(({ savedBikeId, ...b }) => {
         const saved = client?.email === booking.customerEmail.toLowerCase() ? client.bikes.find((x) => x.id === savedBikeId) : undefined;
         return saved ? { ...b, savedBikeId: saved.id, label: saved.label } : b;
@@ -177,6 +185,7 @@ export async function POST(request: NextRequest) {
         callOutPence: record.callOutPence,
         travelFeePence: record.travelFeePence,
         estimatedTotalPence: record.estimatedTotalPence,
+        shelfPence: shelf.reduce((n, s) => n + s.pence, 0),
         memberDiscountPence: pricing.memberDiscountPence,
         entitlementCreditPence: pricing.entitlementCreditPence,
         appliedBenefitLabel: pricing.appliedBenefitLabel,

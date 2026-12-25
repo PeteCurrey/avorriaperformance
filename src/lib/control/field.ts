@@ -1,5 +1,6 @@
 import { listRows, updateRow } from "@/lib/control/store";
 import type { Job } from "@/lib/control/jobs";
+import type { ShelfId, ShelfItem } from "@/data/van-shop";
 
 /** What the van carries: one shared list until there's more than one van. */
 export interface StockItem {
@@ -10,10 +11,18 @@ export interface StockItem {
   quantity: number;
   /** Shows as running low at or under this. 0 turns the warning off. */
   lowAt: number;
+  /** Set when it's also sold to take away. Puts it on the website while there's any left. */
+  shelf?: ShelfId;
+  /** A line for customers. For food, this carries the allergens. */
+  about?: string;
 }
 
 /** Empty until the table is ready, so a job sheet always opens. */
 export const listStock = async () => (await listRows<StockItem>("stock").catch(() => [])).sort((a, b) => a.data.name.localeCompare(b.data.name));
+
+/** What customers can ask for: on a shelf, and in the van now. */
+export const listShelf = async (): Promise<ShelfItem[]> =>
+  (await listStock()).flatMap(({ id, data: s }) => (s.shelf && s.quantity > 0 ? [{ id, name: s.name, about: s.about ?? "", pence: s.pence, shelf: s.shelf }] : []));
 
 export const isLow = (s: StockItem) => s.quantity <= 0 || (s.lowAt > 0 && s.quantity <= s.lowAt);
 

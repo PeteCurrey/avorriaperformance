@@ -11,6 +11,7 @@ import { confirmJob } from "@/lib/control/bookings";
 import { closeOffer, makeOffer, offerPath, reminderDesk, type Offer } from "@/lib/control/offers";
 import { setReminders } from "@/lib/control/reminders";
 import { findNearbyDays } from "@/lib/control/street";
+import { SHELF_IDS } from "@/data/van-shop";
 import { clashes, countOffStock, listStock, VAN_ITEMS, vanCheckId, type StockItem, type VanCheck } from "@/lib/control/field";
 import { answerFault, checkAnswered, faultsForJob, releaseFaults, settleFaults } from "@/lib/control/fleet";
 import { isJpeg, PHOTO_LABELS } from "@/lib/control/labels";
@@ -258,6 +259,24 @@ export async function removePhotoAction(reference: string, id: string): Promise<
   });
 }
 
+/** Something the customer picked up in the van. They've said yes in person, so it goes straight on the bill. */
+export async function sellShelfAction(reference: string, _: Result, form: FormData): Promise<Result> {
+  return run(async () => {
+    const { staff } = await jobFor(reference);
+    const id = String(form.get("item"));
+    const item = (await getRow<StockItem>("stock", id))?.data;
+    if (!item?.shelf || item.quantity <= 0) throw new Stop("That's no longer on the shelf.");
+    const saved = await editJob(reference, staff.name, `Sold ${item.name} from the van shop, ${formatGBP(item.pence)}`, (j) => {
+      if (j.status === "done" || j.status === "cancelled") throw new JobError("This visit is closed.");
+      if (j.paid) throw new JobError("This visit is already marked as paid, so its total can't change.");
+      return { ...j, parts: [...j.parts, { id: crypto.randomUUID(), name: item.name, reason: "Bought from the van shop.", pence: item.pence, status: "approved", answeredAt: new Date().toISOString(), answeredBy: staff.name, stockId: id, retail: true }] };
+    });
+    if (!saved) throw new Stop("That visit no longer exists.");
+    refreshJob(saved);
+    return { ok: "Added to the bill." };
+  });
+}
+
 /** For a yes or no given in person or on the phone. */
 export async function partAnswerAction(reference: string, _: Result, form: FormData): Promise<Result> {
   return run(async () => {
@@ -268,7 +287,10 @@ export async function partAnswerAction(reference: string, _: Result, form: FormD
     const what = answer === "remove" ? `Took ${name} off the list` : `Customer said ${answer} to ${name} in person`;
     const saved = await editJob(reference, staff.name, what, (j) => {
       if (answer !== "remove") return answerPart(j, id, answer === "yes", staff.name);
-      if (j.parts.find((p) => p.id === id)?.status !== "asked") throw new JobError("The customer has already answered that one.");
+      const part = j.parts.find((p) => p.id === id);
+      if (j.status === "done" || j.status === "cancelled") throw new JobError("This visit is closed.");
+      // They only pay for shop things they still want on the day.
+      if (part?.status !== "asked" && !part?.retail) throw new JobError("The customer has already answered that one.");
       return { ...j, parts: j.parts.filter((p) => p.id !== id) };
     });
     if (saved) refreshJob(saved);
@@ -387,6 +409,8 @@ const stockSchema = z.object({
   price: pence("The price"),
   quantity: z.coerce.number().int("Use a whole number.").min(0).max(9999),
   lowAt: z.coerce.number().int("Use a whole number.").min(0).max(999),
+  shelf: z.enum(["", ...SHELF_IDS]).transform((v) => v || undefined),
+  about: z.string().trim().max(200),
 });
 
 export async function addStockAction(_: Result, form: FormData): Promise<Result> {

@@ -35,6 +35,7 @@ const GROUPS = [
     heading: "Avorria",
     links: [
       { href: "/mobile-workshop", label: "The workshop" },
+      { href: "/van-shop", label: "The van shop" },
       { href: "/areas", label: "Areas we cover" },
       { href: "/street-days", label: "Street Days" },
       { href: "/about", label: "About" },

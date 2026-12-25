@@ -27,7 +27,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ ref: s
     ["Labour", job.labourPence],
     ...(job.callOutPence ? [["Call-out", job.callOutPence] as [string, number]] : []),
     ...(job.travelFeePence ? [["Travel", job.travelFeePence] as [string, number]] : []),
-    ...job.parts.filter((p) => p.status === "approved").map((p): [string, number] => [`${p.name}, fitted`, p.pence]),
+    ...job.parts.filter((p) => p.status === "approved").map((p): [string, number] => [p.retail ? p.name : `${p.name}, fitted`, p.pence]),
   ];
   return (
     <>

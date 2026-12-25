@@ -67,6 +67,8 @@ export interface JobPart {
   answeredBy?: string;
   /** Set when it came from the van's stock, so finishing the visit counts it off. */
   stockId?: string;
+  /** Sold to take away from the van shop, so it isn't "fitted" and stays out of the Passport. */
+  retail?: boolean;
 }
 
 /** The picture itself is a record of its own in "photos". */
@@ -183,7 +185,17 @@ export function jobFromBooking(record: BookingRecord, source: JobSource): Job {
     callOutPence: record.callOutPence ?? 0,
     travelFeePence: record.travelFeePence,
     minutes: record.estimatedDurationMinutes,
-    parts: [],
+    parts: (b.shelf ?? []).map((s) => ({
+      id: crypto.randomUUID(),
+      name: s.name,
+      reason: "Asked for when booking.",
+      pence: s.pence,
+      status: "approved",
+      answeredAt: record.createdAt,
+      answeredBy: "Customer",
+      stockId: s.id,
+      retail: true,
+    })),
     customerNotes: b.additionalNotes || undefined,
     notes: [],
     joined: record.joined || undefined,
@@ -297,7 +309,7 @@ export async function writePassports(job: Job): Promise<Job> {
       date: job.date,
       service: getServiceBySlug(bike.serviceSlug)?.name ?? bike.serviceSlug,
       workDone: bike.workDone,
-      parts: job.bikes.length === 1 || index === 0 ? job.parts.filter((p) => p.status === "approved").map((p) => p.name) : [],
+      parts: job.bikes.length === 1 || index === 0 ? job.parts.filter((p) => p.status === "approved" && !p.retail).map((p) => p.name) : [],
       readings: bike.readings,
       dueNext: bike.dueNext,
       dueDate: bike.dueDate,
