@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { ipFrom } from "@/lib/client-ip";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { answerPart, editJob, getJobByLink, JobError, type Job } from "@/lib/control/jobs";
@@ -18,7 +19,7 @@ export interface FormResult {
 }
 
 async function withJob(token: string, work: (job: Job) => Promise<string | FormResult>): Promise<FormResult> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFrom(await headers());
   if (!checkRateLimit(`visit:${ip}`, 20, 60_000).allowed) return { error: "Too many tries. Wait a minute, then try again." };
   try {
     const job = await getJobByLink(token);

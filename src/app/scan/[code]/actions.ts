@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { ipFrom } from "@/lib/client-ip";
 import { z } from "zod";
 import { reportFault, scan } from "@/lib/control/fleet";
 import { JobError } from "@/lib/control/jobs";
@@ -19,7 +20,7 @@ const schema = z.object({
 export type ScanResult = { error?: string; done?: { rideable: boolean } };
 
 export async function reportFaultAction(code: string, jpeg: string | null, form: FormData): Promise<ScanResult> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFrom(await headers());
   if (!checkRateLimit(`scan:${ip}`, 12, 10 * 60_000).allowed || !checkRateLimit(`scan-bike:${code}`, 10, 60 * 60_000).allowed) {
     return { error: "That's a lot of reports at once. Wait a few minutes, or tell whoever looks after the bikes." };
   }
