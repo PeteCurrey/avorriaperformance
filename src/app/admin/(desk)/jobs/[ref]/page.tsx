@@ -5,14 +5,24 @@ import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { BikeWork, CustomerBox, FaultsBox, HistoryBox, NotesBox, PartsBox, PhotosBox, PriceBox, stamp } from "@/components/admin/JobSheet";
 import { Box, Labelled, Status, Title } from "@/components/admin/ui";
 import { assignAction, confirmVisitAction, keepVisitAction, moveVisitAction } from "@/app/admin/(desk)/actions";
+import { invoiceVisitsAction } from "@/app/admin/(desk)/office-actions";
 import { formatGBP } from "@/data/services";
 import { LATE_FEE_PENCE } from "@/data/terms";
 import { faultsForJob } from "@/lib/control/fleet";
 import { listStock } from "@/lib/control/field";
-import { getJob, SOURCE_LABEL, START } from "@/lib/control/jobs";
+import { amountDue, getJob, SOURCE_LABEL, START, type Job } from "@/lib/control/jobs";
+import type { Invoice } from "@/lib/control/money";
 import { can, isOff, permissionsOf, requireStaff, type StaffRecord } from "@/lib/control/staff";
-import { listRows } from "@/lib/control/store";
+import { listAll, listRows } from "@/lib/control/store";
 import { niceDate, WINDOW_LABEL } from "@/lib/dates";
+
+/** Bills this visit on its own, or opens the invoice it's already on. */
+async function JobInvoice({ job }: { job: Job }) {
+  if (job.status !== "done") return null;
+  const on = (await listAll<Invoice>("invoices")).find((i) => i.data.status !== "void" && i.data.jobs.includes(job.reference));
+  if (!on && amountDue(job) <= 0) return null;
+  return <Box title="Invoice">{on ? <Link href={`/admin/invoices/${on.id}`} className="underline underline-offset-4">Open {on.data.number ?? "the draft"}</Link> : <><p className="mb-3 text-muted">For customers who need one, such as businesses.</p><ActionForm action={invoiceVisitsAction}><input type="hidden" name="visit" value={job.reference} /><SubmitButton kind="outline">Make an invoice</SubmitButton></ActionForm></>}</Box>;
+}
 
 type Props = { params: Promise<{ ref: string }> };
 
@@ -95,6 +105,8 @@ export default async function JobPage({ params }: Props) {
           <CustomerBox job={job} />
 
           <PriceBox job={job} />
+
+          {can(staff, "money") && <JobInvoice job={job} />}
 
           <NotesBox job={job} />
 

@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { answerTimeOffAction, sortVanAction } from "@/app/admin/(desk)/actions";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
+import { AskBox } from "@/components/admin/AskBox";
+import { Stats, Tag } from "@/components/admin/office";
 import { Box, Empty, JobRow, Title } from "@/components/admin/ui";
 import { formatGBP } from "@/data/services";
 import { siteChecks } from "@/lib/control/checks";
 import type { VanCheck } from "@/lib/control/field";
 import { byTime, jobTotal, listJobs } from "@/lib/control/jobs";
+import { gbp, monthRange, owedList, profitAndLoss } from "@/lib/control/money";
+import { openBooks } from "@/lib/control/office";
+import { signalsFor } from "@/lib/control/signals";
 import { addDays, today } from "@/lib/control/settings";
 import { can, isOff, requireStaff, type StaffRecord } from "@/lib/control/staff";
 import { listRows } from "@/lib/control/store";
@@ -23,6 +28,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     can(staff, "site") ? siteChecks() : [],
     all ? listRows<VanCheck>("vanchecks", 60).catch(() => []) : [],
   ]);
+  const [needs, money] = await Promise.all([signalsFor(staff), can(staff, "money") ? openBooks().catch(() => null) : null]);
+  const signals = needs.filter((s) => !s.onToday);
+  const month = money && profitAndLoss(money, ...monthRange(today().slice(0, 7)));
+  const owed = money ? owedList(money) : [];
+  const late = owed.filter((o) => o.overdue).reduce((n, o) => n + o.pence, 0);
   const mine = all ? jobs : jobs.filter((j) => j.assignedTo === staff.id);
   const name = (id?: string) => team.find((t) => t.id === id)?.data.name;
   const day = today();
@@ -44,15 +54,33 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <Title sub={niceDate(day)} action={all && <Link href="/admin/jobs/new" className="btn btn-primary">Add a phone booking</Link>}>Hello, {staff.name.split(" ")[0]}</Title>
       {denied && <p role="alert" className="mb-6 border-l-4 border-red-600 pl-3">Your account can't open that page. Ask an owner if you need it.</p>}
 
-      {missing.length > 0 && (
-        <Box title={`${missing.length} ${missing.length === 1 ? "thing" : "things"} left to switch on`} className="mb-6 border-l-4 border-l-livery">
-          <ul className="space-y-3">
-            {missing.map((c) => <li key={c.name}>{c.name}: not yet<span className="block text-sm text-muted">{c.fix}</span></li>)}
+      <AskBox />
+
+      {signals.length > 0 && (
+        <Box title="Needs you" className="mb-6">
+          <ul>
+            {signals.map((s) => (
+              <li key={s.text} className="border-t border-line first:border-0">
+                <Link href={s.href} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 transition-colors hover:bg-panel/60 sm:px-2">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{s.text}{s.detail && <span className="block text-sm text-muted">{s.detail}</span>}</span>
+                  <Tag tone={s.level === 1 ? "bad" : s.level === 2 ? "wait" : "quiet"}>{["", "Now", "Today", "Soon"][s.level]}</Tag>
+                </Link>
+              </li>
+            ))}
           </ul>
         </Box>
       )}
 
-      {all && (
+      {month && (
+        <Stats items={[
+          { label: "Earned this month", value: gbp(month.inPence), note: money?.money.monthTargetPence ? `${Math.round((month.inPence / money.money.monthTargetPence) * 100)}% of your ${gbp(money.money.monthTargetPence)} target` : `${month.visits} ${month.visits === 1 ? "visit" : "visits"} done`, href: "/admin/money" },
+          { label: "Spent this month", value: gbp(month.outPence), href: "/admin/costs" },
+          { label: "Profit this month", value: gbp(month.profit), href: "/admin/money" },
+          { label: "Owed to you", value: gbp(owed.reduce((n, o) => n + o.pence, 0)), note: late ? `${gbp(late)} of it late` : undefined, href: "/admin/invoices" },
+        ]} />
+      )}
+
+      {all && !month && (
         <dl className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
             ["To confirm", waiting.length, "/admin/jobs?show=waiting"],
@@ -99,6 +127,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         {all && <Box title="Waiting for you">{waiting.length ? <ul>{waiting.map((j) => <JobRow key={j.reference} job={j} who={name(j.assignedTo)} />)}</ul> : <Empty>Nothing to confirm.</Empty>}</Box>}
         <Box title="Next 7 days">{soon.length ? <ul>{soon.map((j) => <JobRow key={j.reference} job={j} who={name(j.assignedTo)} />)}</ul> : <Empty>Nothing confirmed yet.</Empty>}</Box>
       </div>
+
+      {missing.length > 0 && (
+        <Box title={`${missing.length} ${missing.length === 1 ? "thing" : "things"} left to switch on`} className="mt-6 border-l-4 border-l-livery">
+          <ul className="space-y-3">
+            {missing.map((c) => <li key={c.name}>{c.name}: not yet<span className="block text-sm text-muted">{c.fix}</span></li>)}
+          </ul>
+        </Box>
+      )}
     </>
   );
 }

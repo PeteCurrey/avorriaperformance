@@ -3,13 +3,15 @@
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "avorriaperformance",
   "main": "cloudflare/worker.js",
+  // Keeps the Worker under the free plan's 3 MB limit.
+  "minify": true,
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Resizes photos for next/image.
   "images": { "binding": "IMAGES" },
   // Daily jobs, in UTC. What each one runs is in cloudflare/worker.js.
-  "triggers": { "crons": ["0 8 * * *"] },
+  "triggers": { "crons": ["0 6 * * *", "0 8 * * *"] },
   // Keeps variables added in the dashboard when a new version is deployed.
   "keep_vars": true,
   "observability": { "enabled": true }

@@ -1,11 +1,12 @@
 import { formatGBP } from "@/data/services";
 import { activateGift, getGift, giftPath, newGiftId, returnToGift, takeFromGift, type Gift } from "@/lib/control/gifts";
 import { amountDue, editJob, giftPence, JobError, visitPath, type Job } from "@/lib/control/jobs";
-import { deleteRow, insertRow, listRowsBy, updateRow } from "@/lib/control/store";
+import type { Invoice } from "@/lib/control/money";
+import { deleteRow, insertRow, listAll, listRowsBy, updateRow } from "@/lib/control/store";
 import { notifyGift, notifyPaid, notifyPaymentProblem } from "@/lib/notify";
 import { isDemoMode } from "@/lib/runtime-mode";
 import { SITE_URL } from "@/lib/site";
-import { createCardCheckout, expireCheckout, getCheckout, isStripeConfigured, StripeError, type CheckoutSession } from "@/lib/stripe";
+import { cancelPayment, clearReader, createCardCheckout, expireCheckout, getCheckout, getReader, isStripeConfigured, StripeError, type CardPayment, type CheckoutSession } from "@/lib/stripe";
 
 /**
  * Money in: card payments for visits and gift cards. Stripe takes the card. We only ever believe a payment
@@ -13,19 +14,57 @@ import { createCardCheckout, expireCheckout, getCheckout, isStripeConfigured, St
  */
 
 /** Local demo builds have a stand-in for the card page. Hosted sites can never reach it. */
-const pretend = () => isDemoMode() && !isStripeConfigured();
+export const pretend = () => isDemoMode() && !isStripeConfigured();
 export const canPayOnline = () => isStripeConfigured() || pretend();
 
 /** Stripe closes a payment page after 24 hours, so stop reusing it a little before. */
-const REUSE_MS = 23 * 3_600_000;
+export const REUSE_MS = 23 * 3_600_000;
 
-const demoUrl = (kind: string, id: string) => `/api/pay/demo?kind=${kind}&id=${encodeURIComponent(id)}`;
-const returnUrl = (kind: string, id: string) => `${SITE_URL}/api/pay/return?kind=${kind}&id=${encodeURIComponent(id)}`;
+export const demoUrl = (kind: string, id: string) => `/api/pay/demo?kind=${kind}&id=${encodeURIComponent(id)}`;
+export const returnUrl = (kind: string, id: string) => `${SITE_URL}/api/pay/return?kind=${kind}&id=${encodeURIComponent(id)}`;
 const linkOf = (job: Job) => visitPath(job).replace("/visit/", "");
 
-/** Closes any payment page still open for a visit, before the amount changes or it's paid another way. */
+const GOING_THROUGH = "There's a card payment for this visit already open or going through. Refresh the page in a minute and check.";
+
+/** Calls off a payment that's waiting on a card reader. Refuses if the card has already been taken. */
+export async function closeReader(job: Job) {
+  if (!job.reader?.pence || !isStripeConfigured()) return;
+  const { intent, reader } = job.reader;
+  try {
+    // Only if it's still ours: another visit may be using the reader by now. If it can't be reached, cancelling the payment is enough.
+    const shown = await getReader(reader).catch(() => null);
+    if (shown?.action?.status === "in_progress" && shown.action.process_payment_intent?.payment_intent === intent) await clearReader(reader);
+    await cancelPayment(intent);
+  } catch (error) {
+    if (!(error instanceof StripeError)) throw error;
+    throw new JobError(GOING_THROUGH);
+  }
+  await updateRow<Job>("jobs", job.reference, (j) => (j.reader?.intent === intent ? { ...j, reader: { ...j.reader, pence: 0 } } : j));
+}
+
+/** Closes an invoice's payment page, before it's paid another way or voided. */
+export async function closeInvoiceCheckout(id: string, invoice: Invoice) {
+  if (!invoice.checkout?.pence || !isStripeConfigured()) return;
+  const page = invoice.checkout.id;
+  try {
+    await expireCheckout(page);
+  } catch (error) {
+    if (!(error instanceof StripeError)) throw error;
+    throw new JobError("There's an online payment for this already open or going through. Refresh the page in a minute and check.");
+  }
+  await updateRow<Invoice>("invoices", id, (i) => (i.checkout?.id === page ? { ...i, checkout: { ...i.checkout, pence: 0 } } : i));
+}
+
+/** A visit can be on an invoice too, so taking money for one has to shut the other. */
+export async function closeInvoicesFor(reference: string) {
+  if (!isStripeConfigured()) return;
+  for (const { id, data } of await listAll<Invoice>("invoices")) if (data.checkout?.pence && data.jobs.includes(reference)) await closeInvoiceCheckout(id, data);
+}
+
+/** Closes any payment page or card reader still waiting on a visit, before the amount changes or it's paid another way. */
 export async function closeCheckout(job: Job) {
-  if (!job.checkout || !isStripeConfigured()) return;
+  await closeReader(job);
+  if (!job.checkout?.pence || !isStripeConfigured()) return;
   try {
     await expireCheckout(job.checkout.id);
     // Remembered without a price, so it's never offered again and the next one gets a new key.
@@ -33,7 +72,7 @@ export async function closeCheckout(job: Job) {
     await updateRow<Job>("jobs", job.reference, (j) => (j.checkout?.id === id ? { ...j, checkout: { ...j.checkout, pence: 0 } } : j));
   } catch (error) {
     if (!(error instanceof StripeError)) throw error;
-    throw new JobError("There's a card payment for this visit already open or going through. Refresh the page in a minute and check.");
+    throw new JobError(GOING_THROUGH);
   }
 }
 
@@ -45,6 +84,7 @@ export async function visitCheckout(job: Job): Promise<string> {
   if (pretend()) return demoUrl("visit", linkOf(job));
   if (job.checkout?.pence === pence && Date.now() - Date.parse(job.checkout.at) < REUSE_MS) return job.checkout.url;
   await closeCheckout(job);
+  await closeInvoicesFor(job.reference);
   let session: CheckoutSession;
   try {
     session = await createCardCheckout({
@@ -91,7 +131,7 @@ export async function giftCheckout(g: Pick<Gift, "pence" | "to" | "from" | "mess
 }
 
 /** Records a payment on a visit. A second payment is kept and flagged, never lost or hidden. */
-export async function settleVisit(reference: string, payment: { ref: string; pence: number; intent?: string }) {
+export async function settleVisit(reference: string, { method = "Card online", ...payment }: { ref: string; pence: number; intent?: string; method?: "Card online" | "Card reader" }) {
   let outcome = "again" as "paid" | "again" | "extra";
   let short = 0;
   const change = (job: Job): Job => {
@@ -102,11 +142,11 @@ export async function settleVisit(reference: string, payment: { ref: string; pen
     const at = new Date().toISOString();
     if (job.paid) {
       outcome = "extra";
-      return { ...job, checkout: undefined, extra: [...(job.extra ?? []), { ...payment, at }], history: [...job.history, { at, who: "Card payment", what: `Second payment of ${formatGBP(payment.pence)} came in. Refund it in Stripe` }] };
+      return { ...job, checkout: undefined, reader: undefined, extra: [...(job.extra ?? []), { ...payment, at }], history: [...job.history, { at, who: "Card payment", what: `Second payment of ${formatGBP(payment.pence)} came in. Refund it in Stripe` }] };
     }
     outcome = "paid";
     short = amountDue(job) - payment.pence;
-    return { ...job, checkout: undefined, paid: { method: "Card online", pence: payment.pence, at, ref: payment.ref, intent: payment.intent }, history: [...job.history, { at, who: "Card payment", what: `Paid ${formatGBP(payment.pence)} online${short ? `, but ${formatGBP(short + payment.pence)} was due` : ""}` }] };
+    return { ...job, checkout: undefined, reader: undefined, paid: { method, pence: payment.pence, at, ref: payment.ref, intent: payment.intent }, history: [...job.history, { at, who: "Card payment", what: `Paid ${formatGBP(payment.pence)} ${method === "Card online" ? "online" : "on the card reader"}${short ? `, but ${formatGBP(short + payment.pence)} was due` : ""}` }] };
   };
   const job = await updateRow<Job>("jobs", reference, change);
   // Money has arrived for a visit we don't have. Failing makes Stripe try again and shows it as a problem there.
@@ -132,6 +172,14 @@ export async function settleCheckout(s: CheckoutSession): Promise<boolean> {
   const payment = { ref: s.id, pence: s.amount_total, intent: s.payment_intent ?? undefined };
   if (kind === "visit") await settleVisit(reference, payment);
   else await settleGift(gift, payment);
+  return true;
+}
+
+/** A card tapped on a reader. False if it isn't one of ours, or hasn't gone through. */
+export async function settleReaderPayment(p: CardPayment): Promise<boolean> {
+  if (p.metadata?.kind !== "reader" || p.status !== "succeeded") return false;
+  if (p.currency !== "gbp" || !p.amount_received) throw new Error("Unexpected payment currency or amount");
+  await settleVisit(p.metadata.reference, { ref: p.id, intent: p.id, pence: p.amount_received, method: "Card reader" });
   return true;
 }
 

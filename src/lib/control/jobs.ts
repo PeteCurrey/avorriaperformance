@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { addOnsFor } from "@/data/add-ons";
 import { formatGBP, getServiceBySlug } from "@/data/services";
 import { isIntakeConfigured, listIntake } from "@/lib/intake";
-import { AlreadyExistsError, getRow, insertRow, listRows, listRowsBy, updateRow } from "@/lib/control/store";
+import { AlreadyExistsError, getRow, insertRow, listAll, listRows, listRowsBy, updateRow } from "@/lib/control/store";
 import type { Handover, PHOTO_LABELS } from "@/lib/control/labels";
 import type { BicycleType, BookingRecord } from "@/types/domain";
 
@@ -113,6 +113,8 @@ export interface Job {
   credit?: Array<{ gift: string; pence: number; at: string }>;
   /** A card payment page that may still be open. */
   checkout?: { id: string; url: string; pence: number; at: string };
+  /** A payment sent to a card reader. No price means it's been called off. */
+  reader?: { intent: string; reader: string; pence: number; at: string };
   /** Payments that came in after it was already settled, to be refunded. */
   extra?: Array<{ ref: string; pence: number; intent?: string; at: string }>;
   /** Owed on a cancelled visit. */
@@ -257,7 +259,7 @@ export async function addJob(record: BookingRecord, source: JobSource): Promise<
 
 /** Every job, after pulling in any booking that was saved before the board could take it. */
 export async function listJobs(): Promise<Job[]> {
-  const jobs = (await listRows<Job>("jobs")).map((r) => r.data);
+  const jobs = (await listAll<Job>("jobs")).map((r) => r.data);
   if (!isIntakeConfigured()) return jobs;
   const known = new Set(jobs.map((j) => j.reference));
   const missing = (await listIntake<BookingRecord>("booking")).filter((r) => !known.has(r.reference) && r.payload?.payload?.bikes);

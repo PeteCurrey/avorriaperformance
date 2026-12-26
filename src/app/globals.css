@@ -459,3 +459,15 @@
     animation: hero-line 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 }
+
+/* Hero photo crop.
+   On phones it keeps the open rear doors and the mechanic in view. */
+.hero-frame {
+  object-position: 74% 50%;
+}
+
+@media (min-width: 64rem) {
+  .hero-frame {
+    object-position: 100% 20%;
+  }
+}

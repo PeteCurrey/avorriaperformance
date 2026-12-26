@@ -25,12 +25,13 @@ export async function siteChecks(): Promise<Check[]> {
     { name: "Client accounts, photos and stock can be saved", ok: schema >= 14, fix: "Run supabase/migrations/0014_accounts_and_field.sql in the Supabase SQL editor." },
     { name: "Fleet tags and service offers can be saved", ok: schema >= 15, fix: "Run supabase/migrations/0015_fleet_tags_and_offers.sql in the Supabase SQL editor, after 0014." },
     { name: "Gift cards and exact times can be saved", ok: schema >= 16, fix: "Run supabase/migrations/0016_gift_cards_and_times.sql in the Supabase SQL editor, after 0015." },
+    { name: "Invoices, costs, sales and tasks can be saved", ok: schema >= 17, fix: "Run supabase/migrations/0017_business_management.sql in the Supabase SQL editor, after 0016." },
     { name: "The site knows its own address", ok: isDemoMode() || env("NEXT_PUBLIC_SITE_URL"), fix: "Add NEXT_PUBLIC_SITE_URL in Cloudflare, such as https://www.example.com. Emails and card payments need it to bring people back to the site." },
     { name: "Logins are secured", ok: isDemoMode() || env("AVORRIA_AUTH_SECRET"), fix: "Add AVORRIA_AUTH_SECRET in Cloudflare. Make one with: openssl rand -hex 32" },
     { name: "Emails can be sent", ok: env("RESEND_API_KEY") && env("EMAIL_FROM"), fix: "Add RESEND_API_KEY and EMAIL_FROM in Cloudflare." },
     { name: "Booking alerts have an inbox", ok: env("BOOKINGS_ALERT_EMAIL"), fix: "Add BOOKINGS_ALERT_EMAIL in Cloudflare." },
     { name: "Service offers can send themselves", ok: env("CRON_SECRET"), fix: "Optional. Add CRON_SECRET in Cloudflare (make one with: openssl rand -hex 32), then switch it on in Settings." },
-    { name: "Card payments are on", ok: isStripeConfigured(), fix: "In Stripe, add a webhook to your site address followed by /api/stripe/webhook, for checkout.session.completed and charge.refunded. Then add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in Cloudflare. Until then, take payment in person." },
-    { name: "AI answers are on", ok: isClaudeConfigured(), fix: "Add ANTHROPIC_API_KEY in Cloudflare. Until then the chat and the desk use built-in answers." },
+    { name: "Card payments are on", ok: isStripeConfigured(), fix: "In Stripe, add a webhook to your site address followed by /api/stripe/webhook, for checkout.session.completed, checkout.session.async_payment_succeeded, payment_intent.succeeded and charge.refunded. Then add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in Cloudflare. Until then, take payment in person." },
+    { name: "AI answers are on", ok: isClaudeConfigured(), fix: "Add ANTHROPIC_API_KEY in Cloudflare. Until then the chat, the desk and Morgan use built-in answers." },
   ];
 }

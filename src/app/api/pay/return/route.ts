@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { clientIp } from "@/lib/client-ip";
 import { getGift, giftPath } from "@/lib/control/gifts";
 import { getJobByLink } from "@/lib/control/jobs";
+import { checkInvoiceReturned } from "@/lib/control/invoice-payments";
+import { invoicePath } from "@/lib/control/money";
+import { getInvoice } from "@/lib/control/office";
 import { checkReturned } from "@/lib/control/payments";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
@@ -23,6 +26,12 @@ export async function GET(request: NextRequest) {
     if (!gift) return go("/gift-cards");
     if (gift.status === "pending") await settle(gift.checkout);
     return go(giftPath(id));
+  }
+  if (kind === "invoice") {
+    const invoice = await getInvoice(id).catch(() => null);
+    if (!invoice) return go("/contact");
+    if (ask) await checkInvoiceReturned(invoice).catch(() => console.error("Payment not confirmed on return", { kind }));
+    return go(`${invoicePath(id)}?paid=1`);
   }
   const job = await getJobByLink(id).catch(() => null);
   if (!job) return go("/contact");

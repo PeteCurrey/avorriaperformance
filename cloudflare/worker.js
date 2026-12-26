@@ -2,6 +2,7 @@ import site from "../.open-next/worker.js";
 
 /** Daily jobs. Each schedule here must also be listed under "triggers" in wrangler.jsonc. Times are UTC. */
 const JOBS = {
+  "0 6 * * *": "/api/cron/office",
   "0 8 * * *": "/api/cron/offers",
 };
 

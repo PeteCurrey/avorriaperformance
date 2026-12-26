@@ -31,6 +31,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     const faultId = request.nextUrl.searchParams.get("fault");
     if (faultId) return await faultPhoto(id, faultId);
+    if (request.nextUrl.searchParams.has("cost")) {
+      const staff = await currentStaff();
+      const receipt = staff && can(staff, "money") ? await getRow<{ cost?: boolean; jpeg: string }>("photos", id) : null;
+      return receipt?.data.cost ? jpegResponse(receipt.data.jpeg) : missing();
+    }
     const visit = request.nextUrl.searchParams.get("visit");
     const reference = request.nextUrl.searchParams.get("job");
     const job = visit ? await getJobByLink(visit) : reference ? await getJob(reference) : null;

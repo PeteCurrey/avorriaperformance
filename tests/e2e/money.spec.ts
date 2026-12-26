@@ -160,7 +160,7 @@ test("the office can see, make and stop gift cards", async () => {
   await made.getByRole("button", { name: "Stop it" }).click();
   await expect(made).toContainText("Stopped");
   await office.goto("/admin/reports");
-  await expect(office.getByText("Paid by card online")).toBeVisible();
+  await expect(office.getByText("Paid through Stripe")).toBeVisible();
   await shot(office, "admin-reports");
 });
 

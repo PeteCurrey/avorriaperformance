@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/auth";
-import { createStripeCheckoutSession, isStripeConfigured } from "@/lib/stripe";
+import { createStripeCheckoutSession, endSubscription, isStripeConfigured } from "@/lib/stripe";
 import { appendAuditLog, readEcosystemDb, writeEcosystemDb } from "@/lib/ecosystem-store";
 import {
   getMembershipConfigs,
@@ -51,7 +51,24 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid subscription request" }, { status: 400 });
   }
 
-  const db = await readEcosystemDb();
+  let db = await readEcosystemDb();
+  const leaving = parsed.data.action !== "subscribe" || (parsed.data.productType === "membership" && parsed.data.planId === "avorria-free");
+  const current = db.memberships.find((m) => m.userId === session.userId);
+
+  if (current?.stripeSubscriptionId && current.status !== "cancelled") {
+    if (leaving) {
+      // Stop the charges before saying it's cancelled. If Stripe can't confirm it, nothing changes here.
+      try {
+        await endSubscription(current.stripeSubscriptionId);
+      } catch {
+        return NextResponse.json({ error: "We couldn't cancel your membership. Nothing has changed. Try again in a minute." }, { status: 502 });
+      }
+      // Stripe's own message about this may have been saved while we waited.
+      db = await readEcosystemDb();
+    } else if (parsed.data.productType === "membership") {
+      return NextResponse.json({ error: "You already have a paid membership. Cancel it before choosing another, so you aren't charged twice." }, { status: 409 });
+    }
+  }
 
   if (parsed.data.action === "cancel" || parsed.data.action === "downgrade_to_free") {
     const existing = db.memberships.find((m) => m.userId === session.userId);
@@ -62,6 +79,8 @@ export async function POST(request: NextRequest) {
         existing.status = "active";
         existing.verifiedPayment = true;
         existing.contractPricePence = 0;
+        // Or Stripe's message that the old one ended would cancel the free one too.
+        existing.stripeSubscriptionId = undefined;
       } else {
         existing.status = "cancelled";
         existing.verifiedPayment = false;
@@ -101,6 +120,7 @@ export async function POST(request: NextRequest) {
         existing.tier = "avorria-free";
         existing.billingCycle = "free";
         existing.contractPricePence = 0;
+        existing.stripeSubscriptionId = undefined;
         existing.status = "active";
         existing.verifiedPayment = true;
         existing.updatedAt = new Date().toISOString();

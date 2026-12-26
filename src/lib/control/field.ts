@@ -15,6 +15,9 @@ export interface StockItem {
   shelf?: ShelfId;
   /** A line for customers. For food, this carries the allergens. */
   about?: string;
+  /** What the last one cost us, before VAT. Set when an order arrives. */
+  costPence?: number;
+  supplierId?: string;
 }
 
 /** Empty until the table is ready, so a job sheet always opens. */
