@@ -169,6 +169,16 @@ describe("card payments", () => {
     vi.unstubAllEnvs();
     expect((await getJob(job.reference))!.paid).toBeUndefined();
   });
+  it("stays off on a hosted site that doesn't know its own address", () => {
+    vi.stubEnv("VERCEL", "");
+    vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_x");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(canPayOnline()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.test");
+    expect(canPayOnline()).toBe(true);
+  });
 });
 
 describe("gift cards", () => {

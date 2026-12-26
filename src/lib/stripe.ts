@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { isHosted } from "@/lib/runtime-mode";
 
 /** The version this file was written against. Pinned, so a change at Stripe's end can't alter what we send. */
 const API_VERSION = "2025-06-30.basil";
@@ -7,6 +8,8 @@ const TOLERANCE_SECONDS = 300;
 const TIMEOUT_MS = 10_000;
 
 export function isStripeConfigured(): boolean {
+  // Without the site's address, Stripe would send people who have paid to the wrong place.
+  if (isHosted() && !process.env.NEXT_PUBLIC_SITE_URL) return false;
   return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
 }
 

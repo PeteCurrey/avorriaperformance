@@ -65,7 +65,7 @@ const SECTIONS: Array<{ id?: string; h: string; p: string }> = [
   },
   {
     h: "Who else handles it",
-    p: "Our website is hosted by Vercel, booking details are stored with Supabase and our emails are sent by Resend and card payments are handled by Stripe. They process data on our behalf.",
+    p: "Our website is hosted by Cloudflare, booking details are stored with Supabase and our emails are sent by Resend and card payments are handled by Stripe. They process data on our behalf.",
   },
   {
     h: "How long we keep it",

@@ -13,7 +13,7 @@ export const maxDuration = 60;
 /** A day's worth at most, so a mistake in the due dates can't email everyone at once. */
 const MOST = 10;
 
-/** Run each morning by Vercel. Sends offers only if the owner has switched that on, and only for days we're nearby. */
+/** Run each morning by Cloudflare (see cloudflare/worker.js). Sends offers only if the owner has switched that on, and only for days we're nearby. */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || !safeEqual(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
