@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { triage, triageByRules } from "@/lib/ai/triage";
 import { isDemoMode } from "@/lib/runtime-mode";
 
@@ -48,5 +48,11 @@ describe("demo mode", () => {
   it("can never be switched on in a Vercel deployment", () => {
     expect(isDemoMode({ NODE_ENV: "production", VERCEL: "1", AVORRIA_DEMO_MODE: "1" })).toBe(false);
     expect(isDemoMode({ NODE_ENV: "production" })).toBe(false);
+  });
+
+  it("can never be switched on in a Cloudflare Worker", () => {
+    vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
+    expect(isDemoMode({ NODE_ENV: "production", AVORRIA_DEMO_MODE: "1" })).toBe(false);
+    vi.unstubAllGlobals();
   });
 });

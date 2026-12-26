@@ -13,3 +13,8 @@ supabase/.temp/
 
 # Business figures: this repository is public
 docs/FOUNDATION.md
+
+# Cloudflare build output
+.open-next/
+.wrangler/
+.dev.vars*

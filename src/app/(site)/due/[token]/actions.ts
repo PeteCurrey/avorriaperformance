@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { ipFrom } from "@/lib/client-ip";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { JobError, visitPath } from "@/lib/control/jobs";
@@ -12,7 +13,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 type Result = { ok?: string; error?: string };
 
 export async function answerOfferAction(token: string, _: Result, form: FormData): Promise<Result> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFrom(await headers());
   if (!checkRateLimit(`offer:${ip}`, 15, 60_000).allowed) return { error: "Too many tries. Wait a minute, then try again." };
   const answer = String(form.get("answer"));
   let path = "";

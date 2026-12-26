@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { ipFrom } from "@/lib/client-ip";
 import { z } from "zod";
 import { formatGBP } from "@/data/services";
 import { GIFT_MAX, GIFT_MIN } from "@/lib/control/gifts";
@@ -20,7 +21,7 @@ const schema = z.object({
 });
 
 export async function buyGiftAction(_: { ok?: string; error?: string; link?: string }, form: FormData): Promise<{ ok?: string; error?: string; link?: string }> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFrom(await headers());
   if (!checkRateLimit(`gift:${ip}`, 6, 60_000).allowed) return { error: "Too many tries. Wait a minute, then try again." };
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { ipFrom } from "@/lib/client-ip";
 import { z } from "zod";
 import { acceptClientLink, makeClientLink, MIN_CLIENT_PASSWORD, signInClient } from "@/lib/control/clients";
 import { signIn } from "@/lib/control/staff";
@@ -18,7 +19,7 @@ export interface Result {
 }
 
 async function attempt(name: string, limit: number, work: () => Promise<Result>): Promise<Result> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFrom(await headers());
   if (!checkRateLimit(`${name}:${ip}`, isDemoMode() ? 1000 : limit, 5 * 60_000).allowed) return { error: "Too many tries. Wait five minutes." };
   try {
     return await work();

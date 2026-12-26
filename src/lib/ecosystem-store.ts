@@ -44,11 +44,11 @@ import {
   WorkshopResource,
 } from "@/types/domain";
 import { hashPassword } from "@/lib/auth";
-import { isDemoMode } from "@/lib/runtime-mode";
+import { isDemoMode, isHosted } from "@/lib/runtime-mode";
 import { MEMBERSHIP_PLANS } from "@/data/memberships";
 import { SERVICE_PLANS } from "@/data/service-plans";
 
-const RUNTIME_DIR = process.env.VERCEL
+const RUNTIME_DIR = isHosted()
   ? path.join(os.tmpdir(), "avorria-runtime")
   : path.join(process.cwd(), "data", "runtime");
 const DB_FILE = path.join(RUNTIME_DIR, "ecosystem.json");

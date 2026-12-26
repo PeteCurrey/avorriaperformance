@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { ipFrom } from "@/lib/client-ip";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { acceptInvite, createFirstOwner, endSession, logActivity, MIN_PASSWORD } from "@/lib/control/staff";
@@ -13,7 +14,7 @@ interface Result {
 }
 
 async function attempt(work: () => Promise<Result>): Promise<Result> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFrom(await headers());
   if (!checkRateLimit(`staff-auth:${ip}`, 10, 5 * 60_000).allowed) return { error: "Too many tries. Wait five minutes." };
   try {
     return await work();
